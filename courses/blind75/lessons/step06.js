@@ -648,3 +648,158 @@ class Solution {
   ],
   readMore: [{ title: 'Binary Tree Level Order Traversal', url: 'https://leetcode.com/problems/binary-tree-level-order-traversal/' }],
 });
+
+window.LESSONS.push({
+  id: 'construct-binary-tree-from-preorder-and-inorder-traversal',
+  step: 6,
+  title: 'Construct Binary Tree from Preorder and Inorder Traversal: preorder picks the root, inorder splits',
+  summary: 'Rebuild a tree from two traversals. Preorder gives each subtree\'s root in turn; a map from value to index finds it in inorder in O(1), which splits left from right, so the whole build is O(n).',
+  height: 500,
+  groups: [
+    { id: 'gpre', label: 'preorder', x: 40, y: 20, w: 400, h: 110 },
+    { id: 'gin', label: 'inorder', x: 520, y: 20, w: 400, h: 110 },
+  ],
+  nodes: [
+    { id: 'p0', label: '6', tag: '0', kind: 'cell', x: 100, y: 85, w: 56 },
+    { id: 'p1', label: '2', tag: '1', kind: 'cell', x: 170, y: 85, w: 56 },
+    { id: 'p2', label: '1', tag: '2', kind: 'cell', x: 240, y: 85, w: 56 },
+    { id: 'p3', label: '4', tag: '3', kind: 'cell', x: 310, y: 85, w: 56 },
+    { id: 'p4', label: '8', tag: '4', kind: 'cell', x: 380, y: 85, w: 56 },
+    { id: 'i0', label: '1', tag: '0', kind: 'cell', x: 580, y: 85, w: 56 },
+    { id: 'i1', label: '2', tag: '1', kind: 'cell', x: 650, y: 85, w: 56 },
+    { id: 'i2', label: '4', tag: '2', kind: 'cell', x: 720, y: 85, w: 56 },
+    { id: 'i3', label: '6', tag: '3', kind: 'cell', x: 790, y: 85, w: 56 },
+    { id: 'i4', label: '8', tag: '4', kind: 'cell', x: 860, y: 85, w: 56 },
+    { id: 't6', label: '6', kind: 'cell', x: 400, y: 220, w: 60, appear: 1 },
+    { id: 't2', label: '2', kind: 'cell', x: 260, y: 330, w: 60, appear: 2 },
+    { id: 't8', label: '8', kind: 'cell', x: 540, y: 330, w: 60, appear: 4 },
+    { id: 't1', label: '1', kind: 'cell', x: 180, y: 440, w: 60, appear: 3 },
+    { id: 't4', label: '4', kind: 'cell', x: 340, y: 440, w: 60, appear: 3 },
+    { id: 'idx', label: 'idx', sub: '{1:0, 2:1, 4:2, 6:3, 8:4}', kind: 'data', icon: 'table', x: 790, y: 250, w: 260, appear: 1 },
+    { id: 'call', label: 'current call', sub: 'build(0, 4) → 6', kind: 'data', icon: 'layers', x: 790, y: 400, w: 260, appear: 1 },
+  ],
+  edges: [
+    { id: 'e62', from: 't6', to: 't2', appear: 2 }, { id: 'e68', from: 't6', to: 't8', appear: 4 },
+    { id: 'e21', from: 't2', to: 't1', appear: 3 }, { id: 'e24', from: 't2', to: 't4', appear: 3 },
+  ],
+  steps: [
+    { title: 'The question: rebuild the tree from two lists',
+      text: ['You get the <b>preorder</b> (node, left, right) and <b>inorder</b> (left, node, right) walks of a tree with distinct values. Rebuild the tree.',
+        'Searching inorder for each root costs a scan per node: <code>O(n²)</code> on a long chain. We can do it in one pass.'],
+      focus: ['gpre', 'gin'],
+      metrics: [{ label: 'Nodes', value: '5' }, { label: 'Scan for each root', value: 'O(n²)', tone: 'bad' }] },
+    { title: 'Preorder\'s first value is the root',
+      text: ['Preorder always starts with the root: <code>6</code>. An <b>index map</b> built once from inorder says <code>6</code> sits at index <code>3</code>.',
+        'Everything left of it in inorder, <code>1, 2, 4</code>, is the left subtree; <code>8</code> is the right subtree.'],
+      focus: ['p0', 'i0', 'i1', 'i2', 'i3', 'i4', 't6', 'idx', 'call'],
+      states: { p0: 'pulse', i3: 'good', i0: 'warn', i1: 'warn', i2: 'warn', t6: 'good' },
+      callout: { node: 'idx', text: 'idx[6] = 3: left 0..2, right 4..4', below: true }, code: ['map', 'root', 'split'] },
+    { title: 'The next preorder value roots the left part',
+      text: ['Recurse on the left range <code>0..2</code> first. The next preorder value, <code>2</code>, is its root.',
+        'The map puts <code>2</code> at index <code>1</code>: <code>1</code> goes left, <code>4</code> goes right. Each call only needs a <b>range</b> of inorder, never a copy.'],
+      focus: ['p1', 'i0', 'i1', 'i2', 't6', 't2', 'e62', 'idx', 'call'],
+      states: { p1: 'pulse', i1: 'good', i0: 'warn', t2: 'good' },
+      subs: { call: 'build(0, 2) → 2' }, code: ['root', 'split', 'rec'] },
+    { title: 'Leaves: one-value ranges, empty children',
+      text: ['Range <code>0..0</code> takes the next value <code>1</code>; its child ranges <code>0..-1</code> and <code>1..0</code> are empty, the <b>base case</b>, so both children are null.',
+        'Range <code>2..2</code> then takes <code>4</code> the same way.'],
+      focus: ['p2', 'p3', 'i0', 'i2', 't2', 't1', 't4', 'e21', 'e24', 'call'],
+      states: { p2: 'pulse', p3: 'pulse', i0: 'good', i2: 'good', t1: 'good', t4: 'good' },
+      subs: { call: 'build(0, 0) → 1, build(2, 2) → 4' }, code: ['base', 'root'] },
+    { title: 'Back at 6, the right range takes 8',
+      text: ['The left subtree used exactly the next three preorder values. That is why the left side must be built <b>first</b>: preorder lists the whole left subtree before the right.',
+        'Range <code>4..4</code> takes <code>8</code>. Every value is placed.'],
+      focus: ['p4', 'i4', 't6', 't8', 'e68', 'call'],
+      states: { p4: 'pulse', i4: 'good', t6: 'good', t2: 'good', t8: 'good', t1: 'good', t4: 'good' },
+      subs: { call: 'build(4, 4) → 8' }, code: ['rec'] },
+    { title: 'O(1) per node thanks to the map',
+      text: ['Each node is created once, and the map turns "where is the root in inorder?" into one lookup. Time O(n); the map and the call stack take O(n) space.'],
+      states: { t6: 'good', t2: 'good', t8: 'good', t1: 'good', t4: 'good' },
+      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(n)', tone: 'info' }],
+      code: ['map', 'base', 'root', 'split', 'rec'], takeaway: 'Preorder gives the next root; its inorder position splits left from right. Map values to indices first.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def buildTree(self, preorder: List[int], inorder: List[int]) -> Optional[TreeNode]:
+        idx = {v: i for i, v in enumerate(inorder)}     #@map
+        pre = 0                                         #@map
+
+        def build(lo: int, hi: int) -> Optional[TreeNode]:
+            nonlocal pre
+            if lo > hi:                                 #@base
+                return None                             #@base
+            root = TreeNode(preorder[pre])              #@root
+            pre += 1                                    #@root
+            mid = idx[root.val]                         #@split
+            root.left = build(lo, mid - 1)              #@rec
+            root.right = build(mid + 1, hi)             #@rec
+            return root                                 #@rec
+
+        return build(0, len(inorder) - 1)
+`,
+    ts: `
+function buildTree(preorder: number[], inorder: number[]): TreeNode | null {
+  const idx = new Map<number, number>();                //@map
+  inorder.forEach((v, i) => idx.set(v, i));             //@map
+  let pre = 0;                                          //@map
+  const build = (lo: number, hi: number): TreeNode | null => {
+    if (lo > hi) return null;                           //@base
+    const root = new TreeNode(preorder[pre++]);         //@root
+    const mid = idx.get(root.val)!;                     //@split
+    root.left = build(lo, mid - 1);                     //@rec
+    root.right = build(mid + 1, hi);                    //@rec
+    return root;                                        //@rec
+  };
+  return build(0, inorder.length - 1);
+}
+`,
+    js: `
+var buildTree = function (preorder, inorder) {
+  const idx = new Map();                                //@map
+  inorder.forEach((v, i) => idx.set(v, i));             //@map
+  let pre = 0;                                          //@map
+  const build = (lo, hi) => {
+    if (lo > hi) return null;                           //@base
+    const root = new TreeNode(preorder[pre++]);         //@root
+    const mid = idx.get(root.val);                      //@split
+    root.left = build(lo, mid - 1);                     //@rec
+    root.right = build(mid + 1, hi);                    //@rec
+    return root;                                        //@rec
+  };
+  return build(0, inorder.length - 1);
+};
+`,
+    java: `
+class Solution {
+    private Map<Integer, Integer> idx = new HashMap<>();
+    private int[] preorder;
+    private int pre = 0;
+
+    public TreeNode buildTree(int[] preorder, int[] inorder) {
+        this.preorder = preorder;
+        for (int i = 0; i < inorder.length; i++) idx.put(inorder[i], i);  //@map
+        return build(0, inorder.length - 1);
+    }
+
+    private TreeNode build(int lo, int hi) {
+        if (lo > hi) return null;                       //@base
+        TreeNode root = new TreeNode(preorder[pre++]);  //@root
+        int mid = idx.get(root.val);                    //@split
+        root.left = build(lo, mid - 1);                 //@rec
+        root.right = build(mid + 1, hi);                //@rec
+        return root;                                    //@rec
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'preorder = [4, 7, 9], inorder = [7, 4, 9]. What tree do you get?',
+      options: ['4 with left child 7 and right child 9', '7 with right child 4, which has right child 9', '4 with left child 9 and right child 7', 'A chain 4 → 7 → 9'],
+      answer: 0, why: 'Preorder says 4 is the root. In inorder, 7 is left of 4 and 9 is right of it, so each is a one-node subtree on that side.' },
+    { q: 'You build root.right before root.left, keeping the same preorder pointer. What happens?',
+      options: ['Same tree, just built in another order', 'The right subtree grabs the left subtree\'s values from preorder, so the tree comes out wrong', 'It is faster', 'Only the leaves change'],
+      answer: 1, why: 'Preorder lists the root, then the entire left subtree, then the right. The pointer only works if the calls consume values in that same order.' },
+  ],
+  readMore: [{ title: 'Construct Binary Tree from Preorder and Inorder Traversal', url: 'https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/' }],
+});
