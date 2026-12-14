@@ -3,15 +3,16 @@
 // Usage, from the repo root:
 //   node scripts/shots.mjs <outdir> <lesson-id> [more lesson ids...]   every step of each lesson → <outdir>/<id>-<n>.png
 //   node scripts/shots.mjs <outdir> '#/' '#/m/step-0'                   given routes → <outdir>/shot-<k>.png
-// Options: --dark (dark color scheme), --course=<id> (a course other than the first). Prints console errors.
+// Options: --dark (dark color scheme), --course=<id> (a course other than the first), --root=<dir> (another checkout,
+// e.g. a worktree). Prints console errors.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2), opts = args.filter(a => a.startsWith('--')), rest = args.filter(a => !a.startsWith('--'));
+const ROOT = resolve((opts.find(o => o.startsWith('--root=')) || '').slice(7) || join(dirname(fileURLToPath(import.meta.url)), '..'));
 const [out, ...targets] = rest;
 if (!out || !targets.length) { console.error('usage: node scripts/shots.mjs <outdir> <lesson-id | #/route>...'); process.exit(2); }
 mkdirSync(out, { recursive: true });
