@@ -493,3 +493,158 @@ class Solution {
   ],
   readMore: [{ title: 'Subtree of Another Tree', url: 'https://leetcode.com/problems/subtree-of-another-tree/' }],
 });
+
+window.LESSONS.push({
+  id: 'binary-tree-level-order-traversal',
+  step: 6,
+  title: 'Binary Tree Level Order Traversal: a queue, one level per round',
+  summary: 'List the values row by row, top to bottom. A BFS queue holds exactly one level at the start of each round, so each round outputs one row in O(n) total.',
+  height: 500,
+  nodes: [
+    { id: 'n8', label: '8', kind: 'cell', x: 260, y: 90, w: 60 },
+    { id: 'n3', label: '3', kind: 'cell', x: 150, y: 210, w: 60 },
+    { id: 'n10', label: '10', kind: 'cell', x: 370, y: 210, w: 60 },
+    { id: 'n1', label: '1', kind: 'cell', x: 80, y: 330, w: 60 },
+    { id: 'n6', label: '6', kind: 'cell', x: 220, y: 330, w: 60 },
+    { id: 'n14', label: '14', kind: 'cell', x: 440, y: 330, w: 60 },
+    { id: 'dfs', label: 'DFS order', sub: '8, 3, 1, 6, 10, 14: rows mixed up', kind: 'note', x: 720, y: 210, w: 260, hide: 1 },
+    { id: 'q', label: 'queue', sub: '[8]', kind: 'data', icon: 'queue', x: 720, y: 80, w: 300, appear: 1 },
+    { id: 'lvl', label: 'level', sub: 'size 1: [ ]', kind: 'data', icon: 'list', x: 720, y: 250, w: 300, appear: 1 },
+    { id: 'res', label: 'result', sub: '[ ]', kind: 'metric', icon: 'check', x: 720, y: 420, w: 300, appear: 1 },
+  ],
+  edges: [
+    { id: 'e83', from: 'n8', to: 'n3' }, { id: 'e810', from: 'n8', to: 'n10' },
+    { id: 'e31', from: 'n3', to: 'n1' }, { id: 'e36', from: 'n3', to: 'n6' },
+    { id: 'e1014', from: 'n10', to: 'n14' },
+    { id: 'pop', from: 'q', to: 'lvl', label: 'pop', appear: 1 },
+    { id: 'add', from: 'lvl', to: 'res', label: 'append', appear: 1 },
+  ],
+  steps: [
+    { title: 'The question: the values, row by row',
+      text: ['Return the values grouped by depth, each row left to right: <code>[[8], [3, 10], [1, 6, 14]]</code>.',
+        'A recursive DFS dives down first, so it meets <code>1</code> and <code>6</code> before <code>10</code>. Rows come out <b>mixed up</b>; we want to finish one row before starting the next.'],
+      focus: ['n8', 'n3', 'n10', 'n1', 'n6', 'n14', 'dfs'],
+      metrics: [{ label: 'Nodes', value: '6' }, { label: 'Rows', value: '3', tone: 'info' }] },
+    { title: 'Start with the root in a queue',
+      text: ['A <b>queue</b> is first in, first out: nodes leave in the order they arrived. Put the root in it.',
+        'The trick: at the start of each round, the queue holds exactly one row. Read its size, <code>1</code>, and pop that many nodes.'],
+      focus: ['n8', 'q', 'lvl'], states: { n8: 'pulse' },
+      code: ['init', 'size'] },
+    { title: 'Row 0: pop 8, queue its children',
+      text: ['Pop <code>8</code> and add it to the current row. Push its children <code>3</code> and <code>10</code> to the back of the queue.',
+        'One node popped, the round is over: append <code>[8]</code> to the result. The queue now holds the <b>next row</b>, and nothing else.'],
+      focus: ['n8', 'n3', 'n10', 'e83', 'e810', 'q', 'lvl', 'res', 'pop', 'add'], states: { n8: 'good', n3: 'pulse', n10: 'pulse' },
+      subs: { q: '[3, 10]', lvl: 'size 1: [8]', res: '[[8]]' },
+      flows: [{ edge: 'pop', label: '8', tone: 'info' }, { edge: 'add', label: '[8]', tone: 'good', delay: 0.9 }],
+      code: ['pop', 'push', 'add'] },
+    { title: 'Row 1: size 2, pop 3 and 10',
+      text: ['The size is now <code>2</code>. Pop <code>3</code> (push <code>1</code>, <code>6</code>), then pop <code>10</code> (push <code>14</code>).',
+        'Children join the back, behind the rest of their row, so <b>left to right</b> order holds on every row.'],
+      focus: ['n3', 'n10', 'n1', 'n6', 'n14', 'e31', 'e36', 'e1014', 'q', 'lvl', 'res', 'pop', 'add'],
+      states: { n8: 'good', n3: 'good', n10: 'good', n1: 'pulse', n6: 'pulse', n14: 'pulse' },
+      subs: { q: '[1, 6, 14]', lvl: 'size 2: [3, 10]', res: '[[8], [3, 10]]' },
+      flows: [{ edge: 'pop', label: '3, 10', tone: 'info' }, { edge: 'add', label: '[3, 10]', tone: 'good', delay: 0.9 }],
+      code: ['size', 'pop', 'push', 'add'] },
+    { title: 'Row 2: three leaves, then the queue is empty',
+      text: ['Size <code>3</code>: pop <code>1</code>, <code>6</code>, <code>14</code>. They are leaves, so nothing new is pushed.',
+        'The queue is <b>empty</b>, the loop ends, and the result holds all three rows.'],
+      focus: ['n1', 'n6', 'n14', 'q', 'lvl', 'res', 'pop', 'add'],
+      states: { n8: 'good', n3: 'good', n10: 'good', n1: 'good', n6: 'good', n14: 'good', res: 'good' },
+      subs: { q: '[ ]', lvl: 'size 3: [1, 6, 14]', res: '[[8], [3, 10], [1, 6, 14]]' },
+      flows: [{ edge: 'pop', label: '1, 6, 14', tone: 'info' }, { edge: 'add', label: '[1, 6, 14]', tone: 'good', delay: 0.9 }],
+      code: ['pop', 'add'] },
+    { title: 'Each node in and out once',
+      text: ['Every node is pushed once and popped once: O(n) time. The queue holds at most one row plus its children, so space is the widest row <code>w</code>, up to about <code>n / 2</code> at the bottom of a full tree.'],
+      states: { res: 'good' },
+      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(w)', tone: 'info' }],
+      code: ['init', 'size', 'pop', 'push', 'add'], takeaway: 'Row by row → BFS with a queue; its size at the start of a round is one row.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def levelOrder(self, root: Optional[TreeNode]) -> List[List[int]]:
+        if root is None:                          #@init
+            return []                             #@init
+        res, q = [], deque([root])                #@init
+        while q:                                  #@size
+            level = []                            #@size
+            for _ in range(len(q)):               #@size
+                node = q.popleft()                #@pop
+                level.append(node.val)            #@pop
+                if node.left: q.append(node.left)     #@push
+                if node.right: q.append(node.right)   #@push
+            res.append(level)                     #@add
+        return res                                #@add
+`,
+    ts: `
+function levelOrder(root: TreeNode | null): number[][] {
+  const res: number[][] = [];                     //@init
+  if (root === null) return res;                  //@init
+  const q: TreeNode[] = [root];                   //@init
+  let head = 0;                                   //@init
+  while (head < q.length) {                       //@size
+    const level: number[] = [];                   //@size
+    const end = q.length;                         //@size
+    while (head < end) {                          //@size
+      const node = q[head++];                     //@pop
+      level.push(node.val);                       //@pop
+      if (node.left) q.push(node.left);           //@push
+      if (node.right) q.push(node.right);         //@push
+    }
+    res.push(level);                              //@add
+  }
+  return res;                                     //@add
+}
+`,
+    js: `
+var levelOrder = function (root) {
+  const res = [];                                 //@init
+  if (root === null) return res;                  //@init
+  const q = [root];                               //@init
+  let head = 0;                                   //@init
+  while (head < q.length) {                       //@size
+    const level = [];                             //@size
+    const end = q.length;                         //@size
+    while (head < end) {                          //@size
+      const node = q[head++];                     //@pop
+      level.push(node.val);                       //@pop
+      if (node.left) q.push(node.left);           //@push
+      if (node.right) q.push(node.right);         //@push
+    }
+    res.push(level);                              //@add
+  }
+  return res;                                     //@add
+};
+`,
+    java: `
+class Solution {
+    public List<List<Integer>> levelOrder(TreeNode root) {
+        List<List<Integer>> res = new ArrayList<>();          //@init
+        if (root == null) return res;                         //@init
+        Deque<TreeNode> q = new ArrayDeque<>();               //@init
+        q.offer(root);                                        //@init
+        while (!q.isEmpty()) {                                //@size
+            List<Integer> level = new ArrayList<>();          //@size
+            for (int n = q.size(); n > 0; n--) {              //@size
+                TreeNode node = q.poll();                     //@pop
+                level.add(node.val);                          //@pop
+                if (node.left != null) q.offer(node.left);    //@push
+                if (node.right != null) q.offer(node.right);  //@push
+            }
+            res.add(level);                                   //@add
+        }
+        return res;                                           //@add
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'Root 5 has children 2 and 9; 2 has a right child 4; 9 has a left child 7. What does level order return?',
+      options: ['[[5], [2, 9], [4, 7]]', '[[5], [2, 9], [7, 4]]', '[[5, 2, 9], [4, 7]]', '[[5], [2, 4], [9, 7]]'],
+      answer: 0, why: 'Each row is read left to right: 4 sits under 2, which is left of 9, so 4 comes before 7.' },
+    { q: 'You drop the inner loop and just pop one node per round, appending a row each time. What goes wrong?',
+      options: ['Nodes come out in DFS order', 'Every row holds a single value, so rows are no longer grouped by depth', 'Some nodes are skipped', 'It never stops'],
+      answer: 1, why: 'The order is still BFS, but the size snapshot is what marks where one row ends and the next begins.' },
+  ],
+  readMore: [{ title: 'Binary Tree Level Order Traversal', url: 'https://leetcode.com/problems/binary-tree-level-order-traversal/' }],
+});
