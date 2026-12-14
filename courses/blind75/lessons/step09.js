@@ -243,3 +243,108 @@ class Solution {
   ],
   readMore: [{ title: 'Insert Interval', url: 'https://leetcode.com/problems/insert-interval/' }],
 });
+
+window.LESSONS.push({
+  id: 'non-overlapping-intervals',
+  step: 9,
+  title: 'Non-overlapping Intervals: keep whatever ends first',
+  summary: 'Remove as few ranges as possible so the rest never overlap. Sorting by end and greedily keeping the earliest finisher is provably optimal.',
+  height: 530,
+  groups: [{ id: 'gin', label: 'intervals, sorted by end', x: 30, y: 20, w: 900, h: 348 }],
+  nodes: [
+    { id: 'b1', label: '2–3', kind: 'cell', x: 260, y: 70, w: 74 },
+    { id: 'b2', label: '1–4', kind: 'cell', x: 260, y: 132, w: 234 },
+    { id: 'b3', label: '3–6', kind: 'cell', x: 420, y: 194, w: 234 },
+    { id: 'b4', label: '5–8', kind: 'cell', x: 580, y: 256, w: 234 },
+    { id: 'b5', label: '7–9', kind: 'cell', x: 700, y: 318, w: 154 },
+    { id: 'st', label: 'state', sub: 'end –, removed 0', kind: 'data', icon: 'gauge', x: 300, y: 440, w: 260, appear: 1 },
+    { id: 'rule', label: 'Keep rule', sub: 'start ≥ end → keep; else remove', kind: 'note', x: 700, y: 440, w: 260, appear: 2 },
+  ],
+  steps: [
+    { title: 'The question: fewest removals',
+      text: ['Given <code>[[1,4],[2,3],[3,6],[5,8],[7,9]]</code>, remove as few intervals as possible so the rest do not overlap (touching ends are fine). The answer is <b>2</b>.',
+        'Trying every subset to keep is <code>O(2ⁿ)</code>. Flip it: keep as many as possible, and the removals are what is left.'],
+      focus: ['gin'],
+      metrics: [{ label: 'Every subset', value: 'O(2ⁿ)', tone: 'bad' }, { label: 'Greedy', value: 'O(n log n)', tone: 'good' }] },
+    { title: 'Sort by end, keep the first finisher',
+      text: ['Sort by <b>end</b>. The interval that ends first, <code>[2,3]</code>, is always safe to keep: any other choice ends later and leaves less room for the rest.',
+        'Remember <code>end = 3</code>.'],
+      focus: ['b1', 'st'], states: { b1: 'good' }, subs: { st: 'end 3, removed 0' }, code: ['sort', 'init'] },
+    { title: '[1,4] starts at 1 < 3: remove it',
+      text: ['<code>[1,4]</code> starts before the last kept one ends, so they overlap. One must go, and it is the newcomer: it <b>ends later</b>, so keeping it could only block more.',
+        '<code>removed = 1</code>; <code>end</code> stays 3.'],
+      focus: ['b1', 'b2', 'st', 'rule'], states: { b1: 'good', b2: 'bad' }, subs: { st: 'end 3, removed 1' },
+      callout: { node: 'st', text: '[1,4]: 1 < 3 → overlap → remove', below: true }, code: 'drop' },
+    { title: '[3,6] starts at 3 ≥ 3: keep it',
+      text: ['<code>[3,6]</code> starts exactly where <code>[2,3]</code> ends. Touching is not <b>overlapping</b>, so keep it and move <code>end</code> to 6.'],
+      focus: ['b3', 'b1', 'st', 'rule'], states: { b1: 'good', b2: 'bad', b3: 'good' }, subs: { st: 'end 6, removed 1' }, code: 'keep' },
+    { title: 'Same rule to the end',
+      text: ['<code>[5,8]</code>: 5 &lt; 6, remove it (<code>removed = 2</code>). <code>[7,9]</code>: 7 ≥ 6, keep it, <code>end = 9</code>.',
+        'Kept: <code>[2,3] [3,6] [7,9]</code>, a <b>chain</b> with no overlaps.'],
+      focus: ['b4', 'b5', 'b3', 'st', 'rule'], states: { b1: 'good', b2: 'bad', b3: 'good', b4: 'bad', b5: 'good' },
+      subs: { st: 'end 9, removed 2' }, code: ['drop', 'keep'] },
+    { title: 'One sort, one pass',
+      text: ['The <b>sort</b> is <code>O(n log n)</code>, the scan <code>O(n)</code>, and only two numbers are tracked. Return <code>removed = 2</code>.'],
+      focus: ['gin', 'st'], states: { b1: 'good', b2: 'bad', b3: 'good', b4: 'bad', b5: 'good', st: 'good' },
+      metrics: [{ label: 'Time', value: 'O(n log n)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'good' }],
+      code: ['sort', 'ret'], takeaway: 'To fit the most intervals, sort by end and keep each one that starts at or after the last kept end.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def eraseOverlapIntervals(self, intervals: List[List[int]]) -> int:
+        intervals.sort(key=lambda x: x[1])            #@sort
+        end, removed = intervals[0][1], 0             #@init
+        for s, e in intervals[1:]:
+            if s < end:                               #@drop
+                removed += 1                          #@drop
+            else:                                     #@keep
+                end = e                               #@keep
+        return removed                                #@ret
+`,
+    ts: `
+function eraseOverlapIntervals(intervals: number[][]): number {
+  intervals.sort((a, b) => a[1] - b[1]);                //@sort
+  let end = intervals[0][1], removed = 0;               //@init
+  for (let i = 1; i < intervals.length; i++) {
+    if (intervals[i][0] < end) removed++;               //@drop
+    else end = intervals[i][1];                         //@keep
+  }
+  return removed;                                       //@ret
+}
+`,
+    js: `
+var eraseOverlapIntervals = function (intervals) {
+  intervals.sort((a, b) => a[1] - b[1]);                //@sort
+  let end = intervals[0][1], removed = 0;               //@init
+  for (let i = 1; i < intervals.length; i++) {
+    if (intervals[i][0] < end) removed++;               //@drop
+    else end = intervals[i][1];                         //@keep
+  }
+  return removed;                                       //@ret
+};
+`,
+    java: `
+class Solution {
+    public int eraseOverlapIntervals(int[][] intervals) {
+        Arrays.sort(intervals, (a, b) -> Integer.compare(a[1], b[1]));   //@sort
+        int end = intervals[0][1], removed = 0;                          //@init
+        for (int i = 1; i < intervals.length; i++) {
+            if (intervals[i][0] < end) removed++;                        //@drop
+            else end = intervals[i][1];                                  //@keep
+        }
+        return removed;                                                  //@ret
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'For [[1,10],[2,3],[4,5]], how many removals does the same greedy give when sorted by start, versus sorted by end?',
+      options: ['1 vs 1', '2 vs 2', '2 vs 1', '0 vs 1'],
+      answer: 2, why: 'By start, [1,10] is kept first and blocks both others. By end, [2,3] and [4,5] are kept and only [1,10] goes. Sort by end.' },
+    { q: 'How many removals for [[1,2],[2,3],[3,4]]?',
+      options: ['0', '1', '2', '3'],
+      answer: 0, why: 'Each one starts exactly where the previous ends. Touching does not count as overlapping, so all three stay.' },
+  ],
+  readMore: [{ title: 'Non-overlapping Intervals', url: 'https://leetcode.com/problems/non-overlapping-intervals/' }],
+});
