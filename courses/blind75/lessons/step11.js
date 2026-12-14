@@ -643,3 +643,117 @@ class Solution {
   ],
   readMore: [{ title: 'Maximum Product Subarray', url: 'https://leetcode.com/problems/maximum-product-subarray/' }],
 });
+
+window.LESSONS.push({
+  id: 'jump-game',
+  step: 11,
+  title: 'Jump Game: only the farthest reach matters',
+  summary: 'Can you hop from the first index to the last, each value being your longest jump? Track the farthest index you can reach in one pass: O(n).',
+  height: 460,
+  groups: [{ id: 'g-n', label: 'nums: longest jump from i', x: 180, y: 50, w: 600, h: 110 }],
+  nodes: [
+    { id: 'c0', label: '2', tag: '0', kind: 'cell', x: 230, y: 115, w: 60 },
+    { id: 'c1', label: '1', tag: '1', kind: 'cell', x: 330, y: 115, w: 60 },
+    { id: 'c2', label: '3', tag: '2', kind: 'cell', x: 430, y: 115, w: 60 },
+    { id: 'c3', label: '0', tag: '3', kind: 'cell', x: 530, y: 115, w: 60 },
+    { id: 'c4', label: '0', tag: '4', kind: 'cell', x: 630, y: 115, w: 60 },
+    { id: 'c5', label: '1', tag: '5', kind: 'cell', x: 730, y: 115, w: 60 },
+    { id: 'naive', label: 'Try every path', sub: 'from each index, try every jump length: exponential', kind: 'note', x: 480, y: 380, w: 280, hide: 1 },
+    { id: 'reach', label: 'reach', sub: 'reach = 0', kind: 'data', icon: 'box', x: 280, y: 380, w: 180, appear: 1 },
+    { id: 'stuck', label: 'If i > reach', sub: '[3, 2, 1, 0, 4]: reach stops at 3, index 4 is out → false', kind: 'note', x: 590, y: 380, w: 280, appear: 4, hide: 5 },
+    { id: 'ans', label: 'answer', sub: 'true', kind: 'metric', icon: 'check', x: 720, y: 380, w: 170, appear: 5 },
+  ],
+  edges: [
+    { id: 'j0', from: 'c0', to: 'c2', bend: 90, appear: 1, hide: 2 },
+    { id: 'j1', from: 'c1', to: 'c2', bend: 60, appear: 2, hide: 3 },
+    { id: 'j2', from: 'c2', to: 'c5', bend: 150, appear: 3, hide: 4 },
+    { id: 'out', from: 'reach', to: 'ans', appear: 5 },
+  ],
+  steps: [
+    { title: 'The question: can you reach the end?',
+      text: ['You start at index 0 of <code>[2, 1, 3, 0, 0, 1]</code>. Each value is the longest jump you may take from there. Can you land on the last index?',
+        'The zeros are traps: stand on one and you are stuck. Trying every path <b>branches</b> at each index.'],
+      focus: ['g-n', 'c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'naive'], states: { c3: 'warn', c4: 'warn' },
+      metrics: [{ label: 'All paths', value: 'exponential', tone: 'bad' }, { label: 'Goal', value: 'index 5' }] },
+    { title: 'Track the farthest reachable index',
+      text: ['You never need the exact path. Keep one number, <b>reach</b>: the farthest index any jump so far can land on. Every index up to it is reachable too, because jumps can be shorter.',
+        'From index 0: <code>0 + 2 = 2</code>. Now <code>reach = 2</code>.'],
+      focus: ['c0', 'c1', 'c2', 'j0', 'reach'], states: { c0: 'pulse', c1: 'good', c2: 'good' },
+      flows: [{ edge: 'j0', label: '+2', tone: 'good' }], subs: { reach: 'reach = 2' }, code: ['init', 'loop', 'reach'] },
+    { title: 'Index 1 adds nothing',
+      text: ['Index 1 is within reach, so you could stand there. <code>1 + 1 = 2</code> does not beat 2: <code>reach</code> stays <code>2</code>.',
+        'Each index only asks: is it <b>inside</b> the reach, and does it push the reach further?'],
+      focus: ['c1', 'c2', 'j1', 'reach'], states: { c1: 'pulse', c2: 'good' },
+      flows: [{ edge: 'j1', label: '+1', tone: 'info' }], code: ['stuck', 'reach'] },
+    { title: 'Index 2 jumps over the zeros',
+      text: ['<code>2 + 3 = 5</code>: <code>reach = 5</code>, the last index. The zeros at 3 and 4 never stop you, because some earlier index <b>jumps past</b> them.',
+        'The loop runs on through 3, 4 and 5, all within reach.'],
+      focus: ['c2', 'c3', 'c4', 'c5', 'j2', 'reach'], states: { c2: 'pulse', c3: 'good', c4: 'good', c5: 'good' },
+      flows: [{ edge: 'j2', label: '+3', tone: 'good' }], subs: { reach: 'reach = 5' },
+      callout: { node: 'c5', text: 'reach 5 ≥ last index', below: false }, code: 'reach' },
+    { title: 'When the reach runs out',
+      text: ['If the loop meets an index <code>i</code> greater than <code>reach</code>, nothing can land there, or anywhere after it. <b>Return false</b>.',
+        'In <code>[3, 2, 1, 0, 4]</code> every jump ends by index 3, a zero, so index 4 is out of reach.'],
+      focus: ['stuck', 'reach'], states: { stuck: 'bad' }, code: 'stuck' },
+    { title: 'Greedy, one pass',
+      text: ['The loop finished without getting stuck: <code>true</code>. Time O(n), space O(1).',
+        'A DP table of "can I reach i?" would cost O(n²). This is the <b>greedy</b> special case: one number summarizes every earlier choice.'],
+      focus: ['reach', 'ans', 'out'], states: { ans: 'good', c0: 'good', c1: 'good', c2: 'good', c3: 'good', c4: 'good', c5: 'good' },
+      flows: [{ edge: 'out', tone: 'good' }],
+      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'good' }],
+      code: 'ret', takeaway: '"Can I reach the end?" → carry the farthest reach; fail only when an index lies beyond it.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def canJump(self, nums: List[int]) -> bool:
+        reach = 0                            #@init
+        for i, x in enumerate(nums):         #@loop
+            if i > reach:                    #@stuck
+                return False                 #@stuck
+            reach = max(reach, i + x)        #@reach
+        return True                          #@ret
+`,
+    ts: `
+function canJump(nums: number[]): boolean {
+  let reach = 0;                             //@init
+  for (let i = 0; i < nums.length; i++) {    //@loop
+    if (i > reach) return false;             //@stuck
+    reach = Math.max(reach, i + nums[i]);    //@reach
+  }
+  return true;                               //@ret
+}
+`,
+    js: `
+var canJump = function (nums) {
+  let reach = 0;                             //@init
+  for (let i = 0; i < nums.length; i++) {    //@loop
+    if (i > reach) return false;             //@stuck
+    reach = Math.max(reach, i + nums[i]);    //@reach
+  }
+  return true;                               //@ret
+};
+`,
+    java: `
+class Solution {
+    public boolean canJump(int[] nums) {
+        int reach = 0;                               //@init
+        for (int i = 0; i < nums.length; i++) {      //@loop
+            if (i > reach) return false;             //@stuck
+            reach = Math.max(reach, i + nums[i]);    //@reach
+        }
+        return true;                                 //@ret
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'nums = [1, 0, 2]. What happens?',
+      options: ['true: 2 is a big jump', 'false: at index 2, i = 2 > reach = 1', 'true: index 1 is within reach', 'false: the array contains a zero'],
+      answer: 1, why: 'reach becomes 1 at index 0, stays 1 at index 1 (a zero), and index 2 lies beyond it. A zero only hurts if nothing jumps past it.' },
+    { q: 'Why is it safe to forget which exact jumps got you to reach?',
+      options: ['Because every index up to reach is reachable, so only the boundary matters', 'Because jumps are always of maximum length', 'Because the array is sorted', 'It is not safe; you need backtracking'],
+      answer: 0, why: 'You may jump shorter than the value, so the reachable set is always a prefix [0..reach]. One number describes it.' },
+  ],
+  readMore: [{ title: 'Jump Game', url: 'https://leetcode.com/problems/jump-game/' }],
+});
