@@ -141,3 +141,142 @@ class Solution {
   ],
   readMore: [{ title: 'Valid Palindrome', url: 'https://leetcode.com/problems/valid-palindrome/' }],
 });
+
+window.LESSONS.push({
+  id: 'valid-parentheses',
+  step: 1,
+  title: 'Valid Parentheses: the last one opened closes first',
+  summary: 'Is every bracket closed by the right kind, in the right order? A stack checks it in one pass.',
+  height: 440,
+  groups: [{ id: 'str', label: 's', x: 110, y: 40, w: 470, h: 120 }],
+  nodes: [
+    { id: 'c0', label: '(', tag: '0', kind: 'cell', x: 170, y: 105, w: 56 },
+    { id: 'c1', label: '[', tag: '1', kind: 'cell', x: 240, y: 105, w: 56 },
+    { id: 'c2', label: ']', tag: '2', kind: 'cell', x: 310, y: 105, w: 56 },
+    { id: 'c3', label: '{', tag: '3', kind: 'cell', x: 380, y: 105, w: 56 },
+    { id: 'c4', label: '}', tag: '4', kind: 'cell', x: 450, y: 105, w: 56 },
+    { id: 'c5', label: ')', tag: '5', kind: 'cell', x: 520, y: 105, w: 56 },
+    { id: 'naive', label: 'Naive way', sub: 'delete "()", "[]", "{}" pairs and rescan until nothing changes', kind: 'note', x: 345, y: 330, w: 270, hide: 1 },
+    { id: 'stack', label: 'stack', sub: 'bottom → top: empty', kind: 'data', icon: 'layers', x: 345, y: 330, w: 240, appear: 1 },
+    { id: 'pairs', label: 'closer → opener', sub: ') → (,  ] → [,  } → {', kind: 'note', x: 790, y: 105, w: 220, appear: 1 },
+    { id: 'ans', label: 'answer', sub: 'true', kind: 'metric', icon: 'check', x: 760, y: 330, w: 170, appear: 4 },
+  ],
+  edges: [
+    { id: 'e0', from: 'c0', to: 'stack', appear: 1 },
+    { id: 'e1', from: 'c1', to: 'stack', appear: 1 },
+    { id: 'e2', from: 'c2', to: 'stack', appear: 1 },
+    { id: 'e3', from: 'c3', to: 'stack', appear: 1 },
+    { id: 'e4', from: 'c4', to: 'stack', appear: 1 },
+    { id: 'e5', from: 'c5', to: 'stack', appear: 1 },
+    { id: 'out', from: 'stack', to: 'ans', label: 'empty', appear: 4 },
+  ],
+  steps: [
+    { title: 'The question: are the brackets balanced?',
+      text: ['You get <code>s = "([]{})"</code>. It is valid when every opener is closed by the <b>same kind</b> of bracket, and inner pairs close before outer ones.',
+        'A naive fix deletes matched pairs like <code>[]</code> and rescans, over and over: up to n/2 passes of n characters.'],
+      focus: ['c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'naive'],
+      metrics: [{ label: 'Rescans, naive', value: 'up to n/2' }, { label: 'Time, naive', value: 'O(n²)', tone: 'bad' }] },
+    { title: 'Openers go on a stack',
+      text: ['Walk left to right. An opener cannot be checked yet, so push it on a <b>stack</b>: the top is always the most recent bracket still open.',
+        '<code>(</code> then <code>[</code> go on.'],
+      focus: ['c0', 'c1', 'stack', 'e0', 'e1'], states: { c0: 'pulse', c1: 'pulse' },
+      flows: [{ edge: 'e0', label: 'push (', tone: 'info' }, { edge: 'e1', label: 'push [', tone: 'info', delay: 0.9 }],
+      subs: { stack: 'bottom → top: ( [' }, code: ['map', 'init', 'loop', 'push'] },
+    { title: 'A closer must match the top',
+      text: ['<code>]</code> is a closer. Its opener is <code>[</code>, and <code>[</code> is on top: a match, so <b>pop</b> it. That pair is done.',
+        'Had the top been <code>(</code>, the order would be wrong: return <code>false</code> at once.'],
+      focus: ['c2', 'stack', 'pairs', 'e2'], states: { c1: 'good', c2: 'good' },
+      flows: [{ edge: 'e2', label: '] pops [', tone: 'good' }],
+      callout: { node: 'stack', text: 'top [ == opener of ] → pop', below: true },
+      subs: { stack: 'bottom → top: (' }, code: ['close', 'pop', 'false'] },
+    { title: '{ goes on, } takes it off',
+      text: ['Same two moves: push <code>{</code>, then <code>}</code> finds <code>{</code> on top and pops it.',
+        'The stack is back to <code>(</code>: only the <b>outer bracket</b> is still open.'],
+      focus: ['c3', 'c4', 'stack', 'e3', 'e4'], states: { c1: 'good', c2: 'good', c3: 'good', c4: 'good' },
+      flows: [{ edge: 'e3', label: 'push {', tone: 'info' }, { edge: 'e4', label: '} pops {', tone: 'good', delay: 0.9 }],
+      subs: { stack: 'bottom → top: (' }, code: ['push', 'pop'] },
+    { title: 'Last closer, empty stack: valid',
+      text: ['<code>)</code> pops <code>(</code>. The string is over and the stack is <b>empty</b>, so nothing was left open: return <code>true</code>.',
+        'A leftover opener, like in <code>"(("</code>, would make it <code>false</code>.'],
+      focus: ['c5', 'stack', 'e5', 'ans', 'out'],
+      states: { c0: 'good', c1: 'good', c2: 'good', c3: 'good', c4: 'good', c5: 'good', ans: 'good' },
+      flows: [{ edge: 'e5', label: ') pops (', tone: 'good' }, { edge: 'out', tone: 'good', delay: 1.2 }],
+      subs: { stack: 'bottom → top: empty' }, code: ['pop', 'end'] },
+    { title: 'One pass, one stack',
+      text: ['Each bracket is pushed and popped at most once: O(n) time, and the stack holds up to n openers: O(n) space.',
+        'Three ways to fail: a closer with an empty stack, a closer that does not match the top, or openers left at the end.'],
+      states: { stack: 'good', ans: 'good' },
+      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(n)', tone: 'info' }],
+      code: ['false', 'end'], takeaway: 'Nested open/close pairs → a stack: push openers, pop on closers.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def isValid(self, s: str) -> bool:
+        pairs = {')': '(', ']': '[', '}': '{'}                 #@map
+        stack = []                                             #@init
+        for ch in s:                                           #@loop
+            if ch in pairs:                                    #@close
+                if not stack or stack.pop() != pairs[ch]:      #@pop
+                    return False                               #@false
+            else:
+                stack.append(ch)                               #@push
+        return not stack                                       #@end
+`,
+    ts: `
+function isValid(s: string): boolean {
+  const pairs: Record<string, string> = { ')': '(', ']': '[', '}': '{' }; //@map
+  const stack: string[] = [];                         //@init
+  for (const ch of s) {                               //@loop
+    if (ch in pairs) {                                //@close
+      if (stack.pop() !== pairs[ch]) return false;    //@pop,false
+    } else {
+      stack.push(ch);                                 //@push
+    }
+  }
+  return stack.length === 0;                          //@end
+}
+`,
+    js: `
+var isValid = function (s) {
+  const pairs = { ')': '(', ']': '[', '}': '{' };     //@map
+  const stack = [];                                   //@init
+  for (const ch of s) {                               //@loop
+    if (ch in pairs) {                                //@close
+      if (stack.pop() !== pairs[ch]) return false;    //@pop,false
+    } else {
+      stack.push(ch);                                 //@push
+    }
+  }
+  return stack.length === 0;                          //@end
+};
+`,
+    java: `
+class Solution {
+    public boolean isValid(String s) {
+        Map<Character, Character> pairs = Map.of(')', '(', ']', '[', '}', '{'); //@map
+        Deque<Character> stack = new ArrayDeque<>();                          //@init
+        for (char ch : s.toCharArray()) {                                     //@loop
+            if (pairs.containsKey(ch)) {                                      //@close
+                if (stack.isEmpty() || !stack.pop().equals(pairs.get(ch))) {  //@pop
+                    return false;                                             //@false
+                }
+            } else {
+                stack.push(ch);                                               //@push
+            }
+        }
+        return stack.isEmpty();                                               //@end
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'Scanning <code>"([)]"</code>, where does the stack method fail?',
+      options: ['At index 2: <code>)</code> finds <code>[</code> on top', 'At the end: the stack is not empty', 'It does not fail; every opener has a closer', 'At index 3: <code>]</code> has nothing to match'],
+      answer: 0, why: 'The counts are balanced, but the order is not. A closer must match the most recent open bracket, which is <code>[</code>, not <code>(</code>.' },
+    { q: 'An HTML checker must verify that tags like <code>&lt;b&gt;&lt;i&gt;…&lt;/i&gt;&lt;/b&gt;</code> are properly nested. What fits best?',
+      options: ['A counter per tag name', 'A queue: first opened, first closed', 'A stack of open tag names', 'Sort the tags and compare neighbours'],
+      answer: 2, why: 'Nesting means the last thing opened is the first thing closed: last in, first out. A counter misses order problems like <code>&lt;b&gt;&lt;i&gt;&lt;/b&gt;&lt;/i&gt;</code>.' },
+  ],
+  readMore: [{ title: 'Valid Parentheses', url: 'https://leetcode.com/problems/valid-parentheses/' }],
+});
