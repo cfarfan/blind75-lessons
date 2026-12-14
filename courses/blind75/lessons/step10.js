@@ -417,4 +417,112 @@ public class Solution {
   readMore: [{ title: 'Reverse Bits', url: 'https://leetcode.com/problems/reverse-bits/' }],
 });
 
+window.LESSONS.push({
+  id: 'sum-of-two-integers',
+  step: 10,
+  title: 'Sum of Two Integers: XOR adds, AND finds the carry',
+  summary: 'Add two integers without + or −. XOR adds each column, AND shifted left is the carry; repeat until no carry is left.',
+  height: 540,
+  nodes: [
+    { id: 'la', label: 'a', sub: '= 5', kind: 'note', x: 120, y: 85, w: 150 },
+    ...bits('a', 5, 85),
+    { id: 'lb', label: 'b', sub: '= 3', kind: 'note', x: 120, y: 175, w: 150 },
+    ...bits('b', 3, 175),
+    { id: 'lx', label: 'a ^ b', sub: '= 6', kind: 'note', x: 120, y: 275, w: 150, appear: 1 },
+    ...bits('x', 6, 275, { appear: 1 }),
+    { id: 'lc', label: '(a & b) << 1', sub: '= 2', kind: 'note', x: 120, y: 365, w: 150, appear: 2 },
+    ...bits('c', 2, 365, { appear: 2 }),
+    { id: 'sum', label: 'sum', sub: '8', kind: 'metric', icon: 'check', x: 875, y: 275, w: 130, appear: 3 },
+    { id: 'trace', label: 'a + b, round by round', sub: '5+3 → 6+2 → 4+4 → 0+8 → 8+0', kind: 'note', x: 500, y: 470, w: 380, appear: 3, hide: 4 },
+    { id: 'mask', label: 'Python: mask = 0xFFFFFFFF', sub: 'keep 32 bits; above 0x7FFFFFFF means negative', kind: 'note', x: 500, y: 470, w: 380, appear: 4 },
+  ],
+  edges: [],
+  steps: [
+    { title: 'The question: add without + or −',
+      text: ['Return <code>a + b</code> without using <code>+</code> or <code>−</code>. Take <code>a = 5</code> (<code>0101</code>) and <code>b = 3</code> (<code>0011</code>); the answer is <code>8</code>.',
+        'You only have <b>bit operators</b>: <code>^</code>, <code>&</code>, <code>|</code>, <code>&lt;&lt;</code>. Think of how you add on paper: column sums and carries.'],
+      focus: [...row('a'), ...row('b'), 'la', 'lb'],
+      metrics: [{ label: 'Allowed', value: '^  &  <<', tone: 'info' }, { label: 'a + b', value: '8' }] },
+    { title: 'XOR is addition without carries',
+      text: ['In one column, <code>0+0=0</code>, <code>0+1=1</code>, <code>1+1=0</code> carry 1. Ignoring the carry, that is exactly <b>XOR</b>.',
+        '<code>5 ^ 3 = 0110 = 6</code>. The last column had 1 and 1, so it became 0 and lost a carry.'],
+      focus: [...row('a'), ...row('b'), ...row('x'), 'lx'], states: { a7: 'warn', b7: 'warn', x7: 'warn', x5: 'good', x6: 'good' },
+      code: 'xor' },
+    { title: 'AND finds the carries, << moves them left',
+      text: ['A carry appears where both bits are 1: <code>a & b = 0001</code>. It belongs one column to the left, so shift: <code>(a & b) &lt;&lt; 1 = 0010 = 2</code>.',
+        'Now <code>5 + 3 = 6 + 2</code>: the same sum, split into <b>partial sum + carry</b>.'],
+      focus: [...row('a'), ...row('b'), ...row('c'), 'lc'], states: { a7: 'warn', b7: 'warn', c6: 'warn' },
+      callout: { node: 'c6', text: 'carry moved one column left', below: true }, code: 'carry' },
+    { title: 'Repeat until the carry is 0',
+      text: ['Set <code>a = 6</code>, <code>b = 2</code> and do it again. The carry ripples left: <code>4 + 4</code>, then <code>0 + 8</code>, then <code>8 + 0</code>.',
+        'When <code>b</code> is 0 there is nothing left to add, so <b>a is the sum</b>: 8. Each round pushes the carry at least one column left, so it ends within 32 rounds.'],
+      focus: ['trace', 'sum', ...row('x'), ...row('c')], states: { sum: 'good' },
+      metrics: [{ label: 'Rounds for 5 + 3', value: '4' }], code: ['loop', 'xor', 'carry', 'next', 'ret'] },
+    { title: 'Python needs a 32-bit mask',
+      text: ['Java and JavaScript ints are 32 bits, so a carry past bit 31 just falls off. Python ints never overflow: with a negative number the carry runs left forever.',
+        'So mask every step with <code>0xFFFFFFFF</code>. At the end, a result above <code>0x7FFFFFFF</code> has its sign bit set: <code>~(a ^ mask)</code> turns it back into a <b>negative Python int</b>.'],
+      focus: ['mask'], states: { mask: 'pulse' }, code: 'mask' },
+    { title: 'At most 32 rounds',
+      text: ['Each round is a few bit operations and the carry moves left every time, so time is O(32) = O(1). Memory is O(1).',
+        'The pattern: <b>sum = XOR, carry = AND shifted left</b>. It is how an adder circuit works in hardware.'],
+      states: { sum: 'good' },
+      metrics: [{ label: 'Time', value: 'O(1) (≤ 32 rounds)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'info' }],
+      code: ['loop', 'xor', 'carry', 'next', 'ret'], takeaway: 'a + b = (a ^ b) + ((a & b) << 1): repeat until the carry is 0.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def getSum(self, a: int, b: int) -> int:
+        mask = 0xFFFFFFFF                           #@mask
+        a, b = a & mask, b & mask                   #@mask
+        while b:                                    #@loop
+            carry = ((a & b) << 1) & mask           #@carry,mask
+            a = (a ^ b) & mask                      #@xor,mask
+            b = carry                               #@next
+        return a if a <= 0x7FFFFFFF else ~(a ^ mask)  #@ret,mask
+`,
+    ts: `
+function getSum(a: number, b: number): number {
+  while (b !== 0) {                 //@loop
+    const carry = (a & b) << 1;     //@carry,mask
+    a = a ^ b;                      //@xor
+    b = carry;                      //@next
+  }
+  return a;                         //@ret
+}
+`,
+    js: `
+var getSum = function (a, b) {
+  while (b !== 0) {                 //@loop
+    const carry = (a & b) << 1;     //@carry,mask
+    a = a ^ b;                      //@xor
+    b = carry;                      //@next
+  }
+  return a;                         //@ret
+};
+`,
+    java: `
+class Solution {
+    public int getSum(int a, int b) {
+        while (b != 0) {                //@loop
+            int carry = (a & b) << 1;   //@carry,mask
+            a = a ^ b;                  //@xor
+            b = carry;                  //@next
+        }
+        return a;                       //@ret
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'a = 6 (0110), b = 3 (0011). What are a ^ b and (a & b) << 1 after one round?',
+      options: ['9 and 0', '5 and 4', '7 and 2', '3 and 6'],
+      answer: 1, why: 'a ^ b = 0101 = 5 (columns without carry). a & b = 0010, shifted left = 0100 = 4. And 5 + 4 = 9 = 6 + 3, as it should.' },
+    { q: 'Why does the Python version mask with 0xFFFFFFFF but the Java version does not?',
+      options: ['Python has no & operator for negatives', 'Java ints are 32 bits, so carries past bit 31 drop off; Python ints grow forever', 'Java has a built-in carry flag', 'Python shifts the other way'],
+      answer: 1, why: 'Without a fixed width, adding a negative number makes the carry move left forever. The mask imitates a 32-bit int.' },
+  ],
+  readMore: [{ title: 'Sum of Two Integers', url: 'https://leetcode.com/problems/sum-of-two-integers/' }],
+});
+
 })();
