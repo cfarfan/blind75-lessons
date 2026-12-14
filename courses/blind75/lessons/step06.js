@@ -234,3 +234,118 @@ class Solution {
   ],
   readMore: [{ title: 'Maximum Depth of Binary Tree', url: 'https://leetcode.com/problems/maximum-depth-of-binary-tree/' }],
 });
+
+window.LESSONS.push({
+  id: 'same-tree',
+  step: 6,
+  title: 'Same Tree: walk both trees in lockstep',
+  summary: 'Are two trees identical in shape and values? Recurse on matching pairs of nodes and stop at the first difference.',
+  height: 530,
+  groups: [
+    { id: 'gp', label: 'p', x: 40, y: 20, w: 400, h: 390 },
+    { id: 'gq', label: 'q', x: 520, y: 20, w: 400, h: 390 },
+  ],
+  nodes: [
+    { id: 'p4', label: '4', kind: 'cell', x: 240, y: 110, w: 60 },
+    { id: 'p2', label: '2', kind: 'cell', x: 150, y: 220, w: 60 },
+    { id: 'p6', label: '6', kind: 'cell', x: 330, y: 220, w: 60 },
+    { id: 'p1', label: '1', kind: 'cell', x: 100, y: 330, w: 60 },
+    { id: 'p3', label: '3', kind: 'cell', x: 200, y: 330, w: 60 },
+    { id: 'q4', label: '4', kind: 'cell', x: 720, y: 110, w: 60 },
+    { id: 'q2', label: '2', kind: 'cell', x: 630, y: 220, w: 60 },
+    { id: 'q6', label: '6', kind: 'cell', x: 810, y: 220, w: 60 },
+    { id: 'q1', label: '1', kind: 'cell', x: 580, y: 330, w: 60 },
+    { id: 'q5', label: '5', kind: 'cell', x: 680, y: 330, w: 60 },
+    { id: 'call', label: 'current call', sub: 'isSameTree(4, 4)', kind: 'data', icon: 'layers', x: 360, y: 470, w: 260, appear: 1 },
+    { id: 'ans', label: 'answer', sub: 'false', kind: 'metric', icon: 'check', x: 700, y: 470, w: 160, appear: 4 },
+  ],
+  edges: [
+    { id: 'p42', from: 'p4', to: 'p2' }, { id: 'p46', from: 'p4', to: 'p6' },
+    { id: 'p21', from: 'p2', to: 'p1' }, { id: 'p23', from: 'p2', to: 'p3' },
+    { id: 'q42', from: 'q4', to: 'q2' }, { id: 'q46', from: 'q4', to: 'q6' },
+    { id: 'q21', from: 'q2', to: 'q1' }, { id: 'q25', from: 'q2', to: 'q5' },
+    { id: 'out', from: 'call', to: 'ans', appear: 4 },
+  ],
+  steps: [
+    { title: 'The question: are p and q the same tree?',
+      text: ['Two trees are the same when they have the <b>same shape</b> and equal values at every position. Here they match everywhere except one leaf.',
+        'Comparing the sets of values is not enough: the same values in a different shape is a different tree.'],
+      focus: ['gp', 'gq', 'p3', 'q5'],
+      metrics: [{ label: 'Nodes per tree', value: '5' }, { label: 'Pairs to compare', value: 'up to 5', tone: 'info' }] },
+    { title: 'Compare the roots, then recurse on pairs',
+      text: ['Look at one <b>pair</b> at a time: the node of <code>p</code> and the node at the same spot in <code>q</code>.',
+        'Both roots exist and both hold <code>4</code>. They agree, so the answer now depends on the left pair and the right pair.'],
+      focus: ['p4', 'q4', 'call'], states: { p4: 'pulse', q4: 'pulse' },
+      callout: { node: 'q4', text: '4 = 4, go to the children' }, code: ['diff', 'rec'] },
+    { title: 'Two empty children are equal',
+      text: ['Down the left: <code>2 = 2</code>, then <code>1 = 1</code>. Leaf <code>1</code> has no children in either tree.',
+        'The <b>base case</b>: both empty means equal, return <code>true</code>. So the pair <code>(1, 1)</code> returns true to <code>(2, 2)</code>.'],
+      focus: ['p2', 'q2', 'p1', 'q1', 'p21', 'q21', 'call'], states: { p1: 'good', q1: 'good', p2: 'pulse', q2: 'pulse' },
+      subs: { call: 'isSameTree(1, 1) → true' },
+      flows: [{ edge: 'p21', label: 'true', reverse: true, tone: 'good' }, { edge: 'q21', label: 'true', reverse: true, tone: 'good' }],
+      code: ['both', 'rec'] },
+    { title: 'A different value ends it',
+      text: ['Next pair: <code>3</code> in p, <code>5</code> in q. Both exist but the values differ, so this pair returns <code>false</code>.',
+        'The same check also catches a <b>shape mismatch</b>: if only one side were empty, that is false too.'],
+      focus: ['p3', 'q5', 'p23', 'q25', 'call'], states: { p3: 'bad', q5: 'bad' },
+      subs: { call: 'isSameTree(3, 5) → false' },
+      flows: [{ edge: 'p23', label: 'false', reverse: true, tone: 'bad' }, { edge: 'q25', label: 'false', reverse: true, tone: 'bad' }],
+      callout: { node: 'q5', text: '3 ≠ 5 → false', below: true }, code: ['diff'] },
+    { title: 'False travels up; the right side is skipped',
+      text: ['<code>(2, 2)</code> needs both children true, so it returns false. The root does the same.',
+        'Because <code>and</code> <b>short-circuits</b>, the pair <code>(6, 6)</code> is never even visited.'],
+      focus: ['p4', 'q4', 'p2', 'q2', 'p42', 'q42', 'call', 'ans', 'out'], states: { p2: 'bad', q2: 'bad', p4: 'bad', q4: 'bad', ans: 'bad' },
+      subs: { call: 'isSameTree(4, 4) → false' },
+      flows: [{ edge: 'p42', label: 'false', reverse: true, tone: 'bad' }, { edge: 'q42', label: 'false', reverse: true, tone: 'bad' }, { edge: 'out', tone: 'bad', delay: 1.2 }],
+      code: ['rec'] },
+    { title: 'At most one visit per pair',
+      text: ['Each pair of nodes is checked once, and the walk stops at the first difference. Time is O(n) for trees of n nodes; the call stack is the height <code>h</code>.'],
+      states: { ans: 'bad' },
+      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(h)', tone: 'info' }],
+      code: ['both', 'diff', 'rec'], takeaway: 'Two trees at once: recurse on pairs; both empty is true, one empty or unequal values is false.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def isSameTree(self, p: Optional[TreeNode], q: Optional[TreeNode]) -> bool:
+        if p is None and q is None:                      #@both
+            return True                                  #@both
+        if p is None or q is None or p.val != q.val:     #@diff
+            return False                                 #@diff
+        return (self.isSameTree(p.left, q.left) and      #@rec
+                self.isSameTree(p.right, q.right))       #@rec
+`,
+    ts: `
+function isSameTree(p: TreeNode | null, q: TreeNode | null): boolean {
+  if (p === null && q === null) return true;                       //@both
+  if (p === null || q === null || p.val !== q.val) return false;   //@diff
+  return isSameTree(p.left, q.left) && isSameTree(p.right, q.right); //@rec
+}
+`,
+    js: `
+var isSameTree = function (p, q) {
+  if (p === null && q === null) return true;                       //@both
+  if (p === null || q === null || p.val !== q.val) return false;   //@diff
+  return isSameTree(p.left, q.left) && isSameTree(p.right, q.right); //@rec
+};
+`,
+    java: `
+class Solution {
+    public boolean isSameTree(TreeNode p, TreeNode q) {
+        if (p == null && q == null) return true;                     //@both
+        if (p == null || q == null || p.val != q.val) return false;  //@diff
+        return isSameTree(p.left, q.left) && isSameTree(p.right, q.right); //@rec
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'p is 1 with a left child 2. q is 1 with a right child 2. Are they the same tree?',
+      options: ['Yes: same values', 'No: at p\'s left there is 2, at q\'s left there is nothing', 'Yes: same number of nodes', 'Only if you sort the values first'],
+      answer: 1, why: 'Same tree means same shape too. The pair (2, empty) hits the "one side empty" check and returns false.' },
+    { q: 'Two trees of 1,000 nodes differ only at the rightmost, deepest leaf. Roughly how many pairs does the DFS compare?',
+      options: ['1', 'About 10 (the height)', 'About 500', 'All 1,000'],
+      answer: 3, why: 'The walk stops at the first difference, but a left-first DFS reaches the rightmost leaf last, so every pair before it gets checked.' },
+  ],
+  readMore: [{ title: 'Same Tree', url: 'https://leetcode.com/problems/same-tree/' }],
+});
