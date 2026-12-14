@@ -1033,3 +1033,212 @@ class Solution {
   ],
   readMore: [{ title: 'Word Search II', url: 'https://leetcode.com/problems/word-search-ii/' }],
 });
+
+window.LESSONS.push({
+  id: 'find-median-from-data-stream',
+  step: 7,
+  title: 'Find Median from Data Stream: two heaps meet in the middle',
+  summary: 'Numbers arrive one by one and you must report the median at any time. Keep the smaller half in a max-heap and the larger half in a min-heap; their tops are the middle.',
+  height: 480,
+  groups: [{ id: 'g', label: 'stream', x: 290, y: 40, w: 380, h: 110 }],
+  nodes: [
+    { id: 's0', label: '5', tag: '1st', kind: 'cell', x: 350, y: 100, w: 60 },
+    { id: 's1', label: '2', tag: '2nd', kind: 'cell', x: 437, y: 100, w: 60 },
+    { id: 's2', label: '8', tag: '3rd', kind: 'cell', x: 523, y: 100, w: 60 },
+    { id: 's3', label: '3', tag: '4th', kind: 'cell', x: 610, y: 100, w: 60 },
+    { id: 'naive', label: 'Sorted list', sub: 'insert = shift up to n items: O(n) per number', kind: 'note', x: 480, y: 290, w: 250, hide: 1 },
+    { id: 'low', label: 'low: max-heap', sub: 'smaller half: [ ]', kind: 'data', icon: 'layers', x: 190, y: 290, w: 240, appear: 1 },
+    { id: 'high', label: 'high: min-heap', sub: 'larger half: [ ]', kind: 'data', icon: 'layers', x: 770, y: 290, w: 240, appear: 1 },
+    { id: 'med', label: 'median', sub: '–', kind: 'metric', icon: 'scale', x: 480, y: 420, w: 190, appear: 1 },
+  ],
+  edges: [
+    { id: 'i0', from: 's0', to: 'low', appear: 1 },
+    { id: 'i1', from: 's1', to: 'low', appear: 2 },
+    { id: 'i2', from: 's2', to: 'low', appear: 3 },
+    { id: 'i3', from: 's3', to: 'low', appear: 4 },
+    { id: 'up', from: 'low', to: 'high', label: 'max', bend: -40, appear: 1 },
+    { id: 'down', from: 'high', to: 'low', label: 'min', bend: -40, appear: 1 },
+    { id: 'lm', from: 'low', to: 'med', appear: 1 },
+    { id: 'hm', from: 'high', to: 'med', appear: 1 },
+  ],
+  steps: [
+    { title: 'The question: the median, at any moment',
+      text: ['Design <code>addNum(num)</code> and <code>findMedian()</code>. The median is the middle value, or the average of the two middle values when the count is even.',
+        'A <b>sorted list</b> finds the middle instantly, but each insert shifts items: O(n) per number, O(n²) for the stream.'],
+      focus: ['s0', 's1', 's2', 's3', 'naive'],
+      metrics: [{ label: 'Sorted list, per add', value: 'O(n)', tone: 'bad' }] },
+    { title: 'Two halves; add 5',
+      text: ['Split the numbers into a smaller half in a <b>max-heap</b> (<code>low</code>) and a larger half in a min-heap (<code>high</code>). Each heap shows its top in O(1).',
+        'Every new number goes into <code>low</code>, its max hops to <code>high</code>, and if <code>high</code> is now bigger its min comes back. For 5 it ends in <code>low</code>: median <code>5</code>.'],
+      focus: ['s0', 'i0', 'low', 'high', 'up', 'down', 'med', 'lm'], states: { low: 'pulse' },
+      flows: [{ edge: 'i0', label: '5', tone: 'info' }, { edge: 'up', label: '5', tone: 'info', delay: 0.8 }, { edge: 'down', label: '5', tone: 'info', delay: 1.6 }],
+      subs: { low: 'smaller half: [5]', med: '5' }, code: ['push', 'move', 'balance'] },
+    { title: 'Add 2: the max of low moves up',
+      text: ['Push 2 into <code>low</code>, which now holds 5 and 2. Its max, 5, moves to <code>high</code>. The halves are equal, so no move back.',
+        'Even count: the median is the <b>average of the two tops</b>, (2 + 5) / 2 = <code>3.5</code>.'],
+      focus: ['s1', 'i1', 'low', 'high', 'up', 'med', 'lm', 'hm'],
+      flows: [{ edge: 'i1', label: '2', tone: 'info' }, { edge: 'up', label: '5', tone: 'info', delay: 0.8 }],
+      subs: { low: 'smaller half: [2]', high: 'larger half: [5]', med: '3.5' }, code: ['push', 'move', 'median'] },
+    { title: 'Add 8: up, then rebalance',
+      text: ['8 goes into <code>low</code>, and as its max it moves straight up. Now <code>high</code> holds 5 and 8, one more than <code>low</code>, so its min, 5, comes back down.',
+        'This <b>rebalance</b> keeps <code>low</code> equal to <code>high</code> or one bigger. Odd count: the median is the top of <code>low</code>, <code>5</code>.'],
+      focus: ['s2', 'i2', 'low', 'high', 'up', 'down', 'med', 'lm'],
+      flows: [{ edge: 'i2', label: '8', tone: 'info' }, { edge: 'up', label: '8', tone: 'info', delay: 0.8 }, { edge: 'down', label: '5', tone: 'warn', delay: 1.6 }],
+      subs: { low: 'smaller half: [5, 2]', high: 'larger half: [8]', med: '5' }, code: ['push', 'move', 'balance'] },
+    { title: 'Add 3: the halves stay ordered',
+      text: ['3 enters <code>low</code>; its max is still 5, which moves up. Now <code>low</code> = {2, 3} and <code>high</code> = {5, 8}: everything in <code>low</code> is ≤ everything in <code>high</code>.',
+        'The two middle values are the two <b>tops</b>, 3 and 5: median <code>4</code>.'],
+      focus: ['s3', 'i3', 'low', 'high', 'up', 'med', 'lm', 'hm'], states: { med: 'good' },
+      flows: [{ edge: 'i3', label: '3', tone: 'info' }, { edge: 'up', label: '5', tone: 'info', delay: 0.8 }, { edge: 'lm', label: '3', tone: 'good', delay: 1.6 }, { edge: 'hm', label: '5', tone: 'good', delay: 1.6 }],
+      subs: { low: 'smaller half: [3, 2]', high: 'larger half: [5, 8]', med: '4' },
+      callout: { node: 'med', text: '(3 + 5) / 2 = 4', below: false }, code: 'median' },
+    { title: 'Log time in, constant time out',
+      text: ['Each <code>addNum</code> does at most three heap pushes or pops: <b>O(log n)</b>. <code>findMedian</code> only reads the tops: O(1). Both heaps together hold every number once: O(n) space.'],
+      states: { low: 'good', high: 'good', med: 'good' },
+      metrics: [{ label: 'addNum', value: 'O(log n)', tone: 'good' }, { label: 'findMedian', value: 'O(1)', tone: 'good' }, { label: 'Space', value: 'O(n)', tone: 'info' }],
+      takeaway: 'Running median → max-heap of the low half, min-heap of the high half, sizes kept within one.' },
+  ],
+  code: {
+    py: `
+class MedianFinder:
+    def __init__(self):
+        self.low = []    # smaller half, max-heap (negated)
+        self.high = []   # larger half, min-heap
+
+    def addNum(self, num: int) -> None:
+        heapq.heappush(self.low, -num)                            #@push
+        heapq.heappush(self.high, -heapq.heappop(self.low))       #@move
+        if len(self.high) > len(self.low):                        #@balance
+            heapq.heappush(self.low, -heapq.heappop(self.high))   #@balance
+
+    def findMedian(self) -> float:
+        if len(self.low) > len(self.high):                        #@median
+            return -self.low[0]                                   #@median
+        return (-self.low[0] + self.high[0]) / 2                  #@median
+`,
+    ts: `
+class MinHeap {
+  a: number[] = [];
+  size(): number { return this.a.length; }
+  top(): number { return this.a[0]; }
+  push(x: number): void {
+    const a = this.a;
+    let i = a.push(x) - 1;
+    while (i > 0 && a[(i - 1) >> 1] > a[i]) {
+      const p = (i - 1) >> 1;
+      [a[i], a[p]] = [a[p], a[i]];
+      i = p;
+    }
+  }
+  pop(): number {
+    const a = this.a, top = a[0], last = a.pop()!;
+    if (a.length) {
+      a[0] = last;
+      for (let i = 0, m = 0; ; i = m) {
+        const l = 2 * i + 1, r = l + 1;
+        if (l < a.length && a[l] < a[m]) m = l;
+        if (r < a.length && a[r] < a[m]) m = r;
+        if (m === i) break;
+        [a[i], a[m]] = [a[m], a[i]];
+      }
+    }
+    return top;
+  }
+}
+
+class MedianFinder {
+  low = new MinHeap();   // smaller half, max-heap (negated)
+  high = new MinHeap();  // larger half, min-heap
+
+  addNum(num: number): void {
+    this.low.push(-num);                                              //@push
+    this.high.push(-this.low.pop());                                  //@move
+    if (this.high.size() > this.low.size()) {                         //@balance
+      this.low.push(-this.high.pop());                                //@balance
+    }
+  }
+
+  findMedian(): number {
+    if (this.low.size() > this.high.size()) return -this.low.top();   //@median
+    return (-this.low.top() + this.high.top()) / 2;                   //@median
+  }
+}
+`,
+    js: `
+class MinHeap {
+  a = [];
+  size() { return this.a.length; }
+  top() { return this.a[0]; }
+  push(x) {
+    const a = this.a;
+    let i = a.push(x) - 1;
+    while (i > 0 && a[(i - 1) >> 1] > a[i]) {
+      const p = (i - 1) >> 1;
+      [a[i], a[p]] = [a[p], a[i]];
+      i = p;
+    }
+  }
+  pop() {
+    const a = this.a, top = a[0], last = a.pop();
+    if (a.length) {
+      a[0] = last;
+      for (let i = 0, m = 0; ; i = m) {
+        const l = 2 * i + 1, r = l + 1;
+        if (l < a.length && a[l] < a[m]) m = l;
+        if (r < a.length && a[r] < a[m]) m = r;
+        if (m === i) break;
+        [a[i], a[m]] = [a[m], a[i]];
+      }
+    }
+    return top;
+  }
+}
+
+class MedianFinder {
+  low = new MinHeap();   // smaller half, max-heap (negated)
+  high = new MinHeap();  // larger half, min-heap
+
+  addNum(num) {
+    this.low.push(-num);                                              //@push
+    this.high.push(-this.low.pop());                                  //@move
+    if (this.high.size() > this.low.size()) {                         //@balance
+      this.low.push(-this.high.pop());                                //@balance
+    }
+  }
+
+  findMedian() {
+    if (this.low.size() > this.high.size()) return -this.low.top();   //@median
+    return (-this.low.top() + this.high.top()) / 2;                   //@median
+  }
+}
+`,
+    java: `
+class MedianFinder {
+    private final PriorityQueue<Integer> low = new PriorityQueue<>(Collections.reverseOrder());
+    private final PriorityQueue<Integer> high = new PriorityQueue<>();
+
+    public void addNum(int num) {
+        low.offer(num);                                            //@push
+        high.offer(low.poll());                                    //@move
+        if (high.size() > low.size()) {                            //@balance
+            low.offer(high.poll());                                //@balance
+        }
+    }
+
+    public double findMedian() {
+        if (low.size() > high.size()) return low.peek();           //@median
+        return (low.peek() + high.peek()) / 2.0;                   //@median
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'After adding 1, 9, 4 the heaps are low = {1, 4} and high = {9}. You add 6. Where does each number end up?',
+      options: ['low = {1, 4}, high = {6, 9}', 'low = {1, 4, 6}, high = {9}', 'low = {1}, high = {4, 6, 9}', 'low = {4, 6}, high = {1, 9}'],
+      answer: 0, why: '6 enters low, low\'s max (6) moves up, and the sizes are 2 and 2, so nothing comes back. Median = (4 + 6) / 2 = 5.' },
+    { q: 'Why must <code>low</code> be a max-heap and not a min-heap?',
+      options: ['Max-heaps are faster to build', 'So the smallest number is easy to remove', 'Python only has max-heaps', 'The middle of the smaller half is its largest value, so you need its max on top'],
+      answer: 3, why: 'The median sits where the two halves meet: the biggest of the small half and the smallest of the big half. Each heap keeps exactly that value on top.' },
+  ],
+  readMore: [{ title: 'Find Median from Data Stream', url: 'https://leetcode.com/problems/find-median-from-data-stream/' }],
+});
