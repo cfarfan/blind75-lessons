@@ -803,3 +803,141 @@ class Solution {
   ],
   readMore: [{ title: 'Construct Binary Tree from Preorder and Inorder Traversal', url: 'https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/' }],
 });
+
+window.LESSONS.push({
+  id: 'binary-tree-maximum-path-sum',
+  step: 6,
+  title: 'Binary Tree Maximum Path Sum: return one branch, score both',
+  summary: 'Find the connected path with the largest sum, anywhere in the tree. Each node scores the path that bends through it, but hands its parent only its best single branch, all in O(n).',
+  height: 460,
+  nodes: [
+    { id: 'r', label: '-4', sub: ' ', kind: 'cell', x: 300, y: 80, w: 84 },
+    { id: 'n5', label: '5', sub: ' ', kind: 'cell', x: 170, y: 210, w: 84 },
+    { id: 'n7', label: '7', sub: ' ', kind: 'cell', x: 430, y: 210, w: 84 },
+    { id: 'm1', label: '-1', sub: ' ', kind: 'cell', x: 100, y: 340, w: 84 },
+    { id: 'n6', label: '6', sub: ' ', kind: 'cell', x: 350, y: 340, w: 84 },
+    { id: 'n3', label: '3', sub: ' ', kind: 'cell', x: 510, y: 340, w: 84 },
+    { id: 'rule', label: 'Two numbers per node', sub: 'here: val + L + R · up: val + max(L, R)', kind: 'note', x: 770, y: 250, w: 300, appear: 3 },
+    { id: 'best', label: 'best', sub: '-∞', kind: 'metric', icon: 'target', x: 780, y: 90, w: 200, appear: 1 },
+  ],
+  edges: [
+    { id: 'r5', from: 'r', to: 'n5' }, { id: 'r7', from: 'r', to: 'n7' },
+    { id: 'e5m', from: 'n5', to: 'm1' },
+    { id: 'e76', from: 'n7', to: 'n6' }, { id: 'e73', from: 'n7', to: 'n3' },
+  ],
+  steps: [
+    { title: 'The question: the largest path sum',
+      text: ['A path is a chain of connected nodes, each used once. It can start and end anywhere and need not touch the root. Find the largest sum.',
+        'Values can be negative, so longer is not always better. Trying every pair of endpoints is <b>O(n²)</b> paths.'],
+      focus: ['r', 'n5', 'n7', 'm1', 'n6', 'n3'],
+      metrics: [{ label: 'Nodes', value: '6' }, { label: 'Endpoint pairs', value: 'O(n²)', tone: 'bad' }] },
+    { title: 'Bottom up: a negative branch counts as 0',
+      text: ['Leaf <code>-1</code> offers its parent a gain of <code>-1</code>. Taking it would only lower any sum, so <code>5</code> <b>clamps</b> it: <code>max(-1, 0) = 0</code>, as if the branch were not there.',
+        'The path through <code>5</code> is just <code>5</code>; the best so far is 5.'],
+      focus: ['m1', 'n5', 'e5m', 'best'], states: { m1: 'bad', n5: 'pulse' },
+      subs: { m1: 'up -1', n5: 'up 5', best: '5' },
+      flows: [{ edge: 'e5m', label: '-1 → 0', reverse: true, tone: 'bad' }],
+      code: ['base', 'clamp'] },
+    { title: 'At 7 the path bends through both children',
+      text: ['Leaves <code>6</code> and <code>3</code> return 6 and 3. At <code>7</code>, the best path that has 7 as its top node uses <b>both</b> sides: <code>6 + 7 + 3 = 16</code>.',
+        'That beats 5, so <code>best = 16</code>.'],
+      focus: ['n7', 'n6', 'n3', 'e76', 'e73', 'best'], states: { n6: 'good', n7: 'good', n3: 'good', best: 'good' },
+      subs: { n6: 'up 6', n3: 'up 3', best: '16' },
+      flows: [{ edge: 'e76', label: '6', reverse: true, tone: 'info' }, { edge: 'e73', label: '3', reverse: true, tone: 'info', delay: 0.4 }],
+      callout: { node: 'n7', text: 'path here: 6 + 7 + 3 = 16' }, code: ['clamp', 'path'] },
+    { title: 'But 7 hands up only one branch',
+      text: ['A path that continues to the parent cannot fork, so it can use only one of 7\'s sides. Node 7 returns its <b>gain</b>: <code>7 + max(6, 3) = 13</code>.',
+        'Score both branches at the node; return one branch to the parent.'],
+      focus: ['n7', 'r', 'r7', 'rule'], states: { n7: 'pulse' },
+      subs: { n7: 'up 13' },
+      flows: [{ edge: 'r7', label: '13', reverse: true, tone: 'good' }],
+      code: ['up'] },
+    { title: 'The root cannot beat 16',
+      text: ['At the root: <code>5 + (-4) + 13 = 14</code>. Less than 16, so the best stays.',
+        'The answer is <code>16</code>, the path <code>6 → 7 → 3</code>. It never touches the root: the <b>running max</b> caught it at 7.'],
+      focus: ['r', 'n5', 'n7', 'r5', 'r7', 'best'], states: { r: 'warn', n6: 'good', n7: 'good', n3: 'good', best: 'good' },
+      subs: { r: 'path 14' },
+      flows: [{ edge: 'r5', label: '5', reverse: true, tone: 'info' }, { edge: 'r7', label: '13', reverse: true, tone: 'info', delay: 0.4 }],
+      callout: { node: 'best', text: 'root: 5 - 4 + 13 = 14 < 16', below: true }, code: ['path', 'ret'] },
+    { title: 'One pass, two roles per node',
+      text: ['Each node is visited once with O(1) work, so time is O(n). The stack is the tree height.',
+        'Start <code>best</code> at minus infinity, not 0: a tree of only negative values still has a best path, its largest single node.'],
+      states: { n6: 'good', n7: 'good', n3: 'good', best: 'good' },
+      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(h)', tone: 'info' }],
+      code: ['init', 'base', 'clamp', 'path', 'up', 'ret'], takeaway: 'Return to the parent what it can extend (one branch); record at the node what it can complete (both).' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def maxPathSum(self, root: Optional[TreeNode]) -> int:
+        best = -math.inf                                 #@init
+
+        def gain(node: Optional[TreeNode]) -> int:
+            nonlocal best
+            if node is None:                             #@base
+                return 0                                 #@base
+            left = max(gain(node.left), 0)               #@clamp
+            right = max(gain(node.right), 0)             #@clamp
+            best = max(best, node.val + left + right)    #@path
+            return node.val + max(left, right)           #@up
+
+        gain(root)                                       #@ret
+        return best                                      #@ret
+`,
+    ts: `
+function maxPathSum(root: TreeNode | null): number {
+  let best = -Infinity;                                  //@init
+  const gain = (node: TreeNode | null): number => {
+    if (node === null) return 0;                         //@base
+    const left = Math.max(gain(node.left), 0);           //@clamp
+    const right = Math.max(gain(node.right), 0);         //@clamp
+    best = Math.max(best, node.val + left + right);      //@path
+    return node.val + Math.max(left, right);             //@up
+  };
+  gain(root);                                            //@ret
+  return best;                                           //@ret
+}
+`,
+    js: `
+var maxPathSum = function (root) {
+  let best = -Infinity;                                  //@init
+  const gain = (node) => {
+    if (node === null) return 0;                         //@base
+    const left = Math.max(gain(node.left), 0);           //@clamp
+    const right = Math.max(gain(node.right), 0);         //@clamp
+    best = Math.max(best, node.val + left + right);      //@path
+    return node.val + Math.max(left, right);             //@up
+  };
+  gain(root);                                            //@ret
+  return best;                                           //@ret
+};
+`,
+    java: `
+class Solution {
+    private int best = Integer.MIN_VALUE;                //@init
+
+    public int maxPathSum(TreeNode root) {
+        gain(root);                                      //@ret
+        return best;                                     //@ret
+    }
+
+    private int gain(TreeNode node) {
+        if (node == null) return 0;                      //@base
+        int left = Math.max(gain(node.left), 0);         //@clamp
+        int right = Math.max(gain(node.right), 0);       //@clamp
+        best = Math.max(best, node.val + left + right);  //@path
+        return node.val + Math.max(left, right);         //@up
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'Node 10 has a left leaf 20 and a right leaf -30. What gain does 10 return to its parent?',
+      options: ['30', '0', '20', '-10'],
+      answer: 0, why: 'The -30 branch is clamped to 0, and the parent may extend only one branch: 10 + max(20, 0) = 30.' },
+    { q: 'The whole tree is a single node with value -7. What should maxPathSum return?',
+      options: ['0', '-∞', '-7', '7'],
+      answer: 2, why: 'A path has at least one node. best starts at minus infinity, and the clamp to 0 applies only to child gains, so the root alone gives -7.' },
+  ],
+  readMore: [{ title: 'Binary Tree Maximum Path Sum', url: 'https://leetcode.com/problems/binary-tree-maximum-path-sum/' }],
+});
