@@ -796,3 +796,138 @@ class Solution {
   ],
   readMore: [{ title: 'Longest Common Subsequence', url: 'https://leetcode.com/problems/longest-common-subsequence/' }],
 });
+
+window.LESSONS.push({
+  id: 'longest-palindromic-substring',
+  step: 12,
+  title: 'Longest Palindromic Substring: grow outward from every center',
+  summary: 'Longest substring that reads the same both ways? Every palindrome mirrors around a center; expand from all 2n − 1 centers for O(n²) time and O(1) space.',
+  height: 470,
+  groups: [{ id: 'g-s', label: 's', x: 120, y: 40, w: 720, h: 120 }],
+  nodes: [
+    { id: 'c0', label: 'c', tag: '0', kind: 'cell', x: 165, y: 105, w: 56 },
+    { id: 'c1', label: 'a', tag: '1', kind: 'cell', x: 255, y: 105, w: 56 },
+    { id: 'c2', label: 'c', tag: '2', kind: 'cell', x: 345, y: 105, w: 56 },
+    { id: 'c3', label: 'a', tag: '3', kind: 'cell', x: 435, y: 105, w: 56 },
+    { id: 'c4', label: 'b', tag: '4', kind: 'cell', x: 525, y: 105, w: 56 },
+    { id: 'c5', label: 'b', tag: '5', kind: 'cell', x: 615, y: 105, w: 56 },
+    { id: 'c6', label: 'a', tag: '6', kind: 'cell', x: 705, y: 105, w: 56 },
+    { id: 'c7', label: 'd', tag: '7', kind: 'cell', x: 795, y: 105, w: 56 },
+    { id: 'naive', label: 'Check every substring', sub: '~n² substrings × n to check each', kind: 'note', x: 480, y: 390, w: 260, hide: 1 },
+    { id: 'ctr', label: 'Center', sub: 'letter 1 (odd)', kind: 'note', x: 480, y: 390, w: 200, appear: 1, hide: 4 },
+    { id: 'best', label: 'best', sub: '"cac" · length 3', kind: 'data', icon: 'box', x: 170, y: 390, w: 190, appear: 1 },
+    { id: 'ans', label: 'answer', sub: '"abba"', kind: 'metric', icon: 'check', x: 790, y: 390, w: 170, appear: 4 },
+  ],
+  edges: [
+    { id: 'p02', from: 'c0', to: 'c2', bend: 110, both: true, appear: 1, hide: 2 },
+    { id: 'p45', from: 'c4', to: 'c5', bend: 80, both: true, appear: 2, hide: 4 },
+    { id: 'p36', from: 'c3', to: 'c6', bend: 150, both: true, appear: 2, hide: 4 },
+    { id: 'p27', from: 'c2', to: 'c7', bend: 200, dashed: true, both: true, appear: 3, hide: 4 },
+    { id: 'out', from: 'best', to: 'ans', appear: 4 },
+  ],
+  steps: [
+    { title: 'The question: longest mirror inside "cacabbad"',
+      text: ['Find the longest substring (contiguous) of <code>"cacabbad"</code> that reads the same forwards and backwards. Here it is <code>"abba"</code>.',
+        'Checking every substring is about n² substrings, each taking up to n steps to test: <b>O(n³)</b>.'],
+      focus: ['g-s', 'c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'naive'], states: { naive: 'bad', c3: 'good', c4: 'good', c5: 'good', c6: 'good' },
+      metrics: [{ label: 'Every substring', value: 'O(n³)', tone: 'bad' }] },
+    { title: 'A palindrome mirrors around its center',
+      text: ['Pick a <b>center</b> and grow outward while the two ends match. Centered on letter 1 (<code>a</code>): <code>s[0] = s[2] = c</code>, so <code>"cac"</code> is a palindrome. Next, index −1 is off the string: stop.',
+        'Record it as the best so far: length 3.'],
+      focus: ['c0', 'c1', 'c2', 'p02', 'ctr', 'best'], states: { c1: 'pulse', c0: 'good', c2: 'good', best: 'good' },
+      flows: [{ edge: 'p02', label: 'c = c', tone: 'good' }], code: ['centers', 'odd', 'expand', 'best'] },
+    { title: 'Even palindromes center on a gap',
+      text: ['"abba" has no middle letter: its center is the <b>gap</b> between the two b\'s. So try both centers at each <code>i</code>: <code>(i, i)</code> and <code>(i, i + 1)</code>, 2n − 1 in all.',
+        'Gap 4|5: <code>b = b</code>, then <code>s[3] = s[6] = a</code>. Length 4 so far.'],
+      focus: ['c3', 'c4', 'c5', 'c6', 'p45', 'p36', 'ctr'], states: { c4: 'pulse', c5: 'pulse', c3: 'good', c6: 'good' },
+      subs: { ctr: 'gap 4|5 (even)' },
+      flows: [{ edge: 'p45', label: 'b = b', tone: 'good' }, { edge: 'p36', label: 'a = a', tone: 'good', delay: 0.8 }], code: ['even', 'expand'] },
+    { title: 'Stop at the first mismatch',
+      text: ['Next pair: <code>s[2] = c</code>, <code>s[7] = d</code>. Different, so the palindrome ends here: <code>s[3..6] = "abba"</code>, length 4.',
+        'That beats 3, so <b>best</b> becomes "abba". No other center grows longer.'],
+      focus: ['c2', 'c7', 'c3', 'c4', 'c5', 'c6', 'p27', 'best'], states: { c2: 'bad', c7: 'bad', c3: 'good', c4: 'good', c5: 'good', c6: 'good', best: 'good' },
+      subs: { best: '"abba" · length 4' },
+      flows: [{ edge: 'p27', label: 'c ≠ d', tone: 'bad' }], code: ['expand', 'best'],
+      callout: { node: 'c7', text: 'mismatch → stop', below: false } },
+    { title: 'n centers × n expansion, no table',
+      text: ['There are 2n − 1 centers and each expands at most n/2 times: O(n²) time. Only two indexes are kept: O(1) space.',
+        'A 2-D DP table also gives O(n²), but costs O(n²) memory. <b>Expand around center</b> is simpler and lighter.'],
+      focus: ['best', 'ans', 'out'], states: { ans: 'good' }, flows: [{ edge: 'out', tone: 'good' }],
+      metrics: [{ label: 'Time', value: 'O(n²)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'good' }],
+      code: 'ret', takeaway: 'Palindromes → expand from each of the 2n − 1 centers (letters and gaps) while the ends match.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def longestPalindrome(self, s: str) -> str:
+        start, best = 0, 0
+
+        def expand(l: int, r: int) -> None:
+            nonlocal start, best
+            while l >= 0 and r < len(s) and s[l] == s[r]:   #@expand
+                l, r = l - 1, r + 1                         #@expand
+            if r - l - 1 > best:                            #@best
+                start, best = l + 1, r - l - 1              #@best
+
+        for i in range(len(s)):                             #@centers
+            expand(i, i)                                    #@odd
+            expand(i, i + 1)                                #@even
+        return s[start:start + best]                        #@ret
+`,
+    ts: `
+function longestPalindrome(s: string): string {
+  let start = 0, best = 0;
+  const expand = (l: number, r: number): void => {
+    while (l >= 0 && r < s.length && s[l] === s[r]) { l--; r++; }   //@expand
+    if (r - l - 1 > best) { start = l + 1; best = r - l - 1; }      //@best
+  };
+  for (let i = 0; i < s.length; i++) {                              //@centers
+    expand(i, i);                                                   //@odd
+    expand(i, i + 1);                                               //@even
+  }
+  return s.slice(start, start + best);                              //@ret
+}
+`,
+    js: `
+var longestPalindrome = function (s) {
+  let start = 0, best = 0;
+  const expand = (l, r) => {
+    while (l >= 0 && r < s.length && s[l] === s[r]) { l--; r++; }   //@expand
+    if (r - l - 1 > best) { start = l + 1; best = r - l - 1; }      //@best
+  };
+  for (let i = 0; i < s.length; i++) {                              //@centers
+    expand(i, i);                                                   //@odd
+    expand(i, i + 1);                                               //@even
+  }
+  return s.slice(start, start + best);                              //@ret
+};
+`,
+    java: `
+class Solution {
+    private int start = 0, best = 0;
+
+    public String longestPalindrome(String s) {
+        for (int i = 0; i < s.length(); i++) {                      //@centers
+            expand(s, i, i);                                        //@odd
+            expand(s, i, i + 1);                                    //@even
+        }
+        return s.substring(start, start + best);                    //@ret
+    }
+
+    private void expand(String s, int l, int r) {
+        while (l >= 0 && r < s.length() && s.charAt(l) == s.charAt(r)) { l--; r++; }   //@expand
+        if (r - l - 1 > best) { start = l + 1; best = r - l - 1; }  //@best
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'If you only expand from letters (odd centers), what does "xyyz" return?',
+      options: ['"yy"', '"xyyz"', '"x" (length 1)', '""'],
+      answer: 2, why: '"yy" is centered on the gap between the y\'s, so odd centers never see it. You need both (i, i) and (i, i + 1).' },
+    { q: 'Expanding from the center of "level" (the v), how many matching pairs are found before stopping?',
+      options: ['1', '2', '3', '5'],
+      answer: 1, why: 'e = e, then l = l, then the string ends. Two pairs plus the center letter give length 5.' },
+  ],
+  readMore: [{ title: 'Longest Palindromic Substring', url: 'https://leetcode.com/problems/longest-palindromic-substring/' }],
+});
