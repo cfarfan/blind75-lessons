@@ -483,3 +483,156 @@ class Solution {
   ],
   readMore: [{ title: 'Pacific Atlantic Water Flow', url: 'https://leetcode.com/problems/pacific-atlantic-water-flow/' }],
 });
+
+window.LESSONS.push({
+  id: 'course-schedule',
+  step: 8,
+  title: 'Course Schedule: take what has no prerequisites left',
+  summary: 'Decide whether all courses can be finished. Count each course\'s missing prerequisites, keep taking the ones at zero, and a cycle shows up as courses that never get there.',
+  height: 440,
+  groups: [{ id: 'g', label: 'prerequisite → course', x: 40, y: 50, w: 520, h: 350 }],
+  nodes: [
+    { id: 'n0', label: '0', sub: ' ', kind: 'cell', x: 120, y: 225, w: 80 },
+    { id: 'n1', label: '1', sub: ' ', kind: 'cell', x: 300, y: 120, w: 80 },
+    { id: 'n2', label: '2', sub: ' ', kind: 'cell', x: 300, y: 330, w: 80 },
+    { id: 'n3', label: '3', sub: ' ', kind: 'cell', x: 480, y: 225, w: 80 },
+    { id: 'queue', label: 'queue', sub: '[ ]', kind: 'data', icon: 'queue', x: 760, y: 130, w: 260, appear: 1 },
+    { id: 'taken', label: 'taken', sub: '0 of 4', kind: 'metric', icon: 'sum', x: 760, y: 280, w: 260, appear: 1 },
+  ],
+  edges: [
+    { id: 'e01', from: 'n0', to: 'n1' },
+    { id: 'e02', from: 'n0', to: 'n2' },
+    { id: 'e13', from: 'n1', to: 'n3' },
+    { id: 'e23', from: 'n2', to: 'n3' },
+    { id: 'e31', from: 'n3', to: 'n1', bend: 50, dashed: true, appear: 4, hide: 5 },
+  ],
+  steps: [
+    { title: 'The question: can you take every course?',
+      text: ['There are 4 courses. A pair <code>[a, b]</code> means "take <code>b</code> before <code>a</code>", drawn as an arrow b → a. Here: 0 before 1 and 2, both before 3. Can you finish all of them?',
+        'Only a <b>cycle</b> makes it impossible. Trying every order would cost n!.'],
+      focus: ['n0', 'n1', 'n2', 'n3', 'e01', 'e02', 'e13', 'e23'],
+      metrics: [{ label: 'Try every order', value: 'n!', tone: 'bad' }] },
+    { title: 'Count what each course still needs',
+      text: ['For each course, count its arrows coming in: its <b>in-degree</b>, the prerequisites not taken yet. Course 3 needs 2, courses 1 and 2 need 1, course 0 needs none.',
+        'Every course at 0 can be taken right now, so it goes into a queue.'],
+      focus: ['n0', 'n1', 'n2', 'n3', 'queue'], states: { n0: 'pulse' },
+      subs: { n0: 'in: 0', n1: 'in: 1', n2: 'in: 1', n3: 'in: 2', queue: '[0]' }, code: ['build', 'seed'] },
+    { title: 'Take a course, unlock what follows',
+      text: ['Pop 0 and take it: <code>taken = 1</code>. Each arrow out of 0 removes one missing prerequisite, so courses 1 and 2 drop to 0.',
+        'A course whose count hits 0 joins the queue. This is <b>Kahn\'s algorithm</b> for a topological order.'],
+      focus: ['n0', 'n1', 'n2', 'e01', 'e02', 'queue', 'taken'], states: { n0: 'good', n1: 'pulse', n2: 'pulse' },
+      flows: [{ edge: 'e01', label: '−1' }, { edge: 'e02', label: '−1' }],
+      subs: { n1: 'in: 0', n2: 'in: 0', queue: '[1, 2]', taken: '1 of 4' }, code: ['take', 'relax'] },
+    { title: 'Keep going until the queue is empty',
+      text: ['Take 1: course 3 drops to 1. Take 2: course 3 drops to 0 and joins the queue. Take 3: nothing left to unlock.',
+        '<code>taken = 4</code> equals the number of courses, so the answer is <b>true</b>.'],
+      focus: ['n1', 'n2', 'n3', 'e13', 'e23', 'queue', 'taken'], states: { n0: 'good', n1: 'good', n2: 'good', n3: 'good', taken: 'good' },
+      flows: [{ edge: 'e13', label: '−1' }, { edge: 'e23', label: '−1', delay: 0.9 }],
+      subs: { n3: 'in: 0', queue: '[ ]', taken: '4 of 4' }, metrics: [{ label: 'canFinish', value: 'true', tone: 'good' }], code: ['take', 'relax', 'end'] },
+    { title: 'A cycle never reaches zero',
+      text: ['Now add "take 3 before 1". Course 1 waits for 3 and course 3 waits for 1. After 0 and 2, both still have a count of 1 and the queue is empty.',
+        '<code>taken = 2 &lt; 4</code>: the courses left over are stuck in a <b>cycle</b>, so the answer is false.'],
+      focus: ['n1', 'n3', 'e13', 'e31', 'taken'], states: { n0: 'good', n2: 'good', n1: 'bad', n3: 'bad', taken: 'bad' },
+      flows: [{ edge: 'e31', tone: 'bad' }, { edge: 'e13', tone: 'bad', delay: 0.8 }],
+      subs: { n1: 'in: 1', n3: 'in: 1', queue: '[ ]', taken: '2 of 4' },
+      metrics: [{ label: 'canFinish', value: 'false', tone: 'bad' }], code: ['end'] },
+    { title: 'Every course and arrow handled once',
+      text: ['Building the lists and counts reads each prerequisite once. Each course enters the queue at most once and each arrow is crossed once: O(V + E) time, O(V + E) space for the lists.',
+        'The same counts give a valid course order: the order courses leave the queue, a <b>topological sort</b>.'],
+      metrics: [{ label: 'Time', value: 'O(V + E)', tone: 'good' }, { label: 'Space', value: 'O(V + E)', tone: 'info' }],
+      code: ['build', 'relax'], takeaway: 'Dependencies? Count the in-degrees and peel off the zeros; leftovers mean a cycle.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def canFinish(self, numCourses: int, prerequisites: List[List[int]]) -> bool:
+        after = [[] for _ in range(numCourses)]
+        indeg = [0] * numCourses
+        for course, pre in prerequisites:                   #@build
+            after[pre].append(course)                       #@build
+            indeg[course] += 1                              #@build
+        queue = deque(c for c in range(numCourses) if indeg[c] == 0)  #@seed
+        taken = 0
+        while queue:
+            c = queue.popleft()                             #@take
+            taken += 1                                      #@take
+            for nxt in after[c]:                            #@relax
+                indeg[nxt] -= 1                             #@relax
+                if indeg[nxt] == 0:                         #@relax
+                    queue.append(nxt)                       #@relax
+        return taken == numCourses                          #@end
+`,
+    ts: `
+function canFinish(numCourses: number, prerequisites: number[][]): boolean {
+  const after: number[][] = Array.from({ length: numCourses }, () => []);
+  const indeg: number[] = new Array(numCourses).fill(0);
+  for (const [course, pre] of prerequisites) {      //@build
+    after[pre].push(course);                        //@build
+    indeg[course]++;                                //@build
+  }
+  const queue: number[] = [];
+  for (let c = 0; c < numCourses; c++) if (indeg[c] === 0) queue.push(c);  //@seed
+  let taken = 0;
+  while (taken < queue.length) {
+    const c = queue[taken++];                       //@take
+    for (const nxt of after[c]) {                   //@relax
+      if (--indeg[nxt] === 0) queue.push(nxt);      //@relax
+    }
+  }
+  return taken === numCourses;                      //@end
+}
+`,
+    js: `
+var canFinish = function (numCourses, prerequisites) {
+  const after = Array.from({ length: numCourses }, () => []);
+  const indeg = new Array(numCourses).fill(0);
+  for (const [course, pre] of prerequisites) {      //@build
+    after[pre].push(course);                        //@build
+    indeg[course]++;                                //@build
+  }
+  const queue = [];
+  for (let c = 0; c < numCourses; c++) if (indeg[c] === 0) queue.push(c);  //@seed
+  let taken = 0;
+  while (taken < queue.length) {
+    const c = queue[taken++];                       //@take
+    for (const nxt of after[c]) {                   //@relax
+      if (--indeg[nxt] === 0) queue.push(nxt);      //@relax
+    }
+  }
+  return taken === numCourses;                      //@end
+};
+`,
+    java: `
+class Solution {
+    public boolean canFinish(int numCourses, int[][] prerequisites) {
+        List<List<Integer>> after = new ArrayList<>();
+        for (int i = 0; i < numCourses; i++) after.add(new ArrayList<>());
+        int[] indeg = new int[numCourses];
+        for (int[] p : prerequisites) {                     //@build
+            after.get(p[1]).add(p[0]);                      //@build
+            indeg[p[0]]++;                                  //@build
+        }
+        Deque<Integer> queue = new ArrayDeque<>();
+        for (int c = 0; c < numCourses; c++) if (indeg[c] == 0) queue.add(c);  //@seed
+        int taken = 0;
+        while (!queue.isEmpty()) {
+            int c = queue.poll();                           //@take
+            taken++;                                        //@take
+            for (int nxt : after.get(c))                    //@relax
+                if (--indeg[nxt] == 0) queue.add(nxt);      //@relax
+        }
+        return taken == numCourses;                         //@end
+    }
+}
+`,
+  },
+  quiz: [
+    { q: '3 courses, prerequisites <code>[[1, 0], [2, 1], [0, 2]]</code>. What does Kahn\'s algorithm return, and why?',
+      options: ['true: every course has exactly one prerequisite', 'false: no course starts at in-degree 0, so nothing is ever taken', 'true: the queue starts with course 0', 'false: there are as many pairs as courses'],
+      answer: 1, why: '0 → 1 → 2 → 0 is a cycle, so every course waits for another. The queue starts empty and taken stays 0.' },
+    { q: 'Course 5 has in-degree 3. When does it join the queue?',
+      options: ['Right away, since it has prerequisites', 'After any one of its prerequisites is taken', 'After all 3 of its prerequisites are taken', 'Only at the very end'],
+      answer: 2, why: 'Each taken prerequisite lowers the count by one. A course is ready only when its count hits 0.' },
+  ],
+  readMore: [{ title: 'Course Schedule', url: 'https://leetcode.com/problems/course-schedule/' }],
+});
