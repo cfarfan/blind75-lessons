@@ -907,6 +907,7 @@ class Solution {
     private int start = 0, best = 0;
 
     public String longestPalindrome(String s) {
+        start = 0; best = 0;
         for (int i = 0; i < s.length(); i++) {                      //@centers
             expand(s, i, i);                                        //@odd
             expand(s, i, i + 1);                                    //@even
@@ -1040,6 +1041,7 @@ class Solution {
     private int count = 0;
 
     public int countSubstrings(String s) {
+        count = 0;
         for (int i = 0; i < s.length(); i++) {          //@centers
             expand(s, i, i);                            //@odd
             expand(s, i, i + 1);                        //@even
