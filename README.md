@@ -48,6 +48,7 @@ courses/<id>/i18n/<lang>/        translated roadmap and lessons
 scripts/validate.js              check lesson files (references, bounds, overlaps, quiz answers), every course
 scripts/i18n.js                  print English source for translators; check translations
 scripts/shot.sh                  headless-Chromium screenshot of any route, prints console errors
+scripts/shots.mjs                many screenshots (every step of given lessons) with one headless Chromium
 ```
 
 ## Adding or editing lessons
@@ -56,7 +57,7 @@ See [CONTENT.md](CONTENT.md) for the lesson schema, the style guide and how to a
 
 ```sh
 node scripts/validate.js                       # every course; or: node scripts/validate.js blind75
-scripts/shot.sh '#/l/two-sum/3' /tmp/two-sum.png
+node scripts/shots.mjs /tmp/shots two-sum         # every step of a lesson, one browser
 ```
 
 ## Credits
