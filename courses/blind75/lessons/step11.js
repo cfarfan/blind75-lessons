@@ -374,3 +374,135 @@ class Solution {
   ],
   readMore: [{ title: 'House Robber II', url: 'https://leetcode.com/problems/house-robber-ii/' }],
 });
+
+window.LESSONS.push({
+  id: 'maximum-subarray',
+  step: 11,
+  title: 'Maximum Subarray: extend the run or start over',
+  summary: 'Largest sum of a contiguous slice? At each value, either extend the best run ending just before it or restart there (Kadane\'s algorithm): O(n).',
+  height: 480,
+  groups: [
+    { id: 'g-n', label: 'nums', x: 180, y: 30, w: 600, h: 110 },
+    { id: 'g-c', label: 'cur[i]: best sum ending at i', x: 180, y: 190, w: 600, h: 110, appear: 1 },
+  ],
+  nodes: [
+    { id: 'n0', label: '-2', tag: '0', kind: 'cell', x: 230, y: 95, w: 60 },
+    { id: 'n1', label: '3', tag: '1', kind: 'cell', x: 330, y: 95, w: 60 },
+    { id: 'n2', label: '-1', tag: '2', kind: 'cell', x: 430, y: 95, w: 60 },
+    { id: 'n3', label: '4', tag: '3', kind: 'cell', x: 530, y: 95, w: 60 },
+    { id: 'n4', label: '-7', tag: '4', kind: 'cell', x: 630, y: 95, w: 60 },
+    { id: 'n5', label: '5', tag: '5', kind: 'cell', x: 730, y: 95, w: 60 },
+    { id: 'c0', label: '-2', tag: '0', kind: 'cell', x: 230, y: 255, w: 60, appear: 1 },
+    { id: 'c1', label: '3', tag: '1', kind: 'cell', x: 330, y: 255, w: 60, appear: 1 },
+    { id: 'q2', label: '?', tag: '2', kind: 'cell', x: 430, y: 255, w: 60, appear: 1, hide: 2 },
+    { id: 'q3', label: '?', tag: '3', kind: 'cell', x: 530, y: 255, w: 60, appear: 1, hide: 2 },
+    { id: 'q4', label: '?', tag: '4', kind: 'cell', x: 630, y: 255, w: 60, appear: 1, hide: 3 },
+    { id: 'q5', label: '?', tag: '5', kind: 'cell', x: 730, y: 255, w: 60, appear: 1, hide: 4 },
+    { id: 'c2', label: '2', tag: '2', kind: 'cell', x: 430, y: 255, w: 60, appear: 2 },
+    { id: 'c3', label: '6', tag: '3', kind: 'cell', x: 530, y: 255, w: 60, appear: 2 },
+    { id: 'c4', label: '-1', tag: '4', kind: 'cell', x: 630, y: 255, w: 60, appear: 3 },
+    { id: 'c5', label: '5', tag: '5', kind: 'cell', x: 730, y: 255, w: 60, appear: 4 },
+    { id: 'naive', label: 'Brute force', sub: 'sum every slice [i..j]: 21 slices for 6 values', kind: 'note', x: 480, y: 410, w: 280, hide: 1 },
+    { id: 'best', label: 'best', sub: 'best = 3', kind: 'data', icon: 'box', x: 280, y: 410, w: 180, appear: 1 },
+    { id: 'ans', label: 'answer', sub: '6 = 3 − 1 + 4', kind: 'metric', icon: 'check', x: 700, y: 410, w: 180, appear: 5 },
+  ],
+  edges: [
+    { id: 'v1', from: 'n1', to: 'c1', appear: 1, hide: 2 },
+    { id: 'x1', from: 'c0', to: 'c1', bend: 60, appear: 1, hide: 2 },
+    { id: 'x2', from: 'c1', to: 'c2', bend: 60, appear: 2, hide: 3 },
+    { id: 'x3', from: 'c2', to: 'c3', bend: 60, appear: 2, hide: 3 },
+    { id: 'x4', from: 'c3', to: 'c4', bend: 60, appear: 3, hide: 4 },
+    { id: 'v5', from: 'n5', to: 'c5', appear: 4, hide: 5 },
+    { id: 'x5', from: 'c4', to: 'c5', bend: 60, appear: 4, hide: 5 },
+    { id: 'out', from: 'best', to: 'ans', appear: 5 },
+  ],
+  steps: [
+    { title: 'The question: the best slice',
+      text: ['Given <code>[-2, 3, -1, 4, -7, 5]</code>, find the contiguous slice with the largest sum. Here it is <code>[3, -1, 4] = 6</code>.',
+        'Summing every slice is O(n²): 21 slices here, 5 × 10⁹ for 100,000 values. The <b>negatives</b> make it tricky: sometimes you keep one to reach a big value behind it.'],
+      focus: ['g-n', 'n0', 'n1', 'n2', 'n3', 'n4', 'n5', 'naive'],
+      metrics: [{ label: 'Slices, n = 6', value: '21' }, { label: 'Slices, n = 10⁵', value: '≈ 5 × 10⁹', tone: 'bad' }] },
+    { title: 'Extend or restart',
+      text: ['Let <code>cur</code> be the best sum of a slice that <em>ends</em> at <code>i</code>. Either you extend the slice that ended at <code>i − 1</code>, or you start fresh at <code>i</code>: <b>cur = max(x, cur + x)</b>.',
+        'At 3: extending gives <code>-2 + 3 = 1</code>, restarting gives 3. Restart.'],
+      focus: ['c0', 'c1', 'n1', 'v1', 'x1', 'best'], states: { c1: 'pulse' },
+      flows: [{ edge: 'x1', label: '1', tone: 'warn' }, { edge: 'v1', label: '3', tone: 'good' }],
+      callout: { node: 'n1', text: 'cur = max(3, −2 + 3) = 3', below: false }, code: ['init', 'loop', 'ext'] },
+    { title: 'A small dip is worth keeping',
+      text: ['At -1: extending gives <code>3 − 1 = 2</code>, better than -1 alone. At 4: <code>2 + 4 = 6</code>.',
+        'Keeping the -1 paid off because the run before it was still <b>positive</b>. <code>best</code> records the highest <code>cur</code> seen: 6.'],
+      focus: ['c1', 'c2', 'c3', 'x2', 'x3', 'best'], states: { c3: 'good', best: 'pulse' },
+      flows: [{ edge: 'x2', label: '2', tone: 'good' }, { edge: 'x3', label: '6', tone: 'good', delay: 0.9 }],
+      subs: { best: 'best = 6' }, code: ['ext', 'best'] },
+    { title: 'The -7 drags the run down',
+      text: ['At -7: <code>6 − 7 = -1</code>, still better than -7 alone, so <code>cur = -1</code>.',
+        '<code>best</code> stays 6: the <b>running best</b> remembers the peak even after cur falls.'],
+      focus: ['c3', 'c4', 'x4', 'best'], states: { c4: 'warn' },
+      flows: [{ edge: 'x4', label: '−1', tone: 'warn' }], code: ['ext', 'best'] },
+    { title: 'A negative run is dead weight',
+      text: ['At 5: extending gives <code>-1 + 5 = 4</code>, restarting gives 5. When <code>cur</code> is negative, it only hurts: <b>drop it</b> and start over.',
+        '<code>cur = 5</code>, still less than <code>best = 6</code>.'],
+      focus: ['c4', 'c5', 'n5', 'v5', 'x5', 'best'], states: { c5: 'pulse' },
+      flows: [{ edge: 'x5', label: '4', tone: 'warn' }, { edge: 'v5', label: '5', tone: 'good' }],
+      callout: { node: 'n5', text: 'cur = max(5, −1 + 5) = 5', below: false }, code: ['ext', 'best'] },
+    { title: 'One pass, two numbers',
+      text: ['Return <code>best = 6</code>, from the slice <code>[3, -1, 4]</code>. Time O(n), space O(1).',
+        'This is <b>Kadane\'s algorithm</b>: a DP where each cell only needs the one before it, so the table shrinks to a single variable.'],
+      focus: ['best', 'ans', 'out', 'n1', 'n2', 'n3'], states: { ans: 'good', n1: 'good', n2: 'good', n3: 'good' },
+      flows: [{ edge: 'out', tone: 'good' }],
+      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'good' }],
+      code: 'ret', takeaway: 'Best contiguous run → track the best run ending here: extend it, or restart when it goes negative.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def maxSubArray(self, nums: List[int]) -> int:
+        best = cur = nums[0]               #@init
+        for x in nums[1:]:                 #@loop
+            cur = max(x, cur + x)          #@ext
+            best = max(best, cur)          #@best
+        return best                        #@ret
+`,
+    ts: `
+function maxSubArray(nums: number[]): number {
+  let best = nums[0], cur = nums[0];       //@init
+  for (let i = 1; i < nums.length; i++) {  //@loop
+    cur = Math.max(nums[i], cur + nums[i]);  //@ext
+    best = Math.max(best, cur);            //@best
+  }
+  return best;                             //@ret
+}
+`,
+    js: `
+var maxSubArray = function (nums) {
+  let best = nums[0], cur = nums[0];       //@init
+  for (let i = 1; i < nums.length; i++) {  //@loop
+    cur = Math.max(nums[i], cur + nums[i]);  //@ext
+    best = Math.max(best, cur);            //@best
+  }
+  return best;                             //@ret
+};
+`,
+    java: `
+class Solution {
+    public int maxSubArray(int[] nums) {
+        int best = nums[0], cur = nums[0];         //@init
+        for (int i = 1; i < nums.length; i++) {    //@loop
+            cur = Math.max(nums[i], cur + nums[i]);  //@ext
+            best = Math.max(best, cur);            //@best
+        }
+        return best;                               //@ret
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'nums = [-3, -1, -2]. What does Kadane return?',
+      options: ['0', '-6', '-1', '-3'],
+      answer: 2, why: 'The slice must be non-empty, so the answer is the largest single value, -1. Starting best at nums[0] (not 0) handles all-negative input.' },
+    { q: 'cur is -4 and the next value is 10. What is the new cur?',
+      options: ['6', '10', '-4', '14'],
+      answer: 1, why: 'max(10, -4 + 10) = 10. A negative running sum only lowers whatever comes next, so you restart.' },
+  ],
+  readMore: [{ title: 'Maximum Subarray', url: 'https://leetcode.com/problems/maximum-subarray/' }],
+});
