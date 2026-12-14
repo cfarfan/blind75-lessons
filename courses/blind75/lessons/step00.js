@@ -776,3 +776,160 @@ public class Codec {
   ],
   readMore: [{ title: 'Encode and Decode Strings', url: 'https://leetcode.com/problems/encode-and-decode-strings/' }],
 });
+
+window.LESSONS.push({
+  id: 'product-of-array-except-self',
+  step: 0,
+  title: 'Product of Array Except Self: left part times right part',
+  summary: 'For each position, multiply every other value, without division. Everything except i is the product to its left times the product to its right: two passes, O(n).',
+  height: 550,
+  groups: [
+    { id: 'gn', label: 'nums', x: 270, y: 170, w: 420, h: 100 },
+    { id: 'gp', label: 'prefix', x: 270, y: 40, w: 420, h: 100, appear: 1 },
+    { id: 'gs', label: 'suffix', x: 270, y: 300, w: 420, h: 100, appear: 2 },
+    { id: 'ga', label: 'answer', x: 270, y: 430, w: 420, h: 100, appear: 3 },
+  ],
+  nodes: [
+    { id: 'c0', label: '2', tag: '0', kind: 'cell', x: 330, y: 230, w: 60 },
+    { id: 'c1', label: '3', tag: '1', kind: 'cell', x: 430, y: 230, w: 60 },
+    { id: 'c2', label: '1', tag: '2', kind: 'cell', x: 530, y: 230, w: 60 },
+    { id: 'c3', label: '4', tag: '3', kind: 'cell', x: 630, y: 230, w: 60 },
+    { id: 'p0', label: '1', tag: '0', kind: 'cell', x: 330, y: 100, w: 60, appear: 1 },
+    { id: 'p1', label: '2', tag: '1', kind: 'cell', x: 430, y: 100, w: 60, appear: 1 },
+    { id: 'p2', label: '6', tag: '2', kind: 'cell', x: 530, y: 100, w: 60, appear: 1 },
+    { id: 'p3', label: '6', tag: '3', kind: 'cell', x: 630, y: 100, w: 60, appear: 1 },
+    { id: 's0', label: '12', tag: '0', kind: 'cell', x: 330, y: 360, w: 60, appear: 2 },
+    { id: 's1', label: '4', tag: '1', kind: 'cell', x: 430, y: 360, w: 60, appear: 2 },
+    { id: 's2', label: '4', tag: '2', kind: 'cell', x: 530, y: 360, w: 60, appear: 2 },
+    { id: 's3', label: '1', tag: '3', kind: 'cell', x: 630, y: 360, w: 60, appear: 2 },
+    { id: 'a0', label: '12', tag: '0', kind: 'cell', x: 330, y: 490, w: 60, appear: 3 },
+    { id: 'a1', label: '8', tag: '1', kind: 'cell', x: 430, y: 490, w: 60, appear: 3 },
+    { id: 'a2', label: '24', tag: '2', kind: 'cell', x: 530, y: 490, w: 60, appear: 3 },
+    { id: 'a3', label: '6', tag: '3', kind: 'cell', x: 630, y: 490, w: 60, appear: 3 },
+    { id: 'naive', label: 'Trap', sub: 'total ÷ nums[i] is banned, and fails on a 0', kind: 'note', x: 840, y: 230, w: 200, hide: 1 },
+    { id: 'pre', label: 'pre', sub: '1 → 2 → 6 → 24', kind: 'note', x: 840, y: 100, w: 180, appear: 1 },
+    { id: 'suf', label: 'suf', sub: '1 → 4 → 4 → 12 → 24', kind: 'note', x: 840, y: 360, w: 180, appear: 2 },
+  ],
+  edges: [
+    { id: 'x0', from: 'c0', to: 'p1', appear: 1 },
+    { id: 'x1', from: 'c1', to: 'p2', appear: 1 },
+    { id: 'x2', from: 'c2', to: 'p3', appear: 1 },
+    { id: 'y3', from: 'c3', to: 's2', appear: 2 },
+    { id: 'y2', from: 'c2', to: 's1', appear: 2 },
+    { id: 'y1', from: 'c1', to: 's0', appear: 2 },
+    { id: 'm0', from: 's0', to: 'a0', appear: 3 },
+    { id: 'm1', from: 's1', to: 'a1', appear: 3 },
+    { id: 'm2', from: 's2', to: 'a2', appear: 3 },
+    { id: 'm3', from: 's3', to: 'a3', appear: 3 },
+  ],
+  steps: [
+    { title: 'The question: multiply everything but me',
+      text: ['You get <code>nums = [2, 3, 1, 4]</code>. Return an array where slot <code>i</code> holds the product of every value except <code>nums[i]</code>: <code>[12, 8, 24, 6]</code>.',
+        'Division is not allowed (and a 0 would break it anyway). Multiplying the others for each slot is <b>O(n²)</b>.'],
+      focus: ['c0', 'c1', 'c2', 'c3', 'naive'], states: { naive: 'bad' },
+      metrics: [{ label: 'Recompute per slot', value: 'O(n²)', tone: 'bad' }, { label: 'Division', value: 'not allowed', tone: 'warn' }] },
+    { title: 'Pass 1: the product to the left',
+      text: ['Everything except <code>i</code> = (everything left of <code>i</code>) × (everything right of <code>i</code>).',
+        'Walk left to right with a running <code>pre</code>, starting at 1. Write it down, then multiply in <code>nums[i]</code>. That gives the <b>prefix products</b> <code>[1, 2, 6, 6]</code>.'],
+      focus: ['c0', 'c1', 'c2', 'c3', 'gp', 'p0', 'p1', 'p2', 'p3', 'pre', 'x0', 'x1', 'x2'],
+      flows: [{ edge: 'x0', label: '×2', tone: 'info' }, { edge: 'x1', label: '×3', tone: 'info', delay: 0.6 }, { edge: 'x2', label: '×1', tone: 'info', delay: 1.2 }],
+      code: ['init', 'pre'] },
+    { title: 'Pass 2: the product to the right',
+      text: ['Now walk right to left with a running <code>suf</code>, starting at 1. Same move, mirrored: the <b>suffix products</b> are <code>[12, 4, 4, 1]</code>.',
+        'Slot 3 has nothing to its right, so its suffix is 1; slot 0 has nothing to its left, so its prefix is 1.'],
+      focus: ['c1', 'c2', 'c3', 'gs', 's0', 's1', 's2', 's3', 'suf', 'y1', 'y2', 'y3'],
+      flows: [{ edge: 'y3', label: '×4', tone: 'info' }, { edge: 'y2', label: '×1', tone: 'info', delay: 0.6 }, { edge: 'y1', label: '×3', tone: 'info', delay: 1.2 }],
+      code: 'suf' },
+    { title: 'Multiply the two, slot by slot',
+      text: ['<code>answer[i] = prefix[i] × suffix[i]</code>. Slot 2: left of it is <code>2 × 3 = 6</code>, right of it is <code>4</code>, so <code>24</code>.',
+        'In code there is no separate suffix array: pass 2 <b>multiplies into</b> the result as it goes.'],
+      focus: ['p2', 's0', 's1', 's2', 's3', 'ga', 'a0', 'a1', 'a2', 'a3', 'm0', 'm1', 'm2', 'm3'],
+      states: { p2: 'pulse', s2: 'pulse', a0: 'good', a1: 'good', a2: 'good', a3: 'good' },
+      flows: [{ edge: 'm2', label: '6 × 4', tone: 'good' }],
+      metrics: [{ label: 'answer', value: '[12, 8, 24, 6]', tone: 'good' }], code: ['mul', 'ret'] },
+    { title: 'Two passes, no division',
+      text: ['Two linear passes: O(n) time. Besides the output array, you keep only <code>pre</code> and <code>suf</code>: <b>O(1) extra space</b>. Zeros need no special case.'],
+      states: { a0: 'good', a1: 'good', a2: 'good', a3: 'good' },
+      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Extra space', value: 'O(1)', tone: 'good' }],
+      takeaway: '"Everything except i" = what is left of i combined with what is right of i: prefix and suffix passes.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def productExceptSelf(self, nums: List[int]) -> List[int]:
+        n = len(nums)                       #@init
+        res = [1] * n                       #@init
+        pre = 1                             #@pre
+        for i in range(n):                  #@pre
+            res[i] = pre                    #@pre
+            pre *= nums[i]                  #@pre
+        suf = 1                             #@suf
+        for i in range(n - 1, -1, -1):      #@suf
+            res[i] *= suf                   #@suf,mul
+            suf *= nums[i]                  #@suf
+        return res                          #@ret
+`,
+    ts: `
+function productExceptSelf(nums: number[]): number[] {
+  const n = nums.length;                  //@init
+  const res: number[] = new Array(n);     //@init
+  let pre = 1;                            //@pre
+  for (let i = 0; i < n; i++) {           //@pre
+    res[i] = pre;                         //@pre
+    pre *= nums[i];                       //@pre
+  }
+  let suf = 1;                            //@suf
+  for (let i = n - 1; i >= 0; i--) {      //@suf
+    res[i] *= suf;                        //@suf,mul
+    suf *= nums[i];                       //@suf
+  }
+  return res;                             //@ret
+}
+`,
+    js: `
+var productExceptSelf = function (nums) {
+  const n = nums.length;                  //@init
+  const res = new Array(n);               //@init
+  let pre = 1;                            //@pre
+  for (let i = 0; i < n; i++) {           //@pre
+    res[i] = pre;                         //@pre
+    pre *= nums[i];                       //@pre
+  }
+  let suf = 1;                            //@suf
+  for (let i = n - 1; i >= 0; i--) {      //@suf
+    res[i] *= suf;                        //@suf,mul
+    suf *= nums[i];                       //@suf
+  }
+  return res;                             //@ret
+};
+`,
+    java: `
+class Solution {
+    public int[] productExceptSelf(int[] nums) {
+        int n = nums.length;                  //@init
+        int[] res = new int[n];               //@init
+        int pre = 1;                          //@pre
+        for (int i = 0; i < n; i++) {         //@pre
+            res[i] = pre;                     //@pre
+            pre *= nums[i];                   //@pre
+        }
+        int suf = 1;                          //@suf
+        for (int i = n - 1; i >= 0; i--) {    //@suf
+            res[i] *= suf;                    //@suf,mul
+            suf *= nums[i];                   //@suf
+        }
+        return res;                           //@ret
+    }
+}
+`,
+  },
+  quiz: [
+    { q: '<code>nums = [5, 0, 2]</code>. What are the prefix products, and the answer?',
+      options: ['Prefix <code>[5, 0, 0]</code>; answer <code>[0, 0, 0]</code>', 'Prefix <code>[1, 5, 0]</code>; answer <code>[0, 10, 0]</code>', 'Prefix <code>[1, 5, 0]</code>; answer <code>[0, 0, 10]</code>', 'Division by 0: no answer'],
+      answer: 1, why: 'Prefix[i] is the product strictly left of i: 1, 5, 5×0. Suffixes are [0, 2, 1]. Multiply: [0, 10, 0]. Only the slot of the 0 is non-zero.' },
+    { q: 'Why does pass 2 multiply into <code>res</code> instead of filling a second array?',
+      options: ['To keep extra space at O(1)', 'Because suffix products are always smaller', 'It is required for correctness', 'To make it O(n) instead of O(n²)'],
+      answer: 0, why: 'A separate suffix array is also O(n) time and correct, but folding it into the running <code>suf</code> leaves only two scalar variables besides the output.' },
+  ],
+  readMore: [{ title: 'Product of Array Except Self', url: 'https://leetcode.com/problems/product-of-array-except-self/' }],
+});
