@@ -388,3 +388,223 @@ class Solution {
   ],
   readMore: [{ title: 'Lowest Common Ancestor of a Binary Search Tree', url: 'https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/' }],
 });
+
+window.LESSONS.push({
+  id: 'implement-trie-prefix-tree',
+  step: 7,
+  title: 'Implement Trie: one letter per edge, shared prefixes stored once',
+  summary: 'Build a structure that inserts words and answers "is this word here?" and "does any word start with this?" in time set by the word\'s length, not by how many words you stored.',
+  height: 480,
+  nodes: [
+    { id: 'root', label: 'root', kind: 'cell', x: 300, y: 60, w: 90 },
+    { id: 'c', label: 'c', sub: ' ', kind: 'cell', x: 300, y: 160, w: 70, appear: 1 },
+    { id: 'a', label: 'a', sub: ' ', kind: 'cell', x: 190, y: 265, w: 70, appear: 1 },
+    { id: 'u', label: 'u', sub: ' ', kind: 'cell', x: 410, y: 265, w: 70, appear: 2 },
+    { id: 'r', label: 'r', sub: ' ', kind: 'cell', x: 110, y: 380, w: 70, appear: 1 },
+    { id: 't', label: 't', sub: ' ', kind: 'cell', x: 270, y: 380, w: 70, appear: 2 },
+    { id: 'p', label: 'p', sub: ' ', kind: 'cell', x: 410, y: 380, w: 70, appear: 2 },
+    { id: 'calls', label: 'Calls', sub: 'insert car, cat, cup · search("ca") · startsWith("ca")', kind: 'note', x: 760, y: 90, w: 280 },
+    { id: 'naive', label: 'Plain list of words', sub: 'startsWith scans every word: O(N · L)', kind: 'note', x: 760, y: 300, w: 280, hide: 1 },
+    { id: 'ans', label: 'result', sub: 'search("ca") → false', kind: 'metric', icon: 'search', x: 760, y: 300, w: 240, appear: 3 },
+  ],
+  edges: [
+    { id: 'ec', from: 'root', to: 'c', appear: 1 },
+    { id: 'ea', from: 'c', to: 'a', appear: 1 },
+    { id: 'eu', from: 'c', to: 'u', appear: 2 },
+    { id: 'er', from: 'a', to: 'r', appear: 1 },
+    { id: 'et', from: 'a', to: 't', appear: 2 },
+    { id: 'ep', from: 'u', to: 'p', appear: 2 },
+  ],
+  steps: [
+    { title: 'The question: words and prefixes, fast',
+      text: ['Build a class with <code>insert(word)</code>, <code>search(word)</code> (was this exact word inserted?) and <code>startsWith(prefix)</code> (does any inserted word begin with it?).',
+        'A plain list makes every prefix query scan all <code>N</code> words. A <b>trie</b> stores words as paths of letters from a shared root.'],
+      focus: ['root', 'calls', 'naive'],
+      metrics: [{ label: 'List, startsWith', value: 'O(N · L)', tone: 'bad' }] },
+    { title: 'insert("car"): one node per letter',
+      text: ['Start at the root. For each letter, follow the child for that letter, creating it if it is missing: <code>c</code>, <code>a</code>, <code>r</code>.',
+        'At the last letter, set an <b>end flag</b>: a word stops here. That flag is what separates "car" from a mere prefix.'],
+      focus: ['root', 'c', 'a', 'r', 'ec', 'ea', 'er'], states: { r: 'good' },
+      flows: [{ edge: 'ec', label: 'c', tone: 'info' }, { edge: 'ea', label: 'a', tone: 'info', delay: 0.6 }, { edge: 'er', label: 'r', tone: 'info', delay: 1.2 }],
+      subs: { r: 'end' }, code: ['walk', 'mark'] },
+    { title: 'insert "cat" and "cup": prefixes are shared',
+      text: ['"cat" walks <code>c → a</code>, which already exist, and only adds <code>t</code>. "cup" reuses <code>c</code> and adds <code>u → p</code>.',
+        'Words with a common <b>prefix</b> share its nodes, so the prefix is stored once however many words use it.'],
+      focus: ['c', 'a', 'u', 't', 'p', 'et', 'eu', 'ep'], states: { r: 'good', t: 'good', p: 'good' },
+      flows: [{ edge: 'et', label: 't', tone: 'info' }, { edge: 'eu', label: 'u', tone: 'info', delay: 0.6 }, { edge: 'ep', label: 'p', tone: 'info', delay: 1.2 }],
+      subs: { t: 'end', p: 'end' }, code: ['walk', 'mark'] },
+    { title: 'search("ca"): the path exists, but no word ends there',
+      text: ['Walk <code>c → a</code>: both letters are found. But node <code>a</code> has no end flag, because nobody inserted "ca".',
+        'So <code>search</code> returns <code>false</code>. A <b>missing letter</b> on the way would also mean <code>false</code>.'],
+      focus: ['root', 'c', 'a', 'ec', 'ea', 'ans'], states: { a: 'warn', ans: 'bad' },
+      flows: [{ edge: 'ec', label: 'c', tone: 'info' }, { edge: 'ea', label: 'a', tone: 'info', delay: 0.6 }],
+      callout: { node: 'a', text: 'found, but end flag not set', below: true }, code: ['find', 'search'] },
+    { title: 'startsWith("ca"): reaching the node is enough',
+      text: ['Same walk, <code>c → a</code>. For a <b>prefix query</b> the end flag does not matter: if the node exists, some word passes through it ("car", "cat").',
+        'Return <code>true</code>.'],
+      focus: ['root', 'c', 'a', 'r', 't', 'ec', 'ea', 'ans'], states: { a: 'good', ans: 'good' },
+      flows: [{ edge: 'ec', label: 'c', tone: 'good' }, { edge: 'ea', label: 'a', tone: 'good', delay: 0.6 }],
+      subs: { ans: 'startsWith("ca") → true' }, code: ['find', 'prefix'] },
+    { title: 'Cost depends on the word, not the dictionary',
+      text: ['Each call walks one node per letter: <b>O(L)</b> for a word of length <code>L</code>, whether you stored 3 words or 3 million. Space is at most one node per inserted letter, less when prefixes are shared.'],
+      states: { r: 'good', t: 'good', p: 'good' },
+      metrics: [{ label: 'Time per call', value: 'O(L)', tone: 'good' }, { label: 'Space', value: 'O(total letters)', tone: 'info' }],
+      takeaway: 'Many words, prefix questions → a trie: one letter per edge, an end flag per word.' },
+  ],
+  code: {
+    py: `
+class TrieNode:
+    def __init__(self):
+        self.children = {}
+        self.end = False
+
+class Trie:
+    def __init__(self):
+        self.root = TrieNode()
+
+    def insert(self, word: str) -> None:
+        node = self.root
+        for ch in word:                                          #@walk
+            node = node.children.setdefault(ch, TrieNode())      #@walk
+        node.end = True                                          #@mark
+
+    def search(self, word: str) -> bool:
+        node = self._find(word)                                  #@search
+        return node is not None and node.end                     #@search
+
+    def startsWith(self, prefix: str) -> bool:
+        return self._find(prefix) is not None                    #@prefix
+
+    def _find(self, s: str) -> Optional[TrieNode]:
+        node = self.root
+        for ch in s:                                             #@find
+            if ch not in node.children:                          #@find
+                return None                                      #@find
+            node = node.children[ch]                             #@find
+        return node
+`,
+    ts: `
+class TrieNode {
+  children = new Map<string, TrieNode>();
+  end = false;
+}
+
+class Trie {
+  root = new TrieNode();
+
+  insert(word: string): void {
+    let node = this.root;
+    for (const ch of word) {                                             //@walk
+      if (!node.children.has(ch)) node.children.set(ch, new TrieNode()); //@walk
+      node = node.children.get(ch)!;                                     //@walk
+    }
+    node.end = true;                                                     //@mark
+  }
+
+  search(word: string): boolean {
+    const node = this.find(word);                                        //@search
+    return node !== null && node.end;                                    //@search
+  }
+
+  startsWith(prefix: string): boolean {
+    return this.find(prefix) !== null;                                   //@prefix
+  }
+
+  private find(s: string): TrieNode | null {
+    let node = this.root;
+    for (const ch of s) {                                                //@find
+      const next = node.children.get(ch);                                //@find
+      if (!next) return null;                                            //@find
+      node = next;                                                       //@find
+    }
+    return node;
+  }
+}
+`,
+    js: `
+class TrieNode {
+  children = new Map();
+  end = false;
+}
+
+class Trie {
+  root = new TrieNode();
+
+  insert(word) {
+    let node = this.root;
+    for (const ch of word) {                                             //@walk
+      if (!node.children.has(ch)) node.children.set(ch, new TrieNode()); //@walk
+      node = node.children.get(ch);                                      //@walk
+    }
+    node.end = true;                                                     //@mark
+  }
+
+  search(word) {
+    const node = this.find(word);                                        //@search
+    return node !== null && node.end;                                    //@search
+  }
+
+  startsWith(prefix) {
+    return this.find(prefix) !== null;                                   //@prefix
+  }
+
+  find(s) {
+    let node = this.root;
+    for (const ch of s) {                                                //@find
+      const next = node.children.get(ch);                                //@find
+      if (!next) return null;                                            //@find
+      node = next;                                                       //@find
+    }
+    return node;
+  }
+}
+`,
+    java: `
+class Trie {
+    private static class Node {
+        Node[] next = new Node[26];
+        boolean end;
+    }
+
+    private final Node root = new Node();
+
+    public void insert(String word) {
+        Node node = root;
+        for (char ch : word.toCharArray()) {                      //@walk
+            int i = ch - 'a';                                     //@walk
+            if (node.next[i] == null) node.next[i] = new Node();  //@walk
+            node = node.next[i];                                  //@walk
+        }
+        node.end = true;                                          //@mark
+    }
+
+    public boolean search(String word) {
+        Node node = find(word);                                   //@search
+        return node != null && node.end;                          //@search
+    }
+
+    public boolean startsWith(String prefix) {
+        return find(prefix) != null;                              //@prefix
+    }
+
+    private Node find(String s) {
+        Node node = root;
+        for (char ch : s.toCharArray()) {                         //@find
+            node = node.next[ch - 'a'];                           //@find
+            if (node == null) return null;                        //@find
+        }
+        return node;
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'You insert "tea" and "ten" into an empty trie. How many letter nodes does it hold (not counting the root)?',
+      options: ['6', '3', '4', '5'],
+      answer: 2, why: '"te" is shared: t, e, then a and n as two children of e. Shared prefixes are stored once.' },
+    { q: 'The trie holds only "apple". What do <code>search("app")</code> and <code>startsWith("app")</code> return?',
+      options: ['true, true', 'false, false', 'true, false', 'false, true'],
+      answer: 3, why: 'The path a-p-p exists, so the prefix query is true. No end flag sits on the second p, so the exact-word search is false.' },
+  ],
+  readMore: [{ title: 'Implement Trie (Prefix Tree)', url: 'https://leetcode.com/problems/implement-trie-prefix-tree/' }],
+});
