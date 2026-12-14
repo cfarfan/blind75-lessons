@@ -235,3 +235,142 @@ class Solution {
   ],
   readMore: [{ title: 'House Robber', url: 'https://leetcode.com/problems/house-robber/' }],
 });
+
+window.LESSONS.push({
+  id: 'house-robber-ii',
+  step: 11,
+  title: 'House Robber II: break the circle into two lines',
+  summary: 'Houses in a circle, so the first and last are neighbours. Run plain House Robber twice, once without the last house and once without the first, and take the better: O(n).',
+  height: 520,
+  groups: [
+    { id: 'g-n', label: 'nums (a circle)', x: 220, y: 60, w: 520, h: 100 },
+    { id: 'g-a', label: 'run A: houses 0..3', x: 220, y: 200, w: 420, h: 100, appear: 1 },
+    { id: 'g-b', label: 'run B: houses 1..4', x: 320, y: 340, w: 420, h: 100, appear: 1 },
+  ],
+  nodes: [
+    { id: 'n0', label: '6', tag: '0', kind: 'cell', x: 280, y: 120, w: 60 },
+    { id: 'n1', label: '1', tag: '1', kind: 'cell', x: 380, y: 120, w: 60 },
+    { id: 'n2', label: '2', tag: '2', kind: 'cell', x: 480, y: 120, w: 60 },
+    { id: 'n3', label: '3', tag: '3', kind: 'cell', x: 580, y: 120, w: 60 },
+    { id: 'n4', label: '8', tag: '4', kind: 'cell', x: 680, y: 120, w: 60 },
+    { id: 'trap', label: 'Plain House Robber', sub: '6 + 2 + 8 = 16, but houses 0 and 4 touch', kind: 'note', x: 480, y: 330, w: 280, hide: 1 },
+    { id: 'qa0', label: '?', tag: '0', kind: 'cell', x: 280, y: 260, w: 60, appear: 1, hide: 2 },
+    { id: 'qa1', label: '?', tag: '1', kind: 'cell', x: 380, y: 260, w: 60, appear: 1, hide: 2 },
+    { id: 'qa2', label: '?', tag: '2', kind: 'cell', x: 480, y: 260, w: 60, appear: 1, hide: 2 },
+    { id: 'qa3', label: '?', tag: '3', kind: 'cell', x: 580, y: 260, w: 60, appear: 1, hide: 2 },
+    { id: 'a0', label: '6', tag: '0', kind: 'cell', x: 280, y: 260, w: 60, appear: 2 },
+    { id: 'a1', label: '6', tag: '1', kind: 'cell', x: 380, y: 260, w: 60, appear: 2 },
+    { id: 'a2', label: '8', tag: '2', kind: 'cell', x: 480, y: 260, w: 60, appear: 2 },
+    { id: 'a3', label: '9', tag: '3', kind: 'cell', x: 580, y: 260, w: 60, appear: 2 },
+    { id: 'qb1', label: '?', tag: '1', kind: 'cell', x: 380, y: 400, w: 60, appear: 1, hide: 3 },
+    { id: 'qb2', label: '?', tag: '2', kind: 'cell', x: 480, y: 400, w: 60, appear: 1, hide: 3 },
+    { id: 'qb3', label: '?', tag: '3', kind: 'cell', x: 580, y: 400, w: 60, appear: 1, hide: 3 },
+    { id: 'qb4', label: '?', tag: '4', kind: 'cell', x: 680, y: 400, w: 60, appear: 1, hide: 3 },
+    { id: 'b1', label: '1', tag: '1', kind: 'cell', x: 380, y: 400, w: 60, appear: 3 },
+    { id: 'b2', label: '2', tag: '2', kind: 'cell', x: 480, y: 400, w: 60, appear: 3 },
+    { id: 'b3', label: '4', tag: '3', kind: 'cell', x: 580, y: 400, w: 60, appear: 3 },
+    { id: 'b4', label: '10', tag: '4', kind: 'cell', x: 680, y: 400, w: 60, appear: 3 },
+    { id: 'ans', label: 'answer', sub: 'max(9, 10) = 10', kind: 'metric', icon: 'check', x: 840, y: 260, w: 180, appear: 4 },
+  ],
+  edges: [
+    { id: 'wrap', from: 'n4', to: 'n0', bend: 110, dashed: true, both: true, label: 'touching' },
+    { id: 'oa', from: 'a3', to: 'ans', appear: 4 },
+    { id: 'ob', from: 'b4', to: 'ans', appear: 4 },
+  ],
+  steps: [
+    { title: 'The question: the street is a circle',
+      text: ['Same rule as House Robber, no two neighbours, but houses <code>[6, 1, 2, 3, 8]</code> stand in a <b>circle</b>: house 4 is next to house 0.',
+        'Plain House Robber would take <code>6 + 2 + 8 = 16</code>, which robs both ends. Not allowed.'],
+      focus: ['g-n', 'n0', 'n1', 'n2', 'n3', 'n4', 'wrap', 'trap'], states: { n0: 'warn', n4: 'warn', trap: 'bad' },
+      metrics: [{ label: 'Plain robber', value: '16 (invalid)', tone: 'bad' }] },
+    { title: 'One end must stay out',
+      text: ['Houses 0 and 4 can never both be robbed. So the best plan skips house 4, or skips house 0 (or both).',
+        'Each case is a plain <b>line</b> of houses: run A on houses 0..3, run B on houses 1..4. The better of the two is the answer.'],
+      focus: ['g-a', 'g-b', 'qa0', 'qa1', 'qa2', 'qa3', 'qb1', 'qb2', 'qb3', 'qb4'], code: 'ret' },
+    { title: 'Run A: skip the last house',
+      text: ['House Robber on <code>[6, 1, 2, 3]</code>: <code>6, 6, 8, 9</code>. Each cell is <code>max(skip, two back + house)</code>, the same <b>recurrence</b> as before.',
+        'Best without house 4: <code>9</code> (<code>6 + 3</code>).'],
+      focus: ['g-a', 'a0', 'a1', 'a2', 'a3', 'n0', 'n1', 'n2', 'n3'], states: { a3: 'good' },
+      callout: { node: 'a3', text: 'max(8, 6 + 3) = 9', below: false }, code: 'helper' },
+    { title: 'Run B: skip the first house',
+      text: ['House Robber on <code>[1, 2, 3, 8]</code>: <code>1, 2, 4, 10</code>.',
+        'Best without house 0: <code>10</code> (<code>2 + 8</code>). House 0 is out, so taking house 4 is <b>safe</b> here.'],
+      focus: ['g-b', 'b1', 'b2', 'b3', 'b4', 'n1', 'n2', 'n3', 'n4'], states: { b4: 'good' },
+      callout: { node: 'b4', text: 'max(4, 2 + 8) = 10', below: false }, code: 'helper' },
+    { title: 'Take the better run',
+      text: ['<code>max(9, 10) = 10</code>. One special case: a single house has no neighbour, so return it as is.',
+        'Two linear passes: O(n) time, O(1) space. Breaking a circle into two lines is a reusable <b>reduction</b>.'],
+      focus: ['a3', 'b4', 'ans', 'oa', 'ob'], states: { ans: 'good', b4: 'good' },
+      flows: [{ edge: 'oa', label: '9', tone: 'warn' }, { edge: 'ob', label: '10', tone: 'good' }],
+      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'good' }],
+      code: ['one', 'ret'], takeaway: 'Circle where both ends conflict → solve the line without the first and without the last, keep the best.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def rob(self, nums: List[int]) -> int:
+        def line(houses: List[int]) -> int:              #@helper
+            prev, cur = 0, 0                             #@helper
+            for x in houses:                             #@helper
+                prev, cur = cur, max(cur, prev + x)      #@helper
+            return cur                                   #@helper
+        if len(nums) == 1:                               #@one
+            return nums[0]                               #@one
+        return max(line(nums[:-1]), line(nums[1:]))      #@ret
+`,
+    ts: `
+function rob(nums: number[]): number {
+  if (nums.length === 1) return nums[0];                 //@one
+  const line = (lo: number, hi: number): number => {     //@helper
+    let prev = 0, cur = 0;                               //@helper
+    for (let i = lo; i <= hi; i++) {                     //@helper
+      [prev, cur] = [cur, Math.max(cur, prev + nums[i])];  //@helper
+    }
+    return cur;                                          //@helper
+  };
+  return Math.max(line(0, nums.length - 2), line(1, nums.length - 1));   //@ret
+}
+`,
+    js: `
+var rob = function (nums) {
+  if (nums.length === 1) return nums[0];                 //@one
+  const line = (lo, hi) => {                             //@helper
+    let prev = 0, cur = 0;                               //@helper
+    for (let i = lo; i <= hi; i++) {                     //@helper
+      [prev, cur] = [cur, Math.max(cur, prev + nums[i])];  //@helper
+    }
+    return cur;                                          //@helper
+  };
+  return Math.max(line(0, nums.length - 2), line(1, nums.length - 1));   //@ret
+};
+`,
+    java: `
+class Solution {
+    public int rob(int[] nums) {
+        int n = nums.length;
+        if (n == 1) return nums[0];                              //@one
+        return Math.max(line(nums, 0, n - 2), line(nums, 1, n - 1));   //@ret
+    }
+
+    private int line(int[] nums, int lo, int hi) {               //@helper
+        int prev = 0, cur = 0;                                   //@helper
+        for (int i = lo; i <= hi; i++) {                         //@helper
+            int next = Math.max(cur, prev + nums[i]);            //@helper
+            prev = cur;                                          //@helper
+            cur = next;                                          //@helper
+        }
+        return cur;                                              //@helper
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'Circle of houses [2, 3, 2]. What is the most you can rob?',
+      options: ['4', '5', '3', '7'],
+      answer: 2, why: 'Every pair of houses touches in a circle of 3, so you take one house: 3. Run A on [2, 3] gives 3, run B on [3, 2] gives 3.' },
+    { q: 'Why is it enough to run House Robber on houses 0..n−2 and on 1..n−1?',
+      options: ['Every valid plan leaves out house 0 or house n−1, so it lives inside one of the two lines', 'The two runs together visit every house twice', 'The answer is always in the longer run', 'It is not enough; you also need a run on 1..n−2'],
+      answer: 0, why: 'The two ends can\'t both be robbed, so any legal plan fits one of the lines. A plan skipping both ends fits either one.' },
+  ],
+  readMore: [{ title: 'House Robber II', url: 'https://leetcode.com/problems/house-robber-ii/' }],
+});
