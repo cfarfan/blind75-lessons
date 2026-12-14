@@ -279,3 +279,137 @@ class Solution {
   ],
   readMore: [{ title: 'Merge Two Sorted Lists', url: 'https://leetcode.com/problems/merge-two-sorted-lists/' }],
 });
+
+window.LESSONS.push({
+  id: 'linked-list-cycle',
+  step: 4,
+  title: 'Linked List Cycle: a fast pointer laps a slow one',
+  summary: 'Does a linked list loop back on itself? Move one pointer 1 step and another 2 steps: in a loop they must meet, and you need no extra memory.',
+  height: 450,
+  nodes: [
+    { id: 'n0', label: '3', tag: 'head', kind: 'cell', x: 110, y: 250, w: 56 },
+    { id: 'n1', label: '1', kind: 'cell', x: 240, y: 250, w: 56 },
+    { id: 'n2', label: '5', kind: 'cell', x: 380, y: 250, w: 56 },
+    { id: 'n3', label: '8', kind: 'cell', x: 530, y: 120, w: 56 },
+    { id: 'n4', label: '2', kind: 'cell', x: 680, y: 250, w: 56 },
+    { id: 'n5', label: '6', kind: 'cell', x: 530, y: 380, w: 56 },
+    { id: 'ptr', label: 'pointers', sub: 'slow = 3, fast = 3', kind: 'note', x: 820, y: 90, w: 210 },
+    { id: 'seen', label: 'Hash set idea', sub: 'remember every node: O(n) memory', kind: 'note', x: 820, y: 400, w: 210, hide: 1 },
+  ],
+  edges: [
+    { id: 'e01', from: 'n0', to: 'n1' },
+    { id: 'e12', from: 'n1', to: 'n2' },
+    { id: 'e23', from: 'n2', to: 'n3' },
+    { id: 'e34', from: 'n3', to: 'n4' },
+    { id: 'e45', from: 'n4', to: 'n5' },
+    { id: 'e52', from: 'n5', to: 'n2' },
+  ],
+  steps: [
+    { title: 'Does the list loop back?',
+      text: ['Here node 6 points back to 5, so walking <code>3 → 1 → 5 → 8 → 2 → 6 → 5 → …</code> never ends. Return <code>true</code> if a list has such a <b>cycle</b>.',
+        'You could remember every node in a hash set and stop at a repeat, but that is O(n) memory. You can do it with two pointers.'],
+      focus: ['n0', 'n1', 'n2', 'n3', 'n4', 'n5', 'e01', 'e12', 'e23', 'e34', 'e45', 'e52', 'seen'],
+      metrics: [{ label: 'Hash set', value: 'O(n) memory', tone: 'bad' }, { label: 'Two pointers', value: 'O(1) memory', tone: 'good' }] },
+    { title: 'Slow moves 1, fast moves 2',
+      text: ['Both start at the head. Each move, <code>slow</code> takes one step and <code>fast</code> takes two.',
+        'After move 1: slow is on 1, fast is on 5. If there were no cycle, <b>fast</b> would hit the end first.'],
+      focus: ['n0', 'n1', 'n2', 'e01', 'e12', 'ptr'], states: { n1: 'pulse', n2: 'warn' },
+      flows: [{ edge: 'e01', label: 'slow', tone: 'info' }, { edge: 'e01', label: 'fast', tone: 'warn', delay: 0 }, { edge: 'e12', tone: 'warn', delay: 1.6 }],
+      subs: { ptr: 'move 1: slow = 1, fast = 5' },
+      callout: [{ node: 'n1', text: 'slow' }, { node: 'n2', text: 'fast', below: true }],
+      code: ['init', 'loop', 'move'] },
+    { title: 'Both are inside the loop',
+      text: ['Move 2: slow steps to 5; fast goes 5 → 8 → 2.',
+        'Now both are in the cycle, and they never leave it. Every move, fast <b>gains one node</b> on slow.'],
+      focus: ['n2', 'n3', 'n4', 'n5', 'e12', 'e23', 'e34', 'e45', 'e52', 'ptr'], states: { n2: 'pulse', n4: 'warn' },
+      flows: [{ edge: 'e12', label: 'slow', tone: 'info' }, { edge: 'e23', label: 'fast', tone: 'warn', delay: 0 }, { edge: 'e34', tone: 'warn', delay: 1.6 }],
+      subs: { ptr: 'move 2: slow = 5, fast = 2' },
+      callout: [{ node: 'n2', text: 'slow' }, { node: 'n4', text: 'fast', below: true }],
+      code: ['move', 'check'] },
+    { title: 'Fast comes around from behind',
+      text: ['Move 3: slow steps to 8; fast goes 2 → 6 → 5, around the loop.',
+        'Fast is now one node <b>behind</b> slow. It closes one node per move, so the next move ends the chase.'],
+      focus: ['n2', 'n3', 'n4', 'n5', 'e23', 'e34', 'e45', 'e52', 'ptr'], states: { n3: 'pulse', n2: 'warn' },
+      flows: [{ edge: 'e23', label: 'slow', tone: 'info' }, { edge: 'e45', label: 'fast', tone: 'warn', delay: 0 }, { edge: 'e52', tone: 'warn', delay: 1.6 }],
+      subs: { ptr: 'move 3: slow = 8, fast = 5' },
+      callout: [{ node: 'n3', text: 'slow' }, { node: 'n2', text: 'fast', below: true }],
+      code: ['move', 'check'] },
+    { title: 'They meet: there is a cycle',
+      text: ['Move 4: slow steps to 2; fast goes 5 → 8 → 2. Same node.',
+        'Two pointers can only <b>meet</b> if the list loops: return <code>true</code>.'],
+      focus: ['n2', 'n3', 'n4', 'n5', 'e23', 'e34', 'e45', 'e52', 'ptr'], states: { n4: 'good', ptr: 'good' },
+      flows: [{ edge: 'e34', label: 'slow', tone: 'info' }, { edge: 'e23', label: 'fast', tone: 'warn', delay: 0 }, { edge: 'e34', tone: 'warn', delay: 1.6 }],
+      subs: { ptr: 'move 4: slow = fast = 2' },
+      callout: { node: 'n4', text: 'slow is fast → true', below: true },
+      code: ['move', 'check', 'yes'] },
+    { title: 'Floyd\'s cycle check',
+      text: ['Without a cycle, fast reaches <code>null</code> and you return <code>false</code>. With one, fast catches slow within one lap.',
+        'Either way it is O(n) time and O(1) memory: just two pointers. This is <b>Floyd\'s</b> tortoise and hare.'],
+      states: { n4: 'good' },
+      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'good' }],
+      code: ['loop', 'no'], takeaway: 'Fast moves 2, slow moves 1: they meet if and only if there is a cycle.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def hasCycle(self, head: Optional[ListNode]) -> bool:
+        slow = fast = head             #@init
+        while fast and fast.next:      #@loop
+            slow = slow.next           #@move
+            fast = fast.next.next      #@move
+            if slow is fast:           #@check
+                return True            #@yes
+        return False                   #@no
+`,
+    ts: `
+function hasCycle(head: ListNode | null): boolean {
+  let slow = head, fast = head;      //@init
+  while (fast && fast.next) {        //@loop
+    slow = slow!.next;               //@move
+    fast = fast.next.next;           //@move
+    if (slow === fast) {             //@check
+      return true;                   //@yes
+    }
+  }
+  return false;                      //@no
+}
+`,
+    js: `
+var hasCycle = function (head) {
+  let slow = head, fast = head;      //@init
+  while (fast && fast.next) {        //@loop
+    slow = slow.next;                //@move
+    fast = fast.next.next;           //@move
+    if (slow === fast) {             //@check
+      return true;                   //@yes
+    }
+  }
+  return false;                      //@no
+};
+`,
+    java: `
+public class Solution {
+    public boolean hasCycle(ListNode head) {
+        ListNode slow = head, fast = head;          //@init
+        while (fast != null && fast.next != null) { //@loop
+            slow = slow.next;                       //@move
+            fast = fast.next.next;                  //@move
+            if (slow == fast) {                     //@check
+                return true;                        //@yes
+            }
+        }
+        return false;                               //@no
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'Inside a cycle, why can fast never jump over slow without landing on it?',
+      options: ['It can, so you must also compare fast.next with slow', 'Because every cycle has an even length', 'Because slow stops and waits once it enters the loop', 'Fast gains exactly one node per move, so the gap shrinks 3, 2, 1, 0'],
+      answer: 3, why: 'Fast moves 2, slow moves 1, so the distance between them drops by exactly 1 each move. It must hit 0.' },
+    { q: 'The list is 4 → 7 → 1 → null. What ends the loop?',
+      options: ['slow reaches null', 'fast.next becomes null, so the function returns false', 'A move counter reaches n', 'slow and fast meet at 1'],
+      answer: 1, why: 'With no cycle, fast reaches the end first. The loop condition checks fast and fast.next, so it stops safely and returns false.' },
+  ],
+  readMore: [{ title: 'Linked List Cycle', url: 'https://leetcode.com/problems/linked-list-cycle/' }],
+});
