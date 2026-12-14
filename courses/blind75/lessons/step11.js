@@ -506,3 +506,140 @@ class Solution {
   ],
   readMore: [{ title: 'Maximum Subarray', url: 'https://leetcode.com/problems/maximum-subarray/' }],
 });
+
+window.LESSONS.push({
+  id: 'maximum-product-subarray',
+  step: 11,
+  title: 'Maximum Product Subarray: a negative flips min into max',
+  summary: 'Largest product of a contiguous slice? Track both the biggest and the smallest product ending at each value, because multiplying by a negative swaps them: O(n).',
+  height: 470,
+  groups: [
+    { id: 'g-n', label: 'nums', x: 240, y: 30, w: 480, h: 110 },
+    { id: 'g-h', label: 'hi[i] = biggest', x: 240, y: 180, w: 480, h: 110, appear: 1 },
+    { id: 'g-l', label: 'lo[i] = smallest', x: 240, y: 330, w: 480, h: 110, appear: 1 },
+  ],
+  nodes: [
+    { id: 'n0', label: '2', tag: '0', kind: 'cell', x: 300, y: 95, w: 60 },
+    { id: 'n1', label: '-3', tag: '1', kind: 'cell', x: 420, y: 95, w: 60 },
+    { id: 'n2', label: '-2', tag: '2', kind: 'cell', x: 540, y: 95, w: 60 },
+    { id: 'n3', label: '4', tag: '3', kind: 'cell', x: 660, y: 95, w: 60 },
+    { id: 'h0', label: '2', tag: '0', kind: 'cell', x: 300, y: 245, w: 60, appear: 1 },
+    { id: 'qh1', label: '?', tag: '1', kind: 'cell', x: 420, y: 245, w: 60, appear: 1, hide: 2 },
+    { id: 'qh2', label: '?', tag: '2', kind: 'cell', x: 540, y: 245, w: 60, appear: 1, hide: 3 },
+    { id: 'qh3', label: '?', tag: '3', kind: 'cell', x: 660, y: 245, w: 60, appear: 1, hide: 4 },
+    { id: 'h1', label: '-3', tag: '1', kind: 'cell', x: 420, y: 245, w: 60, appear: 2 },
+    { id: 'h2', label: '12', tag: '2', kind: 'cell', x: 540, y: 245, w: 60, appear: 3 },
+    { id: 'h3', label: '48', tag: '3', kind: 'cell', x: 660, y: 245, w: 60, appear: 4 },
+    { id: 'l0', label: '2', tag: '0', kind: 'cell', x: 300, y: 395, w: 60, appear: 1 },
+    { id: 'ql1', label: '?', tag: '1', kind: 'cell', x: 420, y: 395, w: 60, appear: 1, hide: 2 },
+    { id: 'ql2', label: '?', tag: '2', kind: 'cell', x: 540, y: 395, w: 60, appear: 1, hide: 3 },
+    { id: 'ql3', label: '?', tag: '3', kind: 'cell', x: 660, y: 395, w: 60, appear: 1, hide: 4 },
+    { id: 'l1', label: '-6', tag: '1', kind: 'cell', x: 420, y: 395, w: 60, appear: 2 },
+    { id: 'l2', label: '-2', tag: '2', kind: 'cell', x: 540, y: 395, w: 60, appear: 3 },
+    { id: 'l3', label: '-8', tag: '3', kind: 'cell', x: 660, y: 395, w: 60, appear: 4 },
+    { id: 'trap', label: 'Kadane with max only', sub: 'hi: 2, -3, 6, 24 → says 24', kind: 'note', x: 480, y: 300, w: 260, hide: 1 },
+    { id: 'best', label: 'best', sub: 'best = 2', kind: 'data', icon: 'box', x: 850, y: 245, w: 160, appear: 1 },
+    { id: 'ans', label: 'answer', sub: '48 = 2·(-3)·(-2)·4', kind: 'metric', icon: 'check', x: 850, y: 395, w: 170, appear: 5 },
+  ],
+  edges: [
+    { id: 'd1', from: 'h0', to: 'l1', appear: 2, hide: 3 },
+    { id: 'd2', from: 'l1', to: 'h2', appear: 3, hide: 4 },
+    { id: 's3', from: 'h2', to: 'h3', appear: 4, hide: 5 },
+    { id: 't3', from: 'l2', to: 'l3', appear: 4, hide: 5 },
+    { id: 'out', from: 'best', to: 'ans', appear: 5 },
+  ],
+  steps: [
+    { title: 'The question: the biggest product',
+      text: ['Find the contiguous slice of <code>[2, -3, -2, 4]</code> with the largest product. Here it is the whole array: <code>48</code>.',
+        'Kadane\'s trick, keeping only the biggest product so far, says 24. At <code>-3</code> it threw away <code>-6</code>, which the next <code>-2</code> would have turned into <b>12</b>.'],
+      focus: ['g-n', 'n0', 'n1', 'n2', 'n3', 'trap'], states: { trap: 'bad' },
+      metrics: [{ label: 'Max only', value: '24', tone: 'bad' }, { label: 'Best', value: '48', tone: 'good' }] },
+    { title: 'Track both ends',
+      text: ['Keep two values per position: <code>hi</code>, the biggest product of a slice ending here, and <code>lo</code>, the <b>smallest</b> (most negative).',
+        'At the first value both are <code>2</code>, and so is <code>best</code>.'],
+      focus: ['g-h', 'g-l', 'h0', 'l0', 'n0', 'best'], states: { h0: 'good', l0: 'good' }, code: 'init' },
+    { title: 'At -3: three candidates',
+      text: ['A slice ending at <code>x</code> is <code>x</code> alone, or extends the old <code>hi</code> or the old <code>lo</code>. Candidates: <code>-3</code>, <code>hi × -3 = -6</code>, <code>lo × -3 = -6</code>.',
+        'New <code>hi = max = -3</code>, new <code>lo = min = -6</code>. Keep that <b>-6</b>: it is not useless.'],
+      focus: ['n1', 'h0', 'h1', 'l1', 'd1', 'best'], states: { n1: 'pulse', l1: 'warn' },
+      flows: [{ edge: 'd1', label: '× -3 = -6', tone: 'warn' }], code: ['loop', 'cand', 'upd'] },
+    { title: 'At -2: the smallest becomes the biggest',
+      text: ['Candidates: <code>-2</code>, <code>hi × -2 = 6</code>, <code>lo × -2 = 12</code>. A negative times a negative: the old <code>lo</code> <b>flips</b> into the new <code>hi = 12</code>.',
+        'New <code>lo = -2</code>. <code>best = 12</code>.'],
+      focus: ['n2', 'l1', 'h2', 'l2', 'd2', 'best'], states: { n2: 'pulse', h2: 'good' },
+      flows: [{ edge: 'd2', label: '× -2 = 12', tone: 'good' }], subs: { best: 'best = 12' },
+      callout: { node: 'h2', text: 'max(-2, 6, 12) = 12', below: false }, code: ['cand', 'upd', 'best'] },
+    { title: 'At 4: both keep growing',
+      text: ['Candidates: <code>4</code>, <code>12 × 4 = 48</code>, <code>-2 × 4 = -8</code>. <code>hi = 48</code>, <code>lo = -8</code>.',
+        'A positive keeps the order; only a negative <b>swaps</b> the roles. <code>best = 48</code>.'],
+      focus: ['n3', 'h2', 'h3', 'l2', 'l3', 's3', 't3', 'best'], states: { n3: 'pulse', h3: 'good' },
+      flows: [{ edge: 's3', label: '48', tone: 'good' }, { edge: 't3', label: '-8', tone: 'info' }],
+      subs: { best: 'best = 48' }, code: ['cand', 'upd', 'best'] },
+    { title: 'Kadane with two trackers',
+      text: ['Return <code>best = 48</code>. A zero resets both <code>hi</code> and <code>lo</code> to 0, since <code>x</code> alone is a candidate.',
+        'Time O(n), space O(1). When a sign can flip the order, carry the <b>min and the max</b>.'],
+      focus: ['best', 'ans', 'out', 'n0', 'n1', 'n2', 'n3'], states: { ans: 'good', n0: 'good', n1: 'good', n2: 'good', n3: 'good' },
+      flows: [{ edge: 'out', tone: 'good' }],
+      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'good' }],
+      code: 'ret', takeaway: 'Products flip sign → keep both the max and the min ending here; the min may be tomorrow\'s max.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def maxProduct(self, nums: List[int]) -> int:
+        hi = lo = best = nums[0]                   #@init
+        for x in nums[1:]:                         #@loop
+            cands = (x, hi * x, lo * x)            #@cand
+            hi, lo = max(cands), min(cands)        #@upd
+            best = max(best, hi)                   #@best
+        return best                                #@ret
+`,
+    ts: `
+function maxProduct(nums: number[]): number {
+  let hi = nums[0], lo = nums[0], best = nums[0];  //@init
+  for (let i = 1; i < nums.length; i++) {          //@loop
+    const x = nums[i], a = hi * x, b = lo * x;     //@cand
+    hi = Math.max(x, a, b);                        //@upd
+    lo = Math.min(x, a, b);                        //@upd
+    best = Math.max(best, hi);                     //@best
+  }
+  return best;                                     //@ret
+}
+`,
+    js: `
+var maxProduct = function (nums) {
+  let hi = nums[0], lo = nums[0], best = nums[0];  //@init
+  for (let i = 1; i < nums.length; i++) {          //@loop
+    const x = nums[i], a = hi * x, b = lo * x;     //@cand
+    hi = Math.max(x, a, b);                        //@upd
+    lo = Math.min(x, a, b);                        //@upd
+    best = Math.max(best, hi);                     //@best
+  }
+  return best;                                     //@ret
+};
+`,
+    java: `
+class Solution {
+    public int maxProduct(int[] nums) {
+        int hi = nums[0], lo = nums[0], best = nums[0];    //@init
+        for (int i = 1; i < nums.length; i++) {            //@loop
+            int x = nums[i], a = hi * x, b = lo * x;       //@cand
+            hi = Math.max(x, Math.max(a, b));              //@upd
+            lo = Math.min(x, Math.min(a, b));              //@upd
+            best = Math.max(best, hi);                     //@best
+        }
+        return best;                                       //@ret
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'Before the next value, hi = 5 and lo = -10. The next value is -3. What is the new hi?',
+      options: ['-3', '30', '-15', '5'],
+      answer: 1, why: 'Candidates are -3, 5 × -3 = -15 and -10 × -3 = 30. The old minimum times a negative becomes the new maximum.' },
+    { q: 'nums = [-2, 0, -1]. What is the maximum product?',
+      options: ['2', '-1', '0', '-2'],
+      answer: 2, why: 'No slice without the 0 has a positive product (-2 or -1), and any slice with the 0 has product 0. So the answer is 0.' },
+  ],
+  readMore: [{ title: 'Maximum Product Subarray', url: 'https://leetcode.com/problems/maximum-product-subarray/' }],
+});
