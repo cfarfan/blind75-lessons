@@ -216,4 +216,103 @@ class Solution {
   readMore: [{ title: 'Counting Bits', url: 'https://leetcode.com/problems/counting-bits/' }],
 });
 
+const MN = [3, 0, 5, 1, 4];
+window.LESSONS.push({
+  id: 'missing-number',
+  step: 10,
+  title: 'Missing Number: XOR makes every pair cancel',
+  summary: 'One number from 0 to n is missing. XOR all indices and all values together: every pair cancels and only the missing one is left.',
+  height: 480,
+  groups: [
+    { id: 'gi', label: 'every number 0..n', x: 190, y: 60, w: 480, h: 100 },
+    { id: 'gn', label: 'nums', x: 230, y: 250, w: 400, h: 100 },
+  ],
+  nodes: [
+    ...[0, 1, 2, 3, 4, 5].map(k => ({ id: 'i' + k, label: String(k), kind: 'cell', x: 230 + k * 80, y: 115, w: 56 })),
+    ...MN.map((v, j) => ({ id: 'n' + j, label: String(v), tag: String(j), kind: 'cell', x: 270 + j * 80, y: 305, w: 56 })),
+    { id: 'res', label: 'res', sub: '= 5 (n)', kind: 'metric', icon: 'check', x: 840, y: 400, w: 150, appear: 1 },
+    { id: 'rules', label: 'XOR rules', sub: 'x ^ x = 0 · x ^ 0 = x · any order', kind: 'note', x: 840, y: 190, w: 200, appear: 1 },
+  ],
+  edges: [
+    ...MN.map((v, j) => ({ id: 'p' + v, from: 'i' + v, to: 'n' + j, oneway: false, dashed: true, appear: 2 })),
+    { id: 'left', from: 'i2', to: 'res', appear: 3 },
+  ],
+  steps: [
+    { title: 'The question: which number is missing?',
+      text: ['<code>nums = [3, 0, 5, 1, 4]</code> holds 5 distinct numbers from the range 0..5. Exactly one is missing; return it (here, <code>2</code>).',
+        'Sorting finds the gap in O(n log n). A <b>hash set</b> of the values finds it in O(n) but uses O(n) memory. You can do it with one variable.'],
+      focus: [...MN.map((_, j) => 'n' + j), ...[0, 1, 2, 3, 4, 5].map(k => 'i' + k)],
+      metrics: [{ label: 'Sort', value: 'O(n log n)', tone: 'warn' }, { label: 'Hash set memory', value: 'O(n)', tone: 'warn' }] },
+    { title: 'Two facts about XOR',
+      text: ['<b>XOR</b> (<code>^</code>) sets a bit where the two inputs differ. So <code>x ^ x = 0</code>, <code>x ^ 0 = x</code>, and the order of the XORs does not matter.',
+        'Start <code>res</code> at <code>n = 5</code>: the one index the loop below never visits.'],
+      focus: ['rules', 'res', 'i5'], states: { res: 'pulse' }, code: 'init' },
+    { title: 'XOR each index with its value',
+      text: ['Walk the array and do <code>res ^= i ^ nums[i]</code>. Together with the starting <code>5</code>, that XORs every number 0..5 once and every value of <code>nums</code> once.',
+        'Each number that appears in both rows shows up <b>twice</b>, so it cancels to 0.'],
+      focus: [...MN.map(v => 'p' + v), ...MN.map((_, j) => 'n' + j), ...MN.map(v => 'i' + v), 'rules'],
+      states: Object.fromEntries([...MN.map(v => ['i' + v, 'good']), ...MN.map((_, j) => ['n' + j, 'good'])]),
+      callout: { node: 'n2', text: '5 ^ 5 = 0', below: true }, code: ['loop', 'xor'] },
+    { title: 'Only the missing number is left',
+      text: ['<code>2</code> appears in the range but not in <code>nums</code>, so it is XORed only once. Nothing cancels it: <b>res = 2</b>.',
+        'You never needed to know where the gap was; the cancelling found it.'],
+      focus: ['i2', 'left', 'res'], states: { i2: 'warn', res: 'good' }, subs: { res: '= 2' },
+      flows: [{ edge: 'left', label: '2', tone: 'good' }], code: 'ret' },
+    { title: 'One pass, one variable',
+      text: ['Time is O(n): one XOR per element. Memory is O(1). The sum formula <code>n(n+1)/2 − sum(nums)</code> also works; XOR never overflows.',
+        'The pattern: when everything comes in pairs except one, <b>XOR it all</b> and the odd one out remains.'],
+      states: { res: 'good' },
+      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'info' }],
+      code: ['init', 'loop', 'xor', 'ret'], takeaway: 'Everything paired but one? XOR it all: pairs cancel, the loner stays.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def missingNumber(self, nums: List[int]) -> int:
+        res = len(nums)                  #@init
+        for i, x in enumerate(nums):     #@loop
+            res ^= i ^ x                 #@xor
+        return res                       #@ret
+`,
+    ts: `
+function missingNumber(nums: number[]): number {
+  let res = nums.length;                    //@init
+  for (let i = 0; i < nums.length; i++) {   //@loop
+    res ^= i ^ nums[i];                     //@xor
+  }
+  return res;                               //@ret
+}
+`,
+    js: `
+var missingNumber = function (nums) {
+  let res = nums.length;                    //@init
+  for (let i = 0; i < nums.length; i++) {   //@loop
+    res ^= i ^ nums[i];                     //@xor
+  }
+  return res;                               //@ret
+};
+`,
+    java: `
+class Solution {
+    public int missingNumber(int[] nums) {
+        int res = nums.length;                    //@init
+        for (int i = 0; i < nums.length; i++) {   //@loop
+            res ^= i ^ nums[i];                   //@xor
+        }
+        return res;                               //@ret
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'nums = [1, 0, 3] (range 0..3). What does 3 ^ (0 ^ 1) ^ (1 ^ 0) ^ (2 ^ 3) give?',
+      options: ['3', '0', '1', '2'],
+      answer: 3, why: 'Each of 0, 1 and 3 appears twice and cancels. 2 appears once (as an index only), so the result is 2.' },
+    { q: 'Every value in a list appears exactly twice, except one that appears once. What finds it in O(1) memory?',
+      options: ['XOR all the values together', 'Sum all the values', 'Sort, then binary search', 'AND all the values together'],
+      answer: 0, why: 'Pairs cancel under XOR (x ^ x = 0), so only the single value survives. A sum or AND does not cancel pairs.' },
+  ],
+  readMore: [{ title: 'Missing Number', url: 'https://leetcode.com/problems/missing-number/' }],
+});
+
 })();
