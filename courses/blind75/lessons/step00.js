@@ -245,3 +245,124 @@ class Solution {
   ],
   readMore: [{ title: 'Valid Anagram', url: 'https://leetcode.com/problems/valid-anagram/' }],
 });
+
+window.LESSONS.push({
+  id: 'two-sum',
+  step: 0,
+  title: 'Two Sum: look up the partner, don\'t search for it',
+  summary: 'Find the two positions whose values add up to a target. Store each value\'s index in a hash map and ask for its partner: one pass instead of every pair.',
+  height: 440,
+  groups: [{ id: 'arr', label: 'nums', x: 260, y: 40, w: 440, h: 110 }],
+  nodes: [
+    { id: 'c0', label: '7', tag: '0', kind: 'cell', x: 320, y: 105, w: 60 },
+    { id: 'c1', label: '2', tag: '1', kind: 'cell', x: 400, y: 105, w: 60 },
+    { id: 'c2', label: '9', tag: '2', kind: 'cell', x: 480, y: 105, w: 60 },
+    { id: 'c3', label: '5', tag: '3', kind: 'cell', x: 560, y: 105, w: 60 },
+    { id: 'c4', label: '1', tag: '4', kind: 'cell', x: 640, y: 105, w: 60 },
+    { id: 'tgt', label: 'target = 12', kind: 'cell', x: 840, y: 105, w: 140 },
+    { id: 'pairs', label: 'Brute force', sub: 'try every pair (i, j): 7+2, 7+9, 7+5 … 10 sums for 5 values', kind: 'note', x: 480, y: 310, w: 280, hide: 1 },
+    { id: 'need', label: 'need', sub: '12 − 7 = 5', kind: 'note', x: 120, y: 310, w: 160, appear: 1 },
+    { id: 'seen', label: 'seen', sub: 'map: { }', kind: 'data', icon: 'table', x: 480, y: 310, w: 240, appear: 1 },
+    { id: 'ans', label: 'answer', sub: '[0, 3]', kind: 'metric', icon: 'check', x: 820, y: 310, w: 160, appear: 3 },
+  ],
+  edges: [
+    { id: 'e0', from: 'c0', to: 'seen', appear: 1 },
+    { id: 'e1', from: 'c1', to: 'seen', appear: 1 },
+    { id: 'e2', from: 'c2', to: 'seen', appear: 1 },
+    { id: 'look', from: 'need', to: 'seen', appear: 1 },
+    { id: 'out', from: 'seen', to: 'ans', label: 'found', appear: 3 },
+  ],
+  steps: [
+    { title: 'The question: which two add up to 12?',
+      text: ['You get <code>nums = [7, 2, 9, 5, 1]</code> and <code>target = 12</code>. Return the two indices whose values sum to 12. Exactly one pair works.',
+        'Trying every pair is <b>O(n²)</b>: 10 sums here, about 5 billion for 100,000 numbers.'],
+      focus: ['c0', 'c1', 'c2', 'c3', 'c4', 'tgt', 'pairs'],
+      metrics: [{ label: 'Pairs, n = 5', value: '10' }, { label: 'Pairs, n = 100,000', value: '≈ 5 × 10⁹', tone: 'bad' }] },
+    { title: 'Ask for the partner, then remember yourself',
+      text: ['At each value <code>x</code>, the only partner that works is <code>12 − x</code>. For 7 that is 5.',
+        'Ask a <b>hash map</b> of values seen so far: is 5 there? Not yet. So store <code>7 → index 0</code> and move on.'],
+      focus: ['c0', 'tgt', 'need', 'seen', 'look', 'e0'], states: { c0: 'pulse' },
+      flows: [{ edge: 'look', label: '5?', tone: 'info' }, { edge: 'e0', label: '7 → 0', tone: 'info', delay: 1 }],
+      subs: { seen: '{ 7: 0 }' }, code: ['init', 'loop', 'need', 'check', 'store'] },
+    { title: '2 and 9 find nobody',
+      text: ['2 needs 10, 9 needs 3. Neither is in the map, so each is stored with its index.',
+        'The map now answers "where did I see value v?" for everything left of the current index.'],
+      focus: ['c1', 'c2', 'tgt', 'need', 'seen', 'e1', 'e2', 'look'],
+      flows: [{ edge: 'look', label: '10? 3?', tone: 'info' }, { edge: 'e1', label: '2 → 1', tone: 'info', delay: 0.6 }, { edge: 'e2', label: '9 → 2', tone: 'info', delay: 1.4 }],
+      subs: { need: '12 − 9 = 3', seen: '{ 7: 0, 2: 1, 9: 2 }' }, code: ['need', 'check', 'store'] },
+    { title: '5 needs 7, and 7 is in the map',
+      text: ['Index 3 holds 5. Its partner <code>12 − 5 = 7</code> is in the map at index 0. <b>Return [0, 3]</b>: the stored index first, the current one second.'],
+      focus: ['c3', 'tgt', 'need', 'seen', 'look', 'ans', 'out'], states: { c0: 'good', c3: 'good', ans: 'good' },
+      flows: [{ edge: 'look', label: '7?', tone: 'good' }, { edge: 'out', tone: 'good', delay: 1.2 }],
+      subs: { need: '12 − 5 = 7' }, callout: { node: 'seen', text: 'seen[7] = 0 → [0, 3]', below: true }, code: ['check', 'found'] },
+    { title: 'One pass, one map',
+      text: ['Each value costs one lookup and one insert, both O(1): time is O(n), and the map takes O(n) space.',
+        'Check <b>before</b> you store, so a value never pairs with itself (think <code>6 + 6 = 12</code> with a single 6).'],
+      states: { seen: 'good' },
+      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(n)', tone: 'info' }],
+      takeaway: 'Looking for a partner? Compute what it must be, then ask a hash map.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def twoSum(self, nums: List[int], target: int) -> List[int]:
+        seen = {}                           #@init
+        for i, x in enumerate(nums):        #@loop
+            need = target - x               #@need
+            if need in seen:                #@check
+                return [seen[need], i]      #@found
+            seen[x] = i                     #@store
+        return []
+`,
+    ts: `
+function twoSum(nums: number[], target: number): number[] {
+  const seen = new Map<number, number>();   //@init
+  for (let i = 0; i < nums.length; i++) {   //@loop
+    const need = target - nums[i];          //@need
+    if (seen.has(need)) {                   //@check
+      return [seen.get(need)!, i];          //@found
+    }
+    seen.set(nums[i], i);                   //@store
+  }
+  return [];
+}
+`,
+    js: `
+var twoSum = function (nums, target) {
+  const seen = new Map();                   //@init
+  for (let i = 0; i < nums.length; i++) {   //@loop
+    const need = target - nums[i];          //@need
+    if (seen.has(need)) {                   //@check
+      return [seen.get(need), i];           //@found
+    }
+    seen.set(nums[i], i);                   //@store
+  }
+  return [];
+};
+`,
+    java: `
+class Solution {
+    public int[] twoSum(int[] nums, int target) {
+        Map<Integer, Integer> seen = new HashMap<>();   //@init
+        for (int i = 0; i < nums.length; i++) {         //@loop
+            int need = target - nums[i];                //@need
+            if (seen.containsKey(need)) {               //@check
+                return new int[] { seen.get(need), i }; //@found
+            }
+            seen.put(nums[i], i);                       //@store
+        }
+        return new int[0];
+    }
+}
+`,
+  },
+  quiz: [
+    { q: '<code>nums = [4, 6, 1, 8]</code>, <code>target = 9</code>. What is in the map when the answer is found?',
+      options: ['<code>{ 4: 0 }</code>', '<code>{ 4: 0, 6: 1, 1: 2 }</code>', '<code>{ 4: 0, 6: 1 }</code>', '<code>{ 4: 0, 6: 1, 1: 2, 8: 3 }</code>'],
+      answer: 1, why: 'At 1 (index 2) the partner 8 is not stored yet; at 8 (index 3) the partner 1 is. You return before storing 8, so the map holds 4, 6 and 1.' },
+    { q: '<code>nums = [6, 3]</code>, <code>target = 12</code>. Why must you check the map before storing 6?',
+      options: ['Otherwise 6 would find itself and return [0, 0]', 'Storing first is slower', 'Maps cannot hold the value 6', 'It makes no difference'],
+      answer: 0, why: 'Each index may be used once. Checking first means the map only holds earlier indices, never the current one.' },
+  ],
+  readMore: [{ title: 'Two Sum', url: 'https://leetcode.com/problems/two-sum/' }],
+});
