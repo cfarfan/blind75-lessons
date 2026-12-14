@@ -163,3 +163,143 @@ class Solution {
   ],
   readMore: [{ title: 'Number of Islands', url: 'https://leetcode.com/problems/number-of-islands/' }],
 });
+
+window.LESSONS.push({
+  id: 'clone-graph',
+  step: 8,
+  title: 'Clone Graph: map every old node to its copy',
+  summary: 'Deep-copy a graph that has cycles. A map from each original node to its copy makes DFS stop at nodes it already cloned and wires the copies together.',
+  height: 440,
+  groups: [
+    { id: 'orig', label: 'original', x: 40, y: 60, w: 300, h: 330 },
+    { id: 'copy', label: 'clone', x: 620, y: 60, w: 300, h: 330 },
+  ],
+  nodes: [
+    { id: 'o1', label: '1', kind: 'cell', x: 110, y: 135, w: 60 },
+    { id: 'o2', label: '2', kind: 'cell', x: 270, y: 135, w: 60 },
+    { id: 'o3', label: '3', kind: 'cell', x: 270, y: 320, w: 60 },
+    { id: 'o4', label: '4', kind: 'cell', x: 110, y: 320, w: 60 },
+    { id: 'n1', label: '1′', kind: 'cell', x: 690, y: 135, w: 60, appear: 1 },
+    { id: 'n2', label: '2′', kind: 'cell', x: 850, y: 135, w: 60, appear: 2 },
+    { id: 'n3', label: '3′', kind: 'cell', x: 850, y: 320, w: 60, appear: 3 },
+    { id: 'n4', label: '4′', kind: 'cell', x: 690, y: 320, w: 60, appear: 3 },
+    { id: 'map', label: 'old_to_new', sub: 'map: { }', kind: 'data', icon: 'table', x: 480, y: 228, w: 200, appear: 1 },
+  ],
+  edges: [
+    { id: 'o12', from: 'o1', to: 'o2', oneway: false },
+    { id: 'o23', from: 'o2', to: 'o3', oneway: false },
+    { id: 'o34', from: 'o3', to: 'o4', oneway: false },
+    { id: 'o41', from: 'o4', to: 'o1', oneway: false },
+    { id: 'c12', from: 'n1', to: 'n2', oneway: false, appear: 2 },
+    { id: 'c23', from: 'n2', to: 'n3', oneway: false, appear: 3 },
+    { id: 'c34', from: 'n3', to: 'n4', oneway: false, appear: 3 },
+    { id: 'c41', from: 'n4', to: 'n1', oneway: false, appear: 3 },
+  ],
+  steps: [
+    { title: 'The question: copy a graph with cycles',
+      text: ['You get node 1 of a connected graph: 1–2, 2–3, 3–4, 4–1. Build a <b>deep copy</b>: four brand-new nodes wired the same way, sharing nothing with the original.',
+        'Naively copying "this node, then its neighbours" walks 1 → 2 → 1 → 2… around the cycle forever.'],
+      focus: ['o1', 'o2', 'o3', 'o4', 'o12', 'o23', 'o34', 'o41'],
+      flows: [{ edge: 'o12', label: 'copy 2', tone: 'bad' }, { edge: 'o12', label: 'copy 1', tone: 'bad', reverse: true, delay: 1.1 }],
+      metrics: [{ label: 'Naive recursion', value: 'never ends', tone: 'bad' }] },
+    { title: 'Create the copy, then record it',
+      text: ['<code>clone(1)</code>: node 1 is not in the map, so create <code>1′</code> and store <code>1 → 1′</code> in a <b>hash map</b> before touching any neighbour.',
+        'Storing it first is what breaks the cycle on the way back.'],
+      focus: ['o1', 'n1', 'map'], states: { o1: 'pulse', n1: 'good' },
+      subs: { map: 'map: { 1→1′ }' }, code: ['init', 'create', 'store'] },
+    { title: 'A node already in the map is reused',
+      text: ['Node 1\'s first neighbour is 2: <code>clone(2)</code> creates <code>2′</code>. Node 2\'s neighbour 1 is <b>already in the map</b>, so <code>clone(1)</code> returns <code>1′</code> at once. No loop.',
+        'Now <code>1′</code> and <code>2′</code> list each other as neighbours.'],
+      focus: ['o1', 'o2', 'o12', 'n1', 'n2', 'c12', 'map'], states: { o2: 'pulse', n2: 'good', n1: 'good' },
+      flows: [{ edge: 'o12', label: 'clone(2)' }, { edge: 'o12', label: 'in map', tone: 'good', reverse: true, delay: 1.1 }],
+      subs: { map: 'map: { 1→1′, 2→2′ }' }, callout: { node: 'map', text: '1 in map → return 1′', below: true },
+      code: ['hit', 'loop'] },
+    { title: 'DFS finishes the copy',
+      text: ['The same moves continue depth-first: 2 → 3 creates <code>3′</code>, 3 → 4 creates <code>4′</code>. Node 4\'s neighbour 1 is in the map, so the walk turns back.',
+        'Each <code>clone()</code> call <b>returns the copy</b>, and the caller appends it to its own neighbour list. That is how the edges get wired.'],
+      focus: ['o2', 'o3', 'o4', 'o1', 'o23', 'o34', 'o41', 'n1', 'n2', 'n3', 'n4', 'c12', 'c23', 'c34', 'c41', 'map'],
+      states: { n1: 'good', n2: 'good', n3: 'good', n4: 'good' },
+      flows: [{ edge: 'o23', label: 'clone(3)' }, { edge: 'o34', label: 'clone(4)', delay: 0.9 }, { edge: 'o41', label: 'in map', tone: 'good', delay: 1.8 }],
+      subs: { map: 'map: { 1→1′, 2→2′, 3→3′, 4→4′ }' }, code: ['loop', 'ret'] },
+    { title: 'One copy per node, one wire per edge',
+      text: ['Every node is created once (the map guarantees it) and every neighbour list is walked once. Time is O(V + E).',
+        'The map and the call stack hold up to V entries: O(V) space. BFS with the same <b>old → new map</b> works too.'],
+      states: { n1: 'good', n2: 'good', n3: 'good', n4: 'good', map: 'good' },
+      metrics: [{ label: 'Time', value: 'O(V + E)', tone: 'good' }, { label: 'Space', value: 'O(V)', tone: 'info' }],
+      code: ['init', 'hit'], takeaway: 'Copying anything with cycles: map old → new, and store the copy before you recurse.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def cloneGraph(self, node: Optional['Node']) -> Optional['Node']:
+        old_to_new = {}                             #@init
+
+        def clone(n: 'Node') -> 'Node':
+            if n in old_to_new:                     #@hit
+                return old_to_new[n]                #@hit
+            copy = Node(n.val)                      #@create
+            old_to_new[n] = copy                    #@store
+            for nb in n.neighbors:                  #@loop
+                copy.neighbors.append(clone(nb))    #@loop
+            return copy                             #@ret
+
+        return clone(node) if node else None
+`,
+    ts: `
+function cloneGraph(node: _Node | null): _Node | null {
+  const oldToNew = new Map<_Node, _Node>();        //@init
+  const clone = (n: _Node): _Node => {
+    const seen = oldToNew.get(n);                  //@hit
+    if (seen) return seen;                         //@hit
+    const copy = new _Node(n.val);                 //@create
+    oldToNew.set(n, copy);                         //@store
+    for (const nb of n.neighbors) {                //@loop
+      copy.neighbors.push(clone(nb));              //@loop
+    }
+    return copy;                                   //@ret
+  };
+  return node ? clone(node) : null;
+}
+`,
+    js: `
+var cloneGraph = function (node) {
+  const oldToNew = new Map();                      //@init
+  const clone = (n) => {
+    if (oldToNew.has(n)) return oldToNew.get(n);   //@hit
+    const copy = new _Node(n.val);                 //@create
+    oldToNew.set(n, copy);                         //@store
+    for (const nb of n.neighbors) {                //@loop
+      copy.neighbors.push(clone(nb));              //@loop
+    }
+    return copy;                                   //@ret
+  };
+  return node ? clone(node) : null;
+};
+`,
+    java: `
+class Solution {
+    private final Map<Node, Node> oldToNew = new HashMap<>();   //@init
+
+    public Node cloneGraph(Node node) {
+        if (node == null) return null;
+        if (oldToNew.containsKey(node)) return oldToNew.get(node);   //@hit
+        Node copy = new Node(node.val);                     //@create
+        oldToNew.put(node, copy);                           //@store
+        for (Node nb : node.neighbors) {                    //@loop
+            copy.neighbors.add(cloneGraph(nb));             //@loop
+        }
+        return copy;                                        //@ret
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'In <code>clone(n)</code>, you create the copy but store it in the map only <em>after</em> cloning all neighbours. What happens on the graph 1–2?',
+      options: ['It works, just slower', 'clone(1) → clone(2) → clone(1) → … never ends', 'It returns the original node 1', 'It copies node 2 twice but finishes'],
+      answer: 1, why: 'The map is the visited mark. If 1 is not in it yet when 2 looks back, 2 starts cloning 1 again, and the cycle never stops.' },
+    { q: 'A graph has 5 nodes and 7 edges. How many <code>Node</code> objects does a correct clone create?',
+      options: ['7', '12', '14', '5'],
+      answer: 3, why: 'One copy per original node, no matter how many edges point at it. Edges become neighbour-list entries, not new nodes.' },
+  ],
+  readMore: [{ title: 'Clone Graph', url: 'https://leetcode.com/problems/clone-graph/' }],
+});
