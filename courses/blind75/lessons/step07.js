@@ -608,3 +608,208 @@ class Trie {
   ],
   readMore: [{ title: 'Implement Trie (Prefix Tree)', url: 'https://leetcode.com/problems/implement-trie-prefix-tree/' }],
 });
+
+window.LESSONS.push({
+  id: 'design-add-and-search-words-data-structure',
+  step: 7,
+  title: 'Add and Search Words: a trie, plus "try every child" on a dot',
+  summary: 'Store words and search with "." as a wildcard letter. Keep a trie; a normal letter follows one child, a dot tries them all with DFS.',
+  height: 480,
+  nodes: [
+    { id: 'root', label: 'root', kind: 'cell', x: 330, y: 60, w: 90 },
+    { id: 'b', label: 'b', sub: ' ', kind: 'cell', x: 200, y: 160, w: 70, appear: 1 },
+    { id: 'm', label: 'm', sub: ' ', kind: 'cell', x: 460, y: 160, w: 70, appear: 1 },
+    { id: 'e', label: 'e', kind: 'cell', x: 200, y: 270, w: 70, appear: 1 },
+    { id: 'a', label: 'a', kind: 'cell', x: 460, y: 270, w: 70, appear: 1 },
+    { id: 'd1', label: 'd', sub: 'end', kind: 'cell', x: 200, y: 385, w: 70, appear: 1 },
+    { id: 'd2', label: 'd', sub: 'end', kind: 'cell', x: 390, y: 385, w: 70, appear: 1 },
+    { id: 'y', label: 'y', sub: 'end', kind: 'cell', x: 530, y: 385, w: 70, appear: 1 },
+    { id: 'calls', label: 'Calls', sub: 'addWord bed, mad, may · search(".ad")', kind: 'note', x: 780, y: 90, w: 260 },
+    { id: 'naive', label: 'Plain list of words', sub: 'compare ".ad" with every word: O(N · L)', kind: 'note', x: 780, y: 300, w: 260, hide: 1 },
+    { id: 'ans', label: 'search(".ad")', sub: 'trying…', kind: 'metric', icon: 'search', x: 780, y: 300, w: 220, appear: 2 },
+  ],
+  edges: [
+    { id: 'eb', from: 'root', to: 'b', appear: 1 },
+    { id: 'em', from: 'root', to: 'm', appear: 1 },
+    { id: 'ee', from: 'b', to: 'e', appear: 1 },
+    { id: 'ea', from: 'm', to: 'a', appear: 1 },
+    { id: 'ed1', from: 'e', to: 'd1', appear: 1 },
+    { id: 'ed2', from: 'a', to: 'd2', appear: 1 },
+    { id: 'ey', from: 'a', to: 'y', appear: 1 },
+  ],
+  steps: [
+    { title: 'The question: search with wildcards',
+      text: ['Design <code>addWord(word)</code> and <code>search(word)</code>, where a <code>.</code> in the search matches any one letter. So <code>".ad"</code> matches "mad" or "bad".',
+        'Comparing against every stored word costs O(N · L) per search. A <b>trie</b> lets a normal letter jump straight to one child.'],
+      focus: ['root', 'calls', 'naive'],
+      metrics: [{ label: 'List scan', value: 'O(N · L)', tone: 'bad' }] },
+    { title: 'addWord builds a normal trie',
+      text: ['Adding is exactly the trie insert: one node per letter, shared prefixes reused, an <b>end flag</b> on the last letter.',
+        '"bed", "mad" and "may" give two branches under the root; "ma" is shared.'],
+      focus: ['root', 'b', 'm', 'e', 'a', 'd1', 'd2', 'y', 'eb', 'em', 'ee', 'ea', 'ed1', 'ed2', 'ey'], states: { d1: 'good', d2: 'good', y: 'good' },
+      flows: [{ edge: 'em', label: 'm', tone: 'info' }, { edge: 'ea', label: 'a', tone: 'info', delay: 0.6 }, { edge: 'ed2', label: 'd', tone: 'info', delay: 1.2 }],
+      code: 'add' },
+    { title: 'A dot tries every child: b first, a dead end',
+      text: ['<code>search(".ad")</code> starts at the root with <code>.</code>, which could be any letter. So go into <b>every child</b>, one at a time, with DFS.',
+        'First <code>b</code>: the next letter must be <code>a</code>, but <code>b</code> only has <code>e</code>. That branch returns <code>false</code>.'],
+      focus: ['root', 'b', 'e', 'eb', 'ans'], states: { b: 'bad' },
+      flows: [{ edge: 'eb', label: '. = b', tone: 'warn' }],
+      subs: { b: 'no a' }, code: ['dot', 'match'] },
+    { title: 'Backtrack to m: a, d, end',
+      text: ['Back at the root, the next child is <code>m</code>. Now <code>a</code> exists, then <code>d</code>, and <code>d</code> carries the end flag.',
+        'All letters used and a word ends here, so the search returns <code>true</code>. <b>Any</b> branch succeeding is enough; the loop stops.'],
+      focus: ['root', 'm', 'a', 'd2', 'em', 'ea', 'ed2', 'ans'], states: { b: 'bad', m: 'good', a: 'good', d2: 'good', ans: 'good' },
+      flows: [{ edge: 'em', label: '. = m', tone: 'good' }, { edge: 'ea', label: 'a', tone: 'good', delay: 0.6 }, { edge: 'ed2', label: 'd', tone: 'good', delay: 1.2 }],
+      subs: { m: 'match', ans: 'true: "mad"' },
+      callout: { node: 'd2', text: 'i == len and end → true', below: true }, code: ['match', 'end'] },
+    { title: 'Letters are cheap, dots branch',
+      text: ['Without dots a search is O(L), like a plain trie. Each dot multiplies the branches, up to 26, so the worst case visits every node of the trie: <b>O(total letters)</b>. Space is the trie plus a recursion stack of depth L.'],
+      states: { d1: 'good', d2: 'good', y: 'good', ans: 'good' },
+      metrics: [{ label: 'No dots', value: 'O(L)', tone: 'good' }, { label: 'With dots, worst', value: 'O(trie size)', tone: 'warn' }, { label: 'Space', value: 'O(total letters)', tone: 'info' }],
+      takeaway: 'Wildcard in a trie → a letter follows one child, a wildcard runs DFS over all children.' },
+  ],
+  code: {
+    py: `
+class TrieNode:
+    def __init__(self):
+        self.kids = {}
+        self.end = False
+
+class WordDictionary:
+    def __init__(self):
+        self.root = TrieNode()
+
+    def addWord(self, word: str) -> None:
+        node = self.root
+        for ch in word:                                          #@add
+            node = node.kids.setdefault(ch, TrieNode())          #@add
+        node.end = True                                          #@add
+
+    def search(self, word: str) -> bool:
+        def dfs(node: TrieNode, i: int) -> bool:
+            if i == len(word):                                   #@end
+                return node.end                                  #@end
+            ch = word[i]
+            if ch == '.':                                        #@dot
+                return any(dfs(kid, i + 1) for kid in node.kids.values())  #@dot
+            kid = node.kids.get(ch)                              #@match
+            return kid is not None and dfs(kid, i + 1)           #@match
+        return dfs(self.root, 0)
+`,
+    ts: `
+class TrieNode {
+  kids = new Map<string, TrieNode>();
+  end = false;
+}
+
+class WordDictionary {
+  root = new TrieNode();
+
+  addWord(word: string): void {
+    let node = this.root;
+    for (const ch of word) {                                      //@add
+      if (!node.kids.has(ch)) node.kids.set(ch, new TrieNode());  //@add
+      node = node.kids.get(ch)!;                                  //@add
+    }
+    node.end = true;                                              //@add
+  }
+
+  search(word: string): boolean {
+    const dfs = (node: TrieNode, i: number): boolean => {
+      if (i === word.length) return node.end;                     //@end
+      const ch = word[i];
+      if (ch === '.') {                                           //@dot
+        for (const kid of node.kids.values()) {                   //@dot
+          if (dfs(kid, i + 1)) return true;                       //@dot
+        }
+        return false;                                             //@dot
+      }
+      const kid = node.kids.get(ch);                              //@match
+      return kid !== undefined && dfs(kid, i + 1);                //@match
+    };
+    return dfs(this.root, 0);
+  }
+}
+`,
+    js: `
+class TrieNode {
+  kids = new Map();
+  end = false;
+}
+
+class WordDictionary {
+  root = new TrieNode();
+
+  addWord(word) {
+    let node = this.root;
+    for (const ch of word) {                                      //@add
+      if (!node.kids.has(ch)) node.kids.set(ch, new TrieNode());  //@add
+      node = node.kids.get(ch);                                   //@add
+    }
+    node.end = true;                                              //@add
+  }
+
+  search(word) {
+    const dfs = (node, i) => {
+      if (i === word.length) return node.end;                     //@end
+      const ch = word[i];
+      if (ch === '.') {                                           //@dot
+        for (const kid of node.kids.values()) {                   //@dot
+          if (dfs(kid, i + 1)) return true;                       //@dot
+        }
+        return false;                                             //@dot
+      }
+      const kid = node.kids.get(ch);                              //@match
+      return kid !== undefined && dfs(kid, i + 1);                //@match
+    };
+    return dfs(this.root, 0);
+  }
+}
+`,
+    java: `
+class WordDictionary {
+    private static class Node {
+        Node[] kids = new Node[26];
+        boolean end;
+    }
+
+    private final Node root = new Node();
+
+    public void addWord(String word) {
+        Node node = root;
+        for (char ch : word.toCharArray()) {                                   //@add
+            if (node.kids[ch - 'a'] == null) node.kids[ch - 'a'] = new Node(); //@add
+            node = node.kids[ch - 'a'];                                        //@add
+        }
+        node.end = true;                                                       //@add
+    }
+
+    public boolean search(String word) {
+        return dfs(root, word, 0);
+    }
+
+    private boolean dfs(Node node, String word, int i) {
+        if (i == word.length()) return node.end;                     //@end
+        char ch = word.charAt(i);
+        if (ch == '.') {                                             //@dot
+            for (Node kid : node.kids) {                             //@dot
+                if (kid != null && dfs(kid, word, i + 1)) return true; //@dot
+            }
+            return false;                                            //@dot
+        }
+        Node kid = node.kids[ch - 'a'];                              //@match
+        return kid != null && dfs(kid, word, i + 1);                 //@match
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'Same trie (bed, mad, may). What does <code>search("m..")</code> return, and which end node does it reach first?',
+      options: ['true, at d of "mad"', 'false: two dots in a row are not allowed', 'true, at d of "bed"', 'false: "m.." matches two words'],
+      answer: 0, why: 'm is fixed, then each dot tries the children in turn: a, then d (end flag set). The first success returns true at once.' },
+    { q: 'Same trie. Why does <code>search("ma")</code> return false?',
+      options: ['m has no child a', 'The search needs a dot', 'The walk reaches a, but a has no end flag', 'Searches must be three letters long'],
+      answer: 2, why: 'Running out of letters only counts if a word ends at that node. "ma" is a prefix here, not a stored word.' },
+  ],
+  readMore: [{ title: 'Design Add and Search Words Data Structure', url: 'https://leetcode.com/problems/design-add-and-search-words-data-structure/' }],
+});
