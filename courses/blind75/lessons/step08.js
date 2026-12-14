@@ -795,3 +795,160 @@ class Solution {
   ],
   readMore: [{ title: 'Number of Connected Components in an Undirected Graph', url: 'https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/' }],
 });
+
+window.LESSONS.push({
+  id: 'graph-valid-tree',
+  step: 8,
+  title: 'Graph Valid Tree: n − 1 edges and no cycle',
+  summary: 'Decide whether some undirected edges form one tree. Check the edge count first, then let union-find catch any edge that closes a loop.',
+  height: 440,
+  groups: [{ id: 'g', label: 'n = 5', x: 40, y: 60, w: 600, h: 330 }],
+  nodes: [
+    { id: 'v0', label: '0', sub: ' ', kind: 'cell', x: 120, y: 140, w: 76 },
+    { id: 'v1', label: '1', sub: ' ', kind: 'cell', x: 320, y: 140, w: 76 },
+    { id: 'v2', label: '2', sub: ' ', kind: 'cell', x: 220, y: 310, w: 76 },
+    { id: 'v3', label: '3', sub: ' ', kind: 'cell', x: 430, y: 310, w: 76 },
+    { id: 'v4', label: '4', sub: ' ', kind: 'cell', x: 560, y: 160, w: 76 },
+    { id: 'edges', label: 'edge count', sub: '4 edges, n − 1 = 4', kind: 'metric', icon: 'sum', x: 810, y: 130, w: 230, appear: 1 },
+    { id: 'groups', label: 'groups', sub: '5 roots', kind: 'data', icon: 'layers', x: 810, y: 290, w: 230, appear: 2 },
+  ],
+  edges: [
+    { id: 'e01', from: 'v0', to: 'v1', oneway: false },
+    { id: 'e12', from: 'v1', to: 'v2', oneway: false },
+    { id: 'e20', from: 'v2', to: 'v0', oneway: false, hide: 4 },
+    { id: 'e23', from: 'v2', to: 'v3', oneway: false, appear: 4 },
+    { id: 'e34', from: 'v3', to: 'v4', oneway: false },
+  ],
+  steps: [
+    { title: 'The question: is this one tree?',
+      text: ['5 nodes and undirected edges <code>0–1</code>, <code>1–2</code>, <code>2–0</code>, <code>3–4</code>. They form a valid <b>tree</b> only if everything is connected and there is no cycle.',
+        'Running a full search and tracking parents works, but there is a shorter check.'],
+      focus: ['v0', 'v1', 'v2', 'v3', 'v4', 'e01', 'e12', 'e20', 'e34'],
+      metrics: [{ label: 'Valid tree?', value: '?' }] },
+    { title: 'A tree on n nodes has exactly n − 1 edges',
+      text: ['Any tree with 5 nodes has exactly 4 edges. Fewer cannot connect everything; more must close a loop. So check <b>len(edges) == n − 1</b> first.',
+        'Here 4 = 4 and the check passes, yet the picture has a loop and two pieces. Counting alone is not enough.'],
+      focus: ['v0', 'v1', 'v2', 'v3', 'v4', 'e01', 'e12', 'e20', 'e34', 'edges'], states: { edges: 'warn' },
+      code: ['count'] },
+    { title: 'Union-find merges the first edges',
+      text: ['Start with 5 roots. Edge 0–1: different roots, merge. Edge 1–2: <code>find(1) = 0</code>, <code>find(2) = 2</code>, merge again.',
+        'Each <b>merge</b> joins two pieces: 3 groups left.'],
+      focus: ['v0', 'v1', 'v2', 'e01', 'e12', 'groups'], states: { v0: 'good', v1: 'good', v2: 'good' },
+      flows: [{ edge: 'e01', label: 'merge', reverse: true }, { edge: 'e12', label: 'merge', reverse: true, delay: 0.9 }],
+      subs: { v0: 'p: 0', v1: 'p: 0', v2: 'p: 0', v3: 'p: 3', v4: 'p: 4', groups: '3 roots' }, code: ['init', 'union', 'merge'] },
+    { title: 'Same root means a cycle',
+      text: ['Edge 2–0: <code>find(2) = 0</code> and <code>find(0) = 0</code>. Both ends are already connected, so this edge closes a <b>cycle</b>. Return false right away.',
+        'With exactly n − 1 edges, a wasted edge also means a missing link: 3–4 stays cut off.'],
+      focus: ['v2', 'v0', 'e20', 'v3', 'v4', 'groups'], states: { v0: 'bad', v2: 'bad', v3: 'warn', v4: 'warn' },
+      flows: [{ edge: 'e20', tone: 'bad' }],
+      callout: { node: 'v2', text: 'find(2) = find(0) = 0 → cycle', below: true },
+      metrics: [{ label: 'Valid tree?', value: 'false', tone: 'bad' }], code: ['cycle'] },
+    { title: 'Swap 2–0 for 2–3: every edge merges',
+      text: ['Same count, different edges: <code>0–1</code>, <code>1–2</code>, <code>2–3</code>, <code>3–4</code>. Now 2–3 and 3–4 also join different roots: 4 merges take 5 groups down to 1.',
+        'No cycle plus n − 1 edges forces <b>connected</b>. True.'],
+      focus: ['v0', 'v1', 'v2', 'v3', 'v4', 'e01', 'e12', 'e23', 'e34', 'groups'],
+      states: { v0: 'good', v1: 'good', v2: 'good', v3: 'good', v4: 'good', groups: 'good' },
+      flows: [{ edge: 'e23' }, { edge: 'e34', label: 'merge', delay: 0.9 }],
+      subs: { v3: 'p: 0', v4: 'p: 0', groups: '1 root' },
+      metrics: [{ label: 'Valid tree?', value: 'true', tone: 'good' }], code: ['merge', 'end'] },
+    { title: 'One pass over the edges',
+      text: ['The count check is O(1). Then each edge costs two <code>find</code> calls on flat trees, so the pass is about O(n·log n) with path halving, nearly linear in practice.',
+        'The parent array is O(n). A <b>DFS</b> that counts visited nodes works too.'],
+      metrics: [{ label: 'Time', value: 'O(n·log n)', tone: 'good' }, { label: 'Space', value: 'O(n)', tone: 'info' }],
+      code: ['count', 'cycle'], takeaway: 'Tree = n − 1 edges + no cycle. Union-find flags the cycle the moment two ends share a root.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def validTree(self, n: int, edges: List[List[int]]) -> bool:
+        if len(edges) != n - 1:                     #@count
+            return False                            #@count
+        parent = list(range(n))                     #@init
+
+        def find(x: int) -> int:
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]
+                x = parent[x]
+            return x
+
+        for a, b in edges:
+            ra, rb = find(a), find(b)               #@union
+            if ra == rb:                            #@cycle
+                return False                        #@cycle
+            parent[rb] = ra                         #@merge
+        return True                                 #@end
+`,
+    ts: `
+function validTree(n: number, edges: number[][]): boolean {
+  if (edges.length !== n - 1) return false;                //@count
+  const parent = Array.from({ length: n }, (_, i) => i);   //@init
+  const find = (x: number): number => {
+    while (parent[x] !== x) {
+      parent[x] = parent[parent[x]];
+      x = parent[x];
+    }
+    return x;
+  };
+  for (const [a, b] of edges) {
+    const ra = find(a), rb = find(b);                      //@union
+    if (ra === rb) return false;                           //@cycle
+    parent[rb] = ra;                                       //@merge
+  }
+  return true;                                             //@end
+}
+`,
+    js: `
+var validTree = function (n, edges) {
+  if (edges.length !== n - 1) return false;                //@count
+  const parent = Array.from({ length: n }, (_, i) => i);   //@init
+  const find = (x) => {
+    while (parent[x] !== x) {
+      parent[x] = parent[parent[x]];
+      x = parent[x];
+    }
+    return x;
+  };
+  for (const [a, b] of edges) {
+    const ra = find(a), rb = find(b);                      //@union
+    if (ra === rb) return false;                           //@cycle
+    parent[rb] = ra;                                       //@merge
+  }
+  return true;                                             //@end
+};
+`,
+    java: `
+class Solution {
+    private int[] parent;
+
+    public boolean validTree(int n, int[][] edges) {
+        if (edges.length != n - 1) return false;            //@count
+        parent = new int[n];                                //@init
+        for (int i = 0; i < n; i++) parent[i] = i;          //@init
+        for (int[] e : edges) {
+            int ra = find(e[0]), rb = find(e[1]);           //@union
+            if (ra == rb) return false;                     //@cycle
+            parent[rb] = ra;                                //@merge
+        }
+        return true;                                        //@end
+    }
+
+    private int find(int x) {
+        while (parent[x] != x) {
+            parent[x] = parent[parent[x]];
+            x = parent[x];
+        }
+        return x;
+    }
+}
+`,
+  },
+  quiz: [
+    { q: '<code>n = 4</code>, edges <code>[[0, 1], [2, 3]]</code>. What does <code>validTree</code> return, and where does it stop?',
+      options: ['true: no edge closes a cycle', 'false: the count check fails, since 2 ≠ n − 1 = 3', 'false: union-find finds a cycle on edge 2–3', 'true: every edge joins different roots'],
+      answer: 1, why: 'Two pieces need one more edge to connect. With fewer than n − 1 edges the graph cannot be connected, so the count check alone rejects it.' },
+    { q: 'The edges pass the n − 1 check and union-find never sees a shared root. Why is the graph guaranteed to be connected?',
+      options: ['Union-find also checks connectivity at the end', 'Undirected graphs without cycles are always connected', 'Every one of the n − 1 edges merged two groups, taking n groups down to 1', 'It is not guaranteed; you still need a DFS'],
+      answer: 2, why: 'Each successful merge removes one group. n − 1 merges starting from n groups leave exactly 1.' },
+  ],
+  readMore: [{ title: 'Graph Valid Tree', url: 'https://leetcode.com/problems/graph-valid-tree/' }],
+});
