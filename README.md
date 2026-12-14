@@ -1,12 +1,15 @@
-# cfarfan.github.io: crash courses as animated lessons
+# Blind 75 in animated lessons
 
-An offline, interactive home for short crash courses. Each lesson is a diagram you step through:
-requests, tokens and documents move between boxes, numbers change, and a short quiz closes it.
-One engine runs every course; each course is a folder under `courses/`.
+The 75 classic coding-interview problems of the Blind 75 list, one animated lesson each. A lesson is a diagram you
+step through: array cells light up, pointers move and the answer builds up, while the solution's code sits next to
+it in Python, TypeScript, JavaScript or Java with the lines that step runs highlighted. A short quiz closes it.
+
+Live at https://cfarfan.github.io/blind75-lessons/. The engine is the one behind
+[fde-roadmap-lessons](https://github.com/cfarfan/fde-roadmap-lessons), plus a code panel and compact `cell` nodes.
 
 | Course | Folder | Based on |
 |---|---|---|
-| Forward Deployed Engineer | `courses/fde/` | the 15 steps of the [Forward Deployed Engineer Roadmap](https://github.com/amitshekhariitbhu/forward-deployed-engineer-roadmap) |
+| Blind 75 | `courses/blind75/` | the [Blind 75 problem list](https://leetcode.com/problem-list/oizxjoit/), grouped into 13 patterns |
 
 ## Run it
 
@@ -42,7 +45,6 @@ courses/<id>/ui.js               the course's own text: tab title, sidebar subti
 courses/<id>/roadmap.js          steps, phases, intros and reading lists
 courses/<id>/lessons/stepNN.js   lessons for step NN (schema in CONTENT.md)
 courses/<id>/i18n/<lang>/        translated roadmap and lessons
-courses/fde/gen_roadmap.py       regenerate the FDE roadmap.js when the upstream roadmap changes
 scripts/validate.js              check lesson files (references, bounds, overlaps, quiz answers), every course
 scripts/i18n.js                  print English source for translators; check translations
 scripts/shot.sh                  headless-Chromium screenshot of any route, prints console errors
@@ -53,14 +55,13 @@ scripts/shot.sh                  headless-Chromium screenshot of any route, prin
 See [CONTENT.md](CONTENT.md) for the lesson schema, the style guide and how to add a course, then:
 
 ```sh
-node scripts/validate.js                       # every course; or: node scripts/validate.js fde
-scripts/shot.sh '#/l/rag-request-path/3' /tmp/rag.png
+node scripts/validate.js                       # every course; or: node scripts/validate.js blind75
+scripts/shot.sh '#/l/two-sum/3' /tmp/two-sum.png
 ```
 
 ## Credits
 
-The FDE course's structure, step intros and reading list come from the
-[Forward Deployed Engineer Roadmap](https://github.com/amitshekhariitbhu/forward-deployed-engineer-roadmap)
-by Amit Shekhar / Outcome School, licensed under Apache-2.0 (see `NOTICE`). The lesson text and
-diagrams in `courses/fde/lessons/` are original to this repository. Linked blog posts and videos are
-the work of their authors and are not copied here.
+The problem selection is the Blind 75 list, first shared on Blind by Yangshun Tay, as kept on
+[LeetCode](https://leetcode.com/problem-list/oizxjoit/). The problems and their statements belong to LeetCode;
+lessons only describe each problem briefly and link to it. The step intros, lesson text, diagrams and solution code
+in `courses/blind75/` are original to this repository.
