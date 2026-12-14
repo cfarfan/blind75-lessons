@@ -303,3 +303,183 @@ class Solution {
   ],
   readMore: [{ title: 'Clone Graph', url: 'https://leetcode.com/problems/clone-graph/' }],
 });
+
+window.LESSONS.push({
+  id: 'pacific-atlantic-water-flow',
+  step: 8,
+  title: 'Pacific Atlantic Water Flow: climb up from each ocean',
+  summary: 'Find the cells whose rain can reach both oceans. Instead of pouring water downhill from every cell, flood uphill from each ocean once and keep the cells both floods reach.',
+  height: 430,
+  groups: [{ id: 'grid', label: 'heights', x: 50, y: 60, w: 340, h: 330 }],
+  nodes: [
+    { id: 'a0', label: '1', tag: 'P', kind: 'cell', x: 120, y: 125, w: 60 },
+    { id: 'a1', label: '2', tag: 'P', kind: 'cell', x: 220, y: 125, w: 60 },
+    { id: 'a2', label: '3', tag: 'P·A', kind: 'cell', x: 320, y: 125, w: 60 },
+    { id: 'b0', label: '5', tag: 'P', kind: 'cell', x: 120, y: 225, w: 60 },
+    { id: 'b1', label: '6', tag: '', kind: 'cell', x: 220, y: 225, w: 60 },
+    { id: 'b2', label: '4', tag: 'A', kind: 'cell', x: 320, y: 225, w: 60 },
+    { id: 'c0', label: '2', tag: 'P·A', kind: 'cell', x: 120, y: 325, w: 60 },
+    { id: 'c1', label: '1', tag: 'A', kind: 'cell', x: 220, y: 325, w: 60 },
+    { id: 'c2', label: '3', tag: 'A', kind: 'cell', x: 320, y: 325, w: 60 },
+    { id: 'pac', label: 'pacific', sub: 'reached: 0 cells', kind: 'data', icon: 'wave', x: 690, y: 110, w: 260, appear: 1 },
+    { id: 'atl', label: 'atlantic', sub: 'reached: 0 cells', kind: 'data', icon: 'wave', x: 690, y: 230, w: 260, appear: 2 },
+    { id: 'res', label: 'both oceans', sub: ' ', kind: 'metric', icon: 'check', x: 690, y: 350, w: 260, appear: 3 },
+  ],
+  edges: [
+    { id: 'p0', from: 'a0', to: 'b0', appear: 1, hide: 2 },
+    { id: 'p1', from: 'a1', to: 'b1', appear: 1, hide: 2 },
+    { id: 'p2', from: 'a2', to: 'b2', appear: 1, hide: 2 },
+    { id: 'px', from: 'c0', to: 'c1', dashed: true, appear: 1, hide: 2 },
+    { id: 'q0', from: 'c0', to: 'b0', appear: 2, hide: 3 },
+    { id: 'q1', from: 'c1', to: 'b1', appear: 2, hide: 3 },
+    { id: 'q2', from: 'c2', to: 'b2', appear: 2, hide: 3 },
+    { id: 'qx', from: 'a2', to: 'a1', dashed: true, appear: 2, hide: 3 },
+  ],
+  steps: [
+    { title: 'The question: where can rain reach both oceans?',
+      text: ['Each cell holds a height. Water flows to a neighbour that is <b>lower or equal</b>. The Pacific touches the top and left edges (P), the Atlantic the bottom and right (A). Which cells can drain into both?',
+        'Pouring water from every cell repeats a whole search per cell: O((m·n)²).'],
+      focus: ['a0', 'a1', 'a2', 'b0', 'b1', 'b2', 'c0', 'c1', 'c2'],
+      metrics: [{ label: 'Search per cell', value: 'O((m·n)²)', tone: 'bad' }] },
+    { title: 'Reverse it: climb up from the Pacific',
+      text: ['Turn the flow around. Start at every P cell and walk to neighbours that are <b>higher or equal</b>: if water can run down that path, you can climb up it.',
+        '<code>1 → 5</code>, <code>2 → 6</code>, <code>3 → 4</code> climb. <code>2 → 1</code> on the bottom row goes down, so it stops.'],
+      focus: ['a0', 'a1', 'a2', 'b0', 'b1', 'b2', 'c0', 'c1', 'p0', 'p1', 'p2', 'px', 'pac'],
+      states: { a0: 'warn', a1: 'warn', a2: 'warn', b0: 'warn', b1: 'warn', b2: 'warn', c0: 'warn', c1: 'bad' },
+      flows: [{ edge: 'p0', label: 'climb', tone: 'warn' }, { edge: 'p1', tone: 'warn' }, { edge: 'p2', tone: 'warn' }, { edge: 'px', tone: 'bad', delay: 1 }],
+      subs: { pac: 'reached: 7 cells' }, code: ['pac', 'guard', 'mark', 'up'] },
+    { title: 'Same climb from the Atlantic',
+      text: ['Run the same <b>DFS</b> from every A cell with its own visited set. <code>2 → 5</code>, <code>1 → 6</code>, <code>3 → 4</code> climb.',
+        'On the top row <code>3 → 2</code> goes down, so the Atlantic never reaches the 1 and the 2 in the top-left.'],
+      focus: ['c0', 'c1', 'c2', 'b0', 'b1', 'b2', 'a2', 'a1', 'a0', 'q0', 'q1', 'q2', 'qx', 'atl'],
+      states: { c0: 'warn', c1: 'warn', c2: 'warn', b0: 'warn', b1: 'warn', b2: 'warn', a2: 'warn', a1: 'bad', a0: 'bad' },
+      flows: [{ edge: 'q0', label: 'climb', tone: 'warn' }, { edge: 'q1', tone: 'warn' }, { edge: 'q2', tone: 'warn' }, { edge: 'qx', tone: 'bad', delay: 1 }],
+      subs: { atl: 'reached: 7 cells' }, code: ['atl', 'guard', 'mark', 'up'] },
+    { title: 'Keep the cells both floods reached',
+      text: ['A cell in both visited sets drains into both oceans. That is the <b>intersection</b>: 5 cells.',
+        'The two top-left cells are Pacific only; the two bottom cells at heights 1 and 3 are Atlantic only.'],
+      focus: ['a2', 'b0', 'b1', 'b2', 'c0', 'pac', 'atl', 'res'],
+      states: { a2: 'good', b0: 'good', b1: 'good', b2: 'good', c0: 'good', res: 'good' },
+      subs: { res: '(0,2) (1,0) (1,1) (1,2) (2,0)' }, metrics: [{ label: 'Answer', value: '5 cells', tone: 'good' }], code: ['both'] },
+    { title: 'Two floods, each cell visited at most twice',
+      text: ['Each search marks a cell once, so the two searches together touch every cell at most twice. Time is O(m·n), and the two visited grids take O(m·n) space.',
+        'Asking "who can reach X?" is often easier backwards: start a <b>multi-source search</b> from X.'],
+      metrics: [{ label: 'Time', value: 'O(m·n)', tone: 'good' }, { label: 'Space', value: 'O(m·n)', tone: 'info' }],
+      code: ['pac', 'atl'], takeaway: 'Many sources, one target? Search backwards from the target, once.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def pacificAtlantic(self, heights: List[List[int]]) -> List[List[int]]:
+        rows, cols = len(heights), len(heights[0])
+        pac, atl = set(), set()
+
+        def climb(r: int, c: int, seen: set, prev: int) -> None:
+            if (r < 0 or c < 0 or r >= rows or c >= cols
+                    or (r, c) in seen or heights[r][c] < prev):  #@guard
+                return                                          #@guard
+            seen.add((r, c))                                    #@mark
+            for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):   #@up
+                climb(r + dr, c + dc, seen, heights[r][c])      #@up
+
+        for c in range(cols):
+            climb(0, c, pac, 0)                                 #@pac
+            climb(rows - 1, c, atl, 0)                          #@atl
+        for r in range(rows):
+            climb(r, 0, pac, 0)                                 #@pac
+            climb(r, cols - 1, atl, 0)                          #@atl
+        return [[r, c] for r in range(rows) for c in range(cols)
+                if (r, c) in pac and (r, c) in atl]             #@both
+`,
+    ts: `
+function pacificAtlantic(heights: number[][]): number[][] {
+  const rows = heights.length, cols = heights[0].length;
+  const pac = heights.map(row => row.map(() => false));
+  const atl = heights.map(row => row.map(() => false));
+  const climb = (r: number, c: number, seen: boolean[][], prev: number): void => {
+    if (r < 0 || c < 0 || r >= rows || c >= cols || seen[r][c] || heights[r][c] < prev) return;  //@guard
+    seen[r][c] = true;                                          //@mark
+    for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) //@up
+      climb(r + dr, c + dc, seen, heights[r][c]);               //@up
+  };
+  for (let c = 0; c < cols; c++) {
+    climb(0, c, pac, 0);                                        //@pac
+    climb(rows - 1, c, atl, 0);                                 //@atl
+  }
+  for (let r = 0; r < rows; r++) {
+    climb(r, 0, pac, 0);                                        //@pac
+    climb(r, cols - 1, atl, 0);                                 //@atl
+  }
+  const res: number[][] = [];
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < cols; c++) if (pac[r][c] && atl[r][c]) res.push([r, c]);  //@both
+  return res;
+}
+`,
+    js: `
+var pacificAtlantic = function (heights) {
+  const rows = heights.length, cols = heights[0].length;
+  const pac = heights.map(row => row.map(() => false));
+  const atl = heights.map(row => row.map(() => false));
+  const climb = (r, c, seen, prev) => {
+    if (r < 0 || c < 0 || r >= rows || c >= cols || seen[r][c] || heights[r][c] < prev) return;  //@guard
+    seen[r][c] = true;                                          //@mark
+    for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) //@up
+      climb(r + dr, c + dc, seen, heights[r][c]);               //@up
+  };
+  for (let c = 0; c < cols; c++) {
+    climb(0, c, pac, 0);                                        //@pac
+    climb(rows - 1, c, atl, 0);                                 //@atl
+  }
+  for (let r = 0; r < rows; r++) {
+    climb(r, 0, pac, 0);                                        //@pac
+    climb(r, cols - 1, atl, 0);                                 //@atl
+  }
+  const res = [];
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < cols; c++) if (pac[r][c] && atl[r][c]) res.push([r, c]);  //@both
+  return res;
+};
+`,
+    java: `
+class Solution {
+    private int[][] h;
+
+    public List<List<Integer>> pacificAtlantic(int[][] heights) {
+        h = heights;
+        int rows = h.length, cols = h[0].length;
+        boolean[][] pac = new boolean[rows][cols], atl = new boolean[rows][cols];
+        for (int c = 0; c < cols; c++) {
+            climb(0, c, pac, 0);                                //@pac
+            climb(rows - 1, c, atl, 0);                         //@atl
+        }
+        for (int r = 0; r < rows; r++) {
+            climb(r, 0, pac, 0);                                //@pac
+            climb(r, cols - 1, atl, 0);                         //@atl
+        }
+        List<List<Integer>> res = new ArrayList<>();
+        for (int r = 0; r < rows; r++)
+            for (int c = 0; c < cols; c++)
+                if (pac[r][c] && atl[r][c]) res.add(List.of(r, c));   //@both
+        return res;
+    }
+
+    private void climb(int r, int c, boolean[][] seen, int prev) {
+        if (r < 0 || c < 0 || r >= h.length || c >= h[0].length || seen[r][c] || h[r][c] < prev) return;  //@guard
+        seen[r][c] = true;                                      //@mark
+        climb(r + 1, c, seen, h[r][c]); climb(r - 1, c, seen, h[r][c]);   //@up
+        climb(r, c + 1, seen, h[r][c]); climb(r, c - 1, seen, h[r][c]);   //@up
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'Heights <code>[[5, 1], [1, 5]]</code>. Which cells reach both oceans?',
+      options: ['All four', 'Only <code>(0,0)</code> and <code>(1,1)</code>', 'Only <code>(0,1)</code> and <code>(1,0)</code>', 'None'],
+      answer: 0, why: 'In a 2 × 2 grid the two 1s each touch a P edge and an A edge, and the 5s can drain down into either 1. Every cell reaches both oceans.' },
+    { q: 'Why climb <em>up</em> from the oceans instead of letting water run <em>down</em> from each cell?',
+      options: ['Climbing up visits fewer neighbours per cell', 'Two searches cover every cell, instead of one search per cell', 'Water running down can loop forever', 'Otherwise the heights must be sorted first'],
+      answer: 1, why: 'There are only two targets but m·n starting cells. Searching backwards from the two targets shares all the work: O(m·n) in total.' },
+  ],
+  readMore: [{ title: 'Pacific Atlantic Water Flow', url: 'https://leetcode.com/problems/pacific-atlantic-water-flow/' }],
+});
