@@ -1,8 +1,8 @@
 /* Landing page (#/): bold, grainy, hard-shadow "course site" look. The sidebar is hidden here.
  * Every theme sets the landing palette below; when you add a theme in themes.css, add a block here too. */
 :root {
-  --hero: #f7e52a; --hero-2: #fff6a3; --hero-3: #ecd40c; --hero-ink: #141414;
-  --deep: #121215; --deep-ink: #f5f4ee; --pop: #f7e52a;
+  --hero: #7cc8ff; --hero-2: #d2ecff; --hero-3: #4aaef2; --hero-ink: #141414;   /* Blind 75 is sky blue (the FDE site is yellow) */
+  --deep: #121215; --deep-ink: #f5f4ee; --pop: #7cc8ff;
   --card: #ffffff; --card-ink: #141414; --card-line: #141414;
   --display: "Archivo Black", "Arial Black", "Helvetica Neue", Inter, "Noto Sans", system-ui, sans-serif, var(--cjk);
 }
