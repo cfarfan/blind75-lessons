@@ -757,3 +757,141 @@ class Solution {
   ],
   readMore: [{ title: 'Jump Game', url: 'https://leetcode.com/problems/jump-game/' }],
 });
+
+window.LESSONS.push({
+  id: 'decode-ways',
+  step: 11,
+  title: 'Decode Ways: the last piece is one digit or two',
+  summary: 'How many ways can a digit string be read as letters (1 = A … 26 = Z)? Count by the last piece, like Climbing Stairs with rules: O(n).',
+  height: 440,
+  groups: [
+    { id: 'g-s', label: 's', x: 240, y: 30, w: 480, h: 110 },
+    { id: 'g-dp', label: 'dp[i]: ways to decode the first i digits', x: 180, y: 190, w: 600, h: 110, appear: 1 },
+  ],
+  nodes: [
+    { id: 's0', label: '2', tag: '0', kind: 'cell', x: 290, y: 95, w: 60 },
+    { id: 's1', label: '2', tag: '1', kind: 'cell', x: 410, y: 95, w: 60 },
+    { id: 's2', label: '6', tag: '2', kind: 'cell', x: 530, y: 95, w: 60 },
+    { id: 's3', label: '1', tag: '3', kind: 'cell', x: 650, y: 95, w: 60 },
+    { id: 'd0', label: '1', tag: '0', kind: 'cell', x: 230, y: 255, w: 60, appear: 1 },
+    { id: 'd1', label: '1', tag: '1', kind: 'cell', x: 350, y: 255, w: 60, appear: 1 },
+    { id: 'q2', label: '?', tag: '2', kind: 'cell', x: 470, y: 255, w: 60, appear: 1, hide: 2 },
+    { id: 'q3', label: '?', tag: '3', kind: 'cell', x: 590, y: 255, w: 60, appear: 1, hide: 3 },
+    { id: 'q4', label: '?', tag: '4', kind: 'cell', x: 710, y: 255, w: 60, appear: 1, hide: 4 },
+    { id: 'd2', label: '2', tag: '2', kind: 'cell', x: 470, y: 255, w: 60, appear: 2 },
+    { id: 'd3', label: '3', tag: '3', kind: 'cell', x: 590, y: 255, w: 60, appear: 3 },
+    { id: 'd4', label: '3', tag: '4', kind: 'cell', x: 710, y: 255, w: 60, appear: 4 },
+    { id: 'reads', label: 'Readings of 2261', sub: 'B B F A · V F A · B Z A', kind: 'note', x: 480, y: 380, w: 260, hide: 1 },
+    { id: 'ans', label: 'answer', sub: 'dp[4] = 3', kind: 'metric', icon: 'check', x: 710, y: 385, w: 170, appear: 5 },
+  ],
+  edges: [
+    { id: 'o2', from: 'd1', to: 'd2', bend: 60, appear: 2, hide: 3 },
+    { id: 't2', from: 'd0', to: 'd2', bend: 120, appear: 2, hide: 3 },
+    { id: 'o3', from: 'd2', to: 'd3', bend: 60, appear: 3, hide: 4 },
+    { id: 't3', from: 'd1', to: 'd3', bend: 120, appear: 3, hide: 4 },
+    { id: 'o4', from: 'd3', to: 'd4', bend: 60, appear: 4, hide: 5 },
+    { id: 't4', from: 'd2', to: 'd4', bend: 120, dashed: true, appear: 4, hide: 5 },
+    { id: 'out', from: 'd4', to: 'ans', appear: 5 },
+  ],
+  steps: [
+    { title: 'The question: how many readings?',
+      text: ['Letters are coded <code>A = 1</code> … <code>Z = 26</code>. The message <code>"2261"</code> can be read as <code>2 2 6 1</code>, <code>22 6 1</code> or <code>2 26 1</code>: 3 ways.',
+        'Trying every split <b>branches</b> twice at almost every digit, so it grows exponentially.'],
+      focus: ['g-s', 's0', 's1', 's2', 's3', 'reads'],
+      metrics: [{ label: 'Readings', value: '3' }, { label: 'Brute force', value: 'exponential', tone: 'bad' }] },
+    { title: 'Count by the last piece',
+      text: ['Let <b>dp[i]</b> be the ways to decode the first <code>i</code> digits. The last piece is one digit (any but <code>0</code>), adding <code>dp[i − 1]</code>, or two digits from <code>10</code> to <code>26</code>, adding <code>dp[i − 2]</code>.',
+        '<code>dp[0] = 1</code> (empty string), <code>dp[1] = 1</code>.'],
+      focus: ['g-dp', 'd0', 'd1', 'q2', 'q3', 'q4', 's0'], states: { d0: 'good', d1: 'good' }, code: ['init', 'loop', 'one'] },
+    { title: 'dp[2]: "2" and "22" both work',
+      text: ['Last piece <code>2</code> → <code>dp[1] = 1</code>. Last piece <code>22</code> (V) → <code>dp[0] = 1</code>.',
+        '<code>dp[2] = 1 + 1 = 2</code>. Exactly Climbing Stairs, as long as both <b>pieces are valid</b>.'],
+      focus: ['s1', 'd0', 'd1', 'd2', 'o2', 't2'], states: { s1: 'pulse', d2: 'good' },
+      flows: [{ edge: 'o2', label: '"2": 1', tone: 'info' }, { edge: 't2', label: '"22": 1', tone: 'info' }],
+      code: ['one', 'two'] },
+    { title: 'dp[3]: "6" and "26"',
+      text: ['Last piece <code>6</code> → <code>dp[2] = 2</code>. Last piece <code>26</code> (Z) → <code>dp[1] = 1</code>.',
+        '<code>dp[3] = 2 + 1 = 3</code>. <code>26</code> is the largest <b>two-digit</b> code that counts.'],
+      focus: ['s2', 'd1', 'd2', 'd3', 'o3', 't3'], states: { s2: 'pulse', d3: 'good' },
+      flows: [{ edge: 'o3', label: '"6": 2', tone: 'info' }, { edge: 't3', label: '"26": 1', tone: 'info' }],
+      code: ['one', 'two'] },
+    { title: 'dp[4]: "61" is not a letter',
+      text: ['Last piece <code>1</code> → <code>dp[3] = 3</code>. Last piece <code>61</code> is above 26, so that path adds <b>nothing</b>.',
+        '<code>dp[4] = 3</code>. A <code>0</code> works the same way: it can never stand alone, only as the end of <code>10</code> or <code>20</code>.'],
+      focus: ['s3', 'd2', 'd3', 'd4', 'o4', 't4'], states: { s3: 'pulse', d4: 'good' },
+      flows: [{ edge: 'o4', label: '"1": 3', tone: 'good' }, { edge: 't4', label: '"61": ✗', tone: 'bad' }],
+      callout: { node: 's3', text: '61 > 26: no letter', below: false }, code: ['one', 'two'] },
+    { title: 'Read the last cell',
+      text: ['Return <code>dp[4] = 3</code>. Time O(n), one or two checks per digit. Space O(n) for the table, or O(1) keeping just the last two cells.',
+        'Same <b>recurrence</b> as Climbing Stairs; each step is allowed only if its piece is a valid code.'],
+      focus: ['d4', 'ans', 'out'], states: { ans: 'good' }, flows: [{ edge: 'out', tone: 'good' }],
+      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(n) → O(1)', tone: 'info' }],
+      code: 'ret', takeaway: 'Counting splits of a string → dp[i] adds dp[i − len] for every valid last piece.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def numDecodings(self, s: str) -> int:
+        n = len(s)
+        dp = [1] + [0] * n                               #@init
+        for i in range(1, n + 1):                        #@loop
+            if s[i - 1] != '0':                          #@one
+                dp[i] += dp[i - 1]                       #@one
+            if i > 1 and '10' <= s[i - 2:i] <= '26':     #@two
+                dp[i] += dp[i - 2]                       #@two
+        return dp[n]                                     #@ret
+`,
+    ts: `
+function numDecodings(s: string): number {
+  const n = s.length;
+  const dp: number[] = new Array(n + 1).fill(0);   //@init
+  dp[0] = 1;                                       //@init
+  for (let i = 1; i <= n; i++) {                   //@loop
+    if (s[i - 1] !== '0') dp[i] += dp[i - 1];      //@one
+    const two = Number(s.slice(i - 2, i));         //@two
+    if (i > 1 && two >= 10 && two <= 26) dp[i] += dp[i - 2];   //@two
+  }
+  return dp[n];                                    //@ret
+}
+`,
+    js: `
+var numDecodings = function (s) {
+  const n = s.length;
+  const dp = new Array(n + 1).fill(0);             //@init
+  dp[0] = 1;                                       //@init
+  for (let i = 1; i <= n; i++) {                   //@loop
+    if (s[i - 1] !== '0') dp[i] += dp[i - 1];      //@one
+    const two = Number(s.slice(i - 2, i));         //@two
+    if (i > 1 && two >= 10 && two <= 26) dp[i] += dp[i - 2];   //@two
+  }
+  return dp[n];                                    //@ret
+};
+`,
+    java: `
+class Solution {
+    public int numDecodings(String s) {
+        int n = s.length();
+        int[] dp = new int[n + 1];                         //@init
+        dp[0] = 1;                                         //@init
+        for (int i = 1; i <= n; i++) {                     //@loop
+            if (s.charAt(i - 1) != '0') dp[i] += dp[i - 1];   //@one
+            if (i > 1) {                                   //@two
+                int two = Integer.parseInt(s.substring(i - 2, i));   //@two
+                if (two >= 10 && two <= 26) dp[i] += dp[i - 2];      //@two
+            }
+        }
+        return dp[n];                                      //@ret
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 's = "106". How many ways?',
+      options: ['2', '0', '1', '3'],
+      answer: 2, why: 'The 0 cannot stand alone, so it must pair as "10"; then "6". Only 10 6 (J F) works. "1 06" fails: 06 is not a code.' },
+    { q: 's = "1111". How many ways?',
+      options: ['4', '5', '8', '3'],
+      answer: 1, why: 'Every one- and two-digit piece is valid, so it is exactly Climbing Stairs: 1, 1, 2, 3, 5.' },
+  ],
+  readMore: [{ title: 'Decode Ways', url: 'https://leetcode.com/problems/decode-ways/' }],
+});
