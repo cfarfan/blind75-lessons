@@ -116,3 +116,146 @@ class Solution {
   ],
   readMore: [{ title: 'Validate Binary Search Tree', url: 'https://leetcode.com/problems/validate-binary-search-tree/' }],
 });
+
+window.LESSONS.push({
+  id: 'kth-smallest-element-in-a-bst',
+  step: 7,
+  title: 'Kth Smallest Element in a BST: walk in order, stop at k',
+  summary: 'Find the k-th smallest value in a BST. An in-order walk visits values in sorted order, so stop after k of them.',
+  height: 480,
+  nodes: [
+    { id: 'n5', label: '5', kind: 'cell', x: 330, y: 80, w: 70 },
+    { id: 'n3', label: '3', kind: 'cell', x: 190, y: 200, w: 70 },
+    { id: 'n8', label: '8', kind: 'cell', x: 470, y: 200, w: 70 },
+    { id: 'n2', label: '2', kind: 'cell', x: 100, y: 320, w: 70 },
+    { id: 'n4', label: '4', kind: 'cell', x: 270, y: 320, w: 70 },
+    { id: 'n7', label: '7', kind: 'cell', x: 400, y: 320, w: 70 },
+    { id: 'n9', label: '9', kind: 'cell', x: 540, y: 320, w: 70 },
+    { id: 'order', label: 'In-order = sorted', sub: 'left, node, right → 2, 3, 4, 5, 7, 8, 9', kind: 'note', x: 320, y: 430, w: 400 },
+    { id: 'stack', label: 'stack', sub: 'bottom → top: [ ]', kind: 'data', icon: 'layers', x: 790, y: 90, w: 220, appear: 1 },
+    { id: 'k', label: 'k', sub: '3 still to pop', kind: 'data', icon: 'sum', x: 790, y: 275, w: 220, appear: 1 },
+    { id: 'ans', label: 'answer', sub: '4', kind: 'metric', icon: 'check', x: 790, y: 420, w: 170, appear: 4 },
+  ],
+  edges: [
+    { id: 'e3', from: 'n5', to: 'n3' },
+    { id: 'e8', from: 'n5', to: 'n8' },
+    { id: 'e2', from: 'n3', to: 'n2' },
+    { id: 'e4', from: 'n3', to: 'n4' },
+    { id: 'e7', from: 'n8', to: 'n7' },
+    { id: 'e9', from: 'n8', to: 'n9' },
+    { id: 'pop', from: 'stack', to: 'k', appear: 1 },
+    { id: 'out', from: 'k', to: 'ans', appear: 4 },
+  ],
+  steps: [
+    { title: 'The question: the 3rd smallest value',
+      text: ['Given a BST and <code>k = 3</code>, return the 3rd smallest value. Here that is <code>4</code>.',
+        'You could copy all values and sort them, but that touches every node and costs O(n log n). A BST is already sorted if you read it <b>in order</b>: left subtree, node, right subtree.'],
+      focus: ['n5', 'n3', 'n8', 'n2', 'n4', 'n7', 'n9', 'order'],
+      metrics: [{ label: 'k', value: '3' }, { label: 'Copy + sort', value: 'O(n log n)', tone: 'bad' }] },
+    { title: 'Dive left, pushing as you go',
+      text: ['The smallest value is the leftmost node. Walk left from the root and push each node on a <b>stack</b>, so you can come back to it later.',
+        '<code>5</code>, then <code>3</code>, then <code>2</code>. <code>2</code> has no left child: stop.'],
+      focus: ['n5', 'n3', 'n2', 'e3', 'e2', 'stack'], states: { n2: 'pulse' },
+      flows: [{ edge: 'e3', label: 'left', tone: 'info' }, { edge: 'e2', label: 'left', tone: 'info', delay: 0.9 }],
+      subs: { stack: 'bottom → top: [5, 3, 2]' }, code: 'left' },
+    { title: 'Pop 2: the 1st smallest',
+      text: ['Pop the top: <code>2</code>. Nothing smaller is left anywhere, so it is the 1st smallest. <b>Count</b> it: <code>k</code> drops to 2.',
+        '<code>2</code> has no right child, so there is nothing to dive into. Pop again next.'],
+      focus: ['n2', 'stack', 'k', 'pop'], states: { n2: 'good' },
+      flows: [{ edge: 'pop', label: 'pop 2', tone: 'good' }],
+      subs: { stack: 'bottom → top: [5, 3]', k: '2 still to pop' }, code: ['pop', 'count', 'right'] },
+    { title: 'Pop 3, then dive into its right side',
+      text: ['Pop <code>3</code>: the 2nd smallest, <code>k</code> drops to 1.',
+        'Values between 3 and 5 live in 3\'s <b>right subtree</b>, so move to <code>4</code> and dive left from there again, pushing as you go. <code>4</code> has no left child: the stack is <code>[5, 4]</code>.'],
+      focus: ['n3', 'n4', 'e4', 'stack', 'k', 'pop'], states: { n2: 'good', n3: 'good', n4: 'pulse' },
+      flows: [{ edge: 'pop', label: 'pop 3', tone: 'good' }, { edge: 'e4', label: 'right', tone: 'info', delay: 0.9 }],
+      subs: { stack: 'bottom → top: [5, 4]', k: '1 still to pop' }, code: ['pop', 'count', 'right', 'left'] },
+    { title: 'Pop 4: k hits 0',
+      text: ['Pop <code>4</code>. <code>k</code> drops to 0, so this is the 3rd smallest: <b>return 4</b>.',
+        'The nodes <code>5</code>, <code>7</code>, <code>8</code>, <code>9</code> were never popped. The walk stops as soon as it has the answer.'],
+      focus: ['n4', 'stack', 'k', 'pop', 'ans', 'out'], states: { n2: 'good', n3: 'good', n4: 'good', ans: 'good' },
+      flows: [{ edge: 'pop', label: 'pop 4', tone: 'good' }, { edge: 'out', tone: 'good', delay: 1.0 }],
+      subs: { stack: 'bottom → top: [5]', k: '0: found it' },
+      callout: { node: 'n4', text: 'k == 0 → return 4', below: true }, code: ['pop', 'count', 'found'] },
+    { title: 'Only the path down plus k pops',
+      text: ['The walk pushes the path to the leftmost node (height <code>h</code>) and then pops <code>k</code> times, so time is <b>O(h + k)</b>, not O(n). The stack never holds more than one path: O(h) space.'],
+      focus: ['n2', 'n3', 'n4', 'stack', 'ans'], states: { n2: 'good', n3: 'good', n4: 'good', ans: 'good' },
+      metrics: [{ label: 'Time', value: 'O(h + k)', tone: 'good' }, { label: 'Space', value: 'O(h)', tone: 'info' }],
+      code: ['left', 'pop', 'right'], takeaway: '"k-th in sorted order" in a BST → in-order walk with a stack, stop early.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def kthSmallest(self, root: Optional[TreeNode], k: int) -> int:
+        stack, node = [], root
+        while True:
+            while node:                  #@left
+                stack.append(node)       #@left
+                node = node.left         #@left
+            node = stack.pop()           #@pop
+            k -= 1                       #@count
+            if k == 0:                   #@found
+                return node.val          #@found
+            node = node.right            #@right
+`,
+    ts: `
+function kthSmallest(root: TreeNode | null, k: number): number {
+  const stack: TreeNode[] = [];
+  let node = root;
+  while (true) {
+    while (node) {                  //@left
+      stack.push(node);             //@left
+      node = node.left;             //@left
+    }
+    node = stack.pop()!;            //@pop
+    k--;                            //@count
+    if (k === 0) return node.val;   //@found
+    node = node.right;              //@right
+  }
+}
+`,
+    js: `
+var kthSmallest = function (root, k) {
+  const stack = [];
+  let node = root;
+  while (true) {
+    while (node) {                  //@left
+      stack.push(node);             //@left
+      node = node.left;             //@left
+    }
+    node = stack.pop();             //@pop
+    k--;                            //@count
+    if (k === 0) return node.val;   //@found
+    node = node.right;              //@right
+  }
+};
+`,
+    java: `
+class Solution {
+    public int kthSmallest(TreeNode root, int k) {
+        Deque<TreeNode> stack = new ArrayDeque<>();
+        TreeNode node = root;
+        while (true) {
+            while (node != null) {           //@left
+                stack.push(node);            //@left
+                node = node.left;            //@left
+            }
+            node = stack.pop();              //@pop
+            k--;                             //@count
+            if (k == 0) return node.val;     //@found
+            node = node.right;               //@right
+        }
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'BST with root 10, left child 6 (children 4 and 8), right child 15. You want k = 2. Which nodes get popped?',
+      options: ['10, then 6', '4, then 6', '4, then 8', '15, then 10'],
+      answer: 1, why: 'Dive left to 4 (pushing 10, 6, 4), pop 4 (1st), then pop 6 (2nd). In-order visits values smallest first.' },
+    { q: 'After popping a node, why move to its right child before popping again?',
+      options: ['Right children are always smaller', 'To keep the stack empty', 'It is only needed for the root', 'The next larger values may sit in its right subtree, before its parent'],
+      answer: 3, why: 'Values in a node\'s right subtree are bigger than it but smaller than the ancestor waiting on the stack, so they come next in order.' },
+  ],
+  readMore: [{ title: 'Kth Smallest Element in a BST', url: 'https://leetcode.com/problems/kth-smallest-element-in-a-bst/' }],
+});
