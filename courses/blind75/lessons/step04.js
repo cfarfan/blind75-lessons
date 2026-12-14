@@ -547,3 +547,195 @@ class Solution {
   ],
   readMore: [{ title: 'Remove Nth Node From End of List', url: 'https://leetcode.com/problems/remove-nth-node-from-end-of-list/' }],
 });
+
+window.LESSONS.push({
+  id: 'reorder-list',
+  step: 4,
+  title: 'Reorder List: find the middle, reverse, weave',
+  summary: 'Relink a list as first, last, second, second-to-last… in place: three moves you already know (slow/fast middle, reverse, merge) chained together.',
+  height: 440,
+  groups: [
+    { id: 'gA', label: 'first half', x: 90, y: 50, w: 360, h: 105, appear: 2 },
+    { id: 'gB', label: 'second half, reversed', x: 480, y: 50, w: 360, h: 105, appear: 2 },
+    { id: 'gR', label: 'result (same nodes)', x: 90, y: 280, w: 750, h: 105, appear: 3 },
+  ],
+  nodes: [
+    { id: 'n0', label: '10', kind: 'cell', x: 150, y: 115, w: 60 },
+    { id: 'n1', label: '20', kind: 'cell', x: 270, y: 115, w: 60 },
+    { id: 'n2', label: '30', kind: 'cell', x: 390, y: 115, w: 60 },
+    { id: 'n3', label: '40', kind: 'cell', x: 540, y: 115, w: 60 },
+    { id: 'n4', label: '50', kind: 'cell', x: 660, y: 115, w: 60 },
+    { id: 'n5', label: '60', kind: 'cell', x: 780, y: 115, w: 60 },
+    { id: 'naive', label: 'Array idea', sub: 'copy nodes to an array, then pick from both ends: O(n) memory', kind: 'note', x: 465, y: 330, w: 300, hide: 1 },
+    { id: 'w0', label: '10', kind: 'cell', x: 150, y: 345, w: 60, appear: 3 },
+    { id: 'w1', label: '60', kind: 'cell', x: 270, y: 345, w: 60, appear: 3 },
+    { id: 'w2', label: '20', kind: 'cell', x: 390, y: 345, w: 60, appear: 3 },
+    { id: 'w3', label: '50', kind: 'cell', x: 540, y: 345, w: 60, appear: 4 },
+    { id: 'w4', label: '30', kind: 'cell', x: 660, y: 345, w: 60, appear: 4 },
+    { id: 'w5', label: '40', kind: 'cell', x: 780, y: 345, w: 60, appear: 4 },
+  ],
+  edges: [
+    { id: 'f01', from: 'n0', to: 'n1' },
+    { id: 'f12', from: 'n1', to: 'n2' },
+    { id: 'f23', from: 'n2', to: 'n3', hide: 2 },
+    { id: 'f34', from: 'n3', to: 'n4', hide: 2 },
+    { id: 'f45', from: 'n4', to: 'n5', hide: 2 },
+    { id: 'r54', from: 'n5', to: 'n4', appear: 2 },
+    { id: 'r43', from: 'n4', to: 'n3', appear: 2 },
+    { id: 'x01', from: 'w0', to: 'w1', appear: 3 },
+    { id: 'x12', from: 'w1', to: 'w2', appear: 3 },
+    { id: 'x23', from: 'w2', to: 'w3', appear: 4 },
+    { id: 'x34', from: 'w3', to: 'w4', appear: 4 },
+    { id: 'x45', from: 'w4', to: 'w5', appear: 4 },
+  ],
+  steps: [
+    { title: 'First, last, second, second-to-last…',
+      text: ['Relink <code>10 → 20 → 30 → 40 → 50 → 60</code> into <code>10 → 60 → 20 → 50 → 30 → 40</code>, in place, without changing values.',
+        'Copying the nodes into an array makes it easy, but costs O(n) memory. Instead, chain three list moves: <b>middle, reverse, weave</b>.'],
+      focus: ['n0', 'n1', 'n2', 'n3', 'n4', 'n5', 'f01', 'f12', 'f23', 'f34', 'f45', 'naive'],
+      metrics: [{ label: 'Array copy', value: 'O(n) memory', tone: 'bad' }, { label: 'Goal', value: 'O(1) memory', tone: 'good' }] },
+    { title: '1. Find the middle with slow and fast',
+      text: ['<code>slow</code> starts on 10 and moves 1; <code>fast</code> starts on 20 and moves 2. When fast has no next, slow is the <b>end of the first half</b>.',
+        'slow: 10 → 20 → 30. fast: 20 → 40 → 60. Stop: slow is on 30.'],
+      focus: ['n0', 'n1', 'n2', 'n3', 'n4', 'n5', 'f01', 'f12', 'f23', 'f34', 'f45'], states: { n2: 'pulse', n5: 'warn' },
+      flows: [{ edge: 'f01', tone: 'info' }, { edge: 'f12', tone: 'info', delay: 0.8 },
+        { edge: 'f12', tone: 'warn', delay: 0 }, { edge: 'f23', tone: 'warn', delay: 0.4 }, { edge: 'f34', tone: 'warn', delay: 0.8 }, { edge: 'f45', tone: 'warn', delay: 1.2 }],
+      callout: [{ node: 'n2', text: 'slow', below: true }, { node: 'n5', text: 'fast', below: true }],
+      code: ['mid'] },
+    { title: '2. Cut, then reverse the second half',
+      text: ['Cut after 30 (<code>slow.next = null</code>) so the first half ends there.',
+        'Reverse <code>40 → 50 → 60</code> with the prev/curr/next loop from Reverse Linked List. Now <code>60 → 50 → 40</code> gives you the list\'s tail end first: the <b>back half, in pick order</b>.'],
+      focus: ['n0', 'n1', 'n2', 'n3', 'n4', 'n5', 'f01', 'f12', 'r54', 'r43', 'gA', 'gB'], states: { n2: 'warn', n5: 'pulse' },
+      flows: [{ edge: 'r54', label: 'flip', tone: 'info' }, { edge: 'r43', tone: 'info', delay: 0.8 }],
+      code: ['cut', 'rev'] },
+    { title: '3. Weave: one from each half',
+      text: ['Take <code>first = 10</code> and <code>second = 60</code>. Save both nexts, then link <code>10 → 60 → 20</code>.',
+        'Move <code>first</code> to 20 and <code>second</code> to 50. This is a <b>merge</b> that alternates instead of comparing.'],
+      focus: ['n0', 'n1', 'n5', 'n4', 'w0', 'w1', 'w2', 'x01', 'x12', 'gR'], states: { w1: 'pulse' },
+      flows: [{ edge: 'x01', tone: 'good' }, { edge: 'x12', tone: 'good', delay: 0.8 }],
+      code: ['weave'] },
+    { title: 'Keep weaving until the second half is empty',
+      text: ['Next pair: 20 → 50 → 30. Last pair: 30 → 40. Now <code>second</code> is null and the loop stops.',
+        '40 already points to null, so the result <code>10 → 60 → 20 → 50 → 30 → 40</code> is <b>done</b>.'],
+      focus: ['w0', 'w1', 'w2', 'w3', 'w4', 'w5', 'x01', 'x12', 'x23', 'x34', 'x45', 'gR'],
+      states: { w0: 'good', w1: 'good', w2: 'good', w3: 'good', w4: 'good', w5: 'good' },
+      flows: [{ edge: 'x23', tone: 'good' }, { edge: 'x34', tone: 'good', delay: 0.6 }, { edge: 'x45', tone: 'good', delay: 1.2 }],
+      code: ['weave'] },
+    { title: 'Three linear passes, no extra list',
+      text: ['Finding the middle, reversing and weaving each touch at most n nodes: O(n) time. Only a few pointers: O(1) memory.',
+        'Hard list problems are often <b>building blocks</b> chained together.'],
+      states: { w0: 'good', w5: 'good' },
+      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'good' }],
+      code: ['mid', 'cut', 'rev', 'weave'], takeaway: 'Reorder = middle (slow/fast) + reverse the back half + weave the two halves.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def reorderList(self, head: Optional[ListNode]) -> None:
+        slow, fast = head, head.next                  #@mid
+        while fast and fast.next:                     #@mid
+            slow, fast = slow.next, fast.next.next    #@mid
+        second, slow.next = slow.next, None           #@cut
+        prev = None                                   #@rev
+        while second:                                 #@rev
+            nxt = second.next                         #@rev
+            second.next = prev                        #@rev
+            prev, second = second, nxt                #@rev
+        first, second = head, prev                    #@weave
+        while second:                                 #@weave
+            n1, n2 = first.next, second.next          #@weave
+            first.next = second                       #@weave
+            second.next = n1                          #@weave
+            first, second = n1, n2                    #@weave
+`,
+    ts: `
+function reorderList(head: ListNode | null): void {
+  let slow = head!, fast = head!.next;                  //@mid
+  while (fast && fast.next) {                           //@mid
+    slow = slow.next!;                                  //@mid
+    fast = fast.next.next;                              //@mid
+  }
+  let second = slow.next, prev: ListNode | null = null; //@cut
+  slow.next = null;                                     //@cut
+  while (second) {                                      //@rev
+    const next = second.next;                           //@rev
+    second.next = prev;                                 //@rev
+    prev = second;                                      //@rev
+    second = next;                                      //@rev
+  }
+  let first = head!;                                    //@weave
+  second = prev;                                        //@weave
+  while (second) {                                      //@weave
+    const n1 = first.next!, n2 = second.next;           //@weave
+    first.next = second;                                //@weave
+    second.next = n1;                                   //@weave
+    first = n1;                                         //@weave
+    second = n2;                                        //@weave
+  }
+}
+`,
+    js: `
+var reorderList = function (head) {
+  let slow = head, fast = head.next;       //@mid
+  while (fast && fast.next) {              //@mid
+    slow = slow.next;                      //@mid
+    fast = fast.next.next;                 //@mid
+  }
+  let second = slow.next, prev = null;     //@cut
+  slow.next = null;                        //@cut
+  while (second) {                         //@rev
+    const next = second.next;              //@rev
+    second.next = prev;                    //@rev
+    prev = second;                         //@rev
+    second = next;                         //@rev
+  }
+  let first = head;                        //@weave
+  second = prev;                           //@weave
+  while (second) {                         //@weave
+    const n1 = first.next, n2 = second.next;   //@weave
+    first.next = second;                   //@weave
+    second.next = n1;                      //@weave
+    first = n1;                            //@weave
+    second = n2;                           //@weave
+  }
+};
+`,
+    java: `
+class Solution {
+    public void reorderList(ListNode head) {
+        ListNode slow = head, fast = head.next;           //@mid
+        while (fast != null && fast.next != null) {       //@mid
+            slow = slow.next;                             //@mid
+            fast = fast.next.next;                        //@mid
+        }
+        ListNode second = slow.next, prev = null;         //@cut
+        slow.next = null;                                 //@cut
+        while (second != null) {                          //@rev
+            ListNode next = second.next;                  //@rev
+            second.next = prev;                           //@rev
+            prev = second;                                //@rev
+            second = next;                                //@rev
+        }
+        ListNode first = head;                            //@weave
+        second = prev;                                    //@weave
+        while (second != null) {                          //@weave
+            ListNode n1 = first.next, n2 = second.next;   //@weave
+            first.next = second;                          //@weave
+            second.next = n1;                             //@weave
+            first = n1;                                   //@weave
+            second = n2;                                  //@weave
+        }
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'List 1 → 2 → 3 → 4 → 5. After finding the middle, cutting and reversing, what are the two halves?',
+      options: ['1 → 2 and 5 → 4 → 3', '1 → 2 → 3 and 5 → 4', '1 → 2 → 3 and 4 → 5', '1 → 2 and 3 → 4 → 5'],
+      answer: 1, why: 'Slow stops on 3 (fast goes 2 → 4 and then has no 2-step move left). The first half keeps the extra node; 4 → 5 is reversed to 5 → 4.' },
+    { q: 'Why reverse the second half instead of reading it from the end?',
+      options: ['Reversing sorts the values', 'It is needed to find the middle', 'It is optional; the weave works either way', 'A singly linked list cannot step backwards; reversing lets you walk the tail end forward with O(1) memory'],
+      answer: 3, why: 'Nodes only know their next. Reversing the back half turns "last, second-to-last…" into a normal forward walk.' },
+  ],
+  readMore: [{ title: 'Reorder List', url: 'https://leetcode.com/problems/reorder-list/' }],
+});
