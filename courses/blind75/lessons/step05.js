@@ -321,3 +321,130 @@ class Solution {
   ],
   readMore: [{ title: 'Spiral Matrix', url: 'https://leetcode.com/problems/spiral-matrix/' }],
 });
+
+window.LESSONS.push({
+  id: 'rotate-image',
+  step: 5,
+  title: 'Rotate Image: a turn is a transpose plus a mirror',
+  summary: 'Turn a square grid 90° clockwise without a second grid: flip it across the diagonal, then reverse every row.',
+  height: 460,
+  groups: [
+    { id: 'ga', label: 'matrix', x: 30, y: 75, w: 250, h: 285 },
+    { id: 'gb', label: 'after transpose', x: 355, y: 75, w: 250, h: 285, appear: 1 },
+    { id: 'gc', label: 'after reversing rows', x: 680, y: 75, w: 250, h: 285, appear: 2 },
+  ],
+  nodes: [
+    { id: 'a00', label: '10', tag: '0,0', kind: 'cell', x: 80, y: 140, w: 56 },
+    { id: 'a01', label: '20', tag: '0,1', kind: 'cell', x: 155, y: 140, w: 56 },
+    { id: 'a02', label: '30', tag: '0,2', kind: 'cell', x: 230, y: 140, w: 56 },
+    { id: 'a10', label: '40', tag: '1,0', kind: 'cell', x: 80, y: 225, w: 56 },
+    { id: 'a11', label: '50', tag: '1,1', kind: 'cell', x: 155, y: 225, w: 56 },
+    { id: 'a12', label: '60', tag: '1,2', kind: 'cell', x: 230, y: 225, w: 56 },
+    { id: 'a20', label: '70', tag: '2,0', kind: 'cell', x: 80, y: 310, w: 56 },
+    { id: 'a21', label: '80', tag: '2,1', kind: 'cell', x: 155, y: 310, w: 56 },
+    { id: 'a22', label: '90', tag: '2,2', kind: 'cell', x: 230, y: 310, w: 56 },
+    { id: 'b00', label: '10', tag: '0,0', kind: 'cell', x: 405, y: 140, w: 56, appear: 1 },
+    { id: 'b01', label: '40', tag: '0,1', kind: 'cell', x: 480, y: 140, w: 56, appear: 1 },
+    { id: 'b02', label: '70', tag: '0,2', kind: 'cell', x: 555, y: 140, w: 56, appear: 1 },
+    { id: 'b10', label: '20', tag: '1,0', kind: 'cell', x: 405, y: 225, w: 56, appear: 1 },
+    { id: 'b11', label: '50', tag: '1,1', kind: 'cell', x: 480, y: 225, w: 56, appear: 1 },
+    { id: 'b12', label: '80', tag: '1,2', kind: 'cell', x: 555, y: 225, w: 56, appear: 1 },
+    { id: 'b20', label: '30', tag: '2,0', kind: 'cell', x: 405, y: 310, w: 56, appear: 1 },
+    { id: 'b21', label: '60', tag: '2,1', kind: 'cell', x: 480, y: 310, w: 56, appear: 1 },
+    { id: 'b22', label: '90', tag: '2,2', kind: 'cell', x: 555, y: 310, w: 56, appear: 1 },
+    { id: 'c00', label: '70', tag: '0,0', kind: 'cell', x: 730, y: 140, w: 56, appear: 2 },
+    { id: 'c01', label: '40', tag: '0,1', kind: 'cell', x: 805, y: 140, w: 56, appear: 2 },
+    { id: 'c02', label: '10', tag: '0,2', kind: 'cell', x: 880, y: 140, w: 56, appear: 2 },
+    { id: 'c10', label: '80', tag: '1,0', kind: 'cell', x: 730, y: 225, w: 56, appear: 2 },
+    { id: 'c11', label: '50', tag: '1,1', kind: 'cell', x: 805, y: 225, w: 56, appear: 2 },
+    { id: 'c12', label: '20', tag: '1,2', kind: 'cell', x: 880, y: 225, w: 56, appear: 2 },
+    { id: 'c20', label: '90', tag: '2,0', kind: 'cell', x: 730, y: 310, w: 56, appear: 2 },
+    { id: 'c21', label: '60', tag: '2,1', kind: 'cell', x: 805, y: 310, w: 56, appear: 2 },
+    { id: 'c22', label: '30', tag: '2,2', kind: 'cell', x: 880, y: 310, w: 56, appear: 2 },
+    { id: 'naive', label: 'Copy into a new grid?', sub: 'n × n extra cells; the task says in place', kind: 'note', x: 480, y: 220, w: 210, hide: 1 },
+    { id: 'rule', label: 'Where a value lands', sub: '(i, j) → (j, n − 1 − i)', kind: 'note', x: 480, y: 410, w: 300, appear: 3 },
+  ],
+  steps: [
+    { title: 'The question: turn the grid a quarter clockwise',
+      text: ['Rotate this 3 × 3 grid 90° clockwise, <b>in place</b>: the top row <code>10 20 30</code> must end up as the right column, top to bottom.',
+        'Writing the answer into a second grid is easy, but it costs n × n extra cells and the task forbids it.'],
+      focus: ['ga', 'naive'], states: { a00: 'pulse', a01: 'pulse', a02: 'pulse' },
+      metrics: [{ label: 'Copy', value: 'O(n²) space', tone: 'bad' }, { label: 'Goal', value: 'O(1) space', tone: 'good' }] },
+    { title: 'Step one: transpose',
+      text: ['<b>Transpose</b>: swap <code>matrix[i][j]</code> with <code>matrix[j][i]</code>, so rows become columns. The diagonal <code>10 50 90</code> stays put.',
+        'Only swap pairs with <code>j &gt; i</code>. Visiting every pair would swap each one twice and undo the work.'],
+      focus: ['ga', 'gb'], states: { a01: 'warn', a10: 'warn', b01: 'warn', b10: 'warn', a00: 'good', a11: 'good', a22: 'good', b00: 'good', b11: 'good', b22: 'good' },
+      callout: { node: 'b01', text: '(0,1) ↔ (1,0): 20 and 40 trade places' }, code: 'swap' },
+    { title: 'Step two: reverse every row',
+      text: ['Now each row holds the right values but backwards. <b>Reverse each row</b>: <code>10 40 70</code> becomes <code>70 40 10</code>.',
+        'That is the rotated grid: the old top row <code>10 20 30</code> now reads down the right column.'],
+      focus: ['gb', 'gc'], states: { b00: 'warn', b02: 'warn', c00: 'warn', c02: 'good', c12: 'good', c22: 'good' },
+      code: 'rev' },
+    { title: 'Why it works: follow one value',
+      text: ['Transpose sends <code>(i, j)</code> to <code>(j, i)</code>; reversing the row sends column <code>i</code> to <code>n − 1 − i</code>. Together: <code>(i, j) → (j, n − 1 − i)</code>, the <b>quarter turn</b>.',
+        'Corner <code>10</code> goes from <code>(0,0)</code> to <code>(0,2)</code>; <code>70</code> from <code>(2,0)</code> to <code>(0,0)</code>.'],
+      focus: ['a00', 'a20', 'c02', 'c00', 'rule'], states: { a00: 'good', c02: 'good', a20: 'pulse', c00: 'pulse' } },
+    { title: 'Two passes, no extra grid',
+      text: ['The transpose touches each cell once and so does the row reversal: <code>O(n²)</code> time, and each swap needs one temporary value.',
+        'The same trick gives the other turn: transpose, then reverse the <b>row order</b>, turns counter-clockwise.'],
+      focus: ['gc'], states: { c00: 'good', c01: 'good', c02: 'good', c10: 'good', c11: 'good', c12: 'good', c20: 'good', c21: 'good', c22: 'good' },
+      metrics: [{ label: 'Time', value: 'O(n²)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'good' }],
+      code: ['swap', 'rev'], takeaway: 'Hard in-place moves often split into two easy reflections: transpose, then mirror.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def rotate(self, matrix: List[List[int]]) -> None:
+        n = len(matrix)
+        for i in range(n):                                                   #@swap
+            for j in range(i + 1, n):                                        #@swap
+                matrix[i][j], matrix[j][i] = matrix[j][i], matrix[i][j]      #@swap
+        for row in matrix:                                                   #@rev
+            row.reverse()                                                    #@rev
+`,
+    ts: `
+function rotate(matrix: number[][]): void {
+  const n = matrix.length;
+  for (let i = 0; i < n; i++)                                       //@swap
+    for (let j = i + 1; j < n; j++)                                 //@swap
+      [matrix[i][j], matrix[j][i]] = [matrix[j][i], matrix[i][j]];  //@swap
+  for (const row of matrix) row.reverse();                          //@rev
+}
+`,
+    js: `
+var rotate = function (matrix) {
+  const n = matrix.length;
+  for (let i = 0; i < n; i++)                                       //@swap
+    for (let j = i + 1; j < n; j++)                                 //@swap
+      [matrix[i][j], matrix[j][i]] = [matrix[j][i], matrix[i][j]];  //@swap
+  for (const row of matrix) row.reverse();                          //@rev
+};
+`,
+    java: `
+class Solution {
+    public void rotate(int[][] matrix) {
+        int n = matrix.length;
+        for (int i = 0; i < n; i++)                                 //@swap
+            for (int j = i + 1; j < n; j++) {                       //@swap
+                int t = matrix[i][j];                               //@swap
+                matrix[i][j] = matrix[j][i];                        //@swap
+                matrix[j][i] = t;                                   //@swap
+            }
+        for (int[] row : matrix)                                    //@rev
+            for (int l = 0, r = n - 1; l < r; l++, r--) {           //@rev
+                int t = row[l]; row[l] = row[r]; row[r] = t;        //@rev
+            }
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'You need a 90° counter-clockwise turn, in place. Which two passes do it?',
+      options: ['Transpose, then reverse each row', 'Transpose, then reverse the order of the rows', 'Reverse each row, then reverse each row again', 'Transpose twice'],
+      answer: 1, why: 'Transpose, then mirror top to bottom. Mirroring left to right (reversing each row) gives the clockwise turn instead.' },
+    { q: 'In a 4 × 4 grid rotated clockwise, where does the value at (1,0) end up?',
+      options: ['(2,0)', '(0,1)', '(0,2)', '(3,1)'],
+      answer: 2, why: '(i, j) → (j, n − 1 − i): j = 0 gives row 0, and 4 − 1 − 1 = 2 gives column 2.' },
+  ],
+  readMore: [{ title: 'Rotate Image', url: 'https://leetcode.com/problems/rotate-image/' }],
+});
