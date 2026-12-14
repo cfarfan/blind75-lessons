@@ -391,3 +391,131 @@ class Solution {
   ],
   readMore: [{ title: 'Word Break', url: 'https://leetcode.com/problems/word-break/' }],
 });
+
+window.LESSONS.push({
+  id: 'longest-increasing-subsequence',
+  step: 12,
+  title: 'Longest Increasing Subsequence: the best run ending here',
+  summary: 'Longest strictly increasing subsequence? For each element, extend the best run that ends at a smaller earlier element: O(n²), or O(n log n) with patience piles.',
+  height: 470,
+  groups: [
+    { id: 'g-nums', label: 'nums', x: 180, y: 40, w: 600, h: 110 },
+    { id: 'g-dp', label: 'dp[i]: longest run ending at i', x: 180, y: 180, w: 600, h: 120, appear: 1 },
+  ],
+  nodes: [
+    { id: 'n0', label: '2', tag: '0', kind: 'cell', x: 230, y: 100, w: 60 },
+    { id: 'n1', label: '6', tag: '1', kind: 'cell', x: 330, y: 100, w: 60 },
+    { id: 'n2', label: '3', tag: '2', kind: 'cell', x: 430, y: 100, w: 60 },
+    { id: 'n3', label: '4', tag: '3', kind: 'cell', x: 530, y: 100, w: 60 },
+    { id: 'n4', label: '1', tag: '4', kind: 'cell', x: 630, y: 100, w: 60 },
+    { id: 'n5', label: '5', tag: '5', kind: 'cell', x: 730, y: 100, w: 60 },
+    { id: 'd0', label: '1', tag: '0', kind: 'cell', x: 230, y: 250, w: 60, appear: 1 },
+    { id: 'p1', label: '1', tag: '1', kind: 'cell', x: 330, y: 250, w: 60, appear: 1, hide: 2 },
+    { id: 'p2', label: '1', tag: '2', kind: 'cell', x: 430, y: 250, w: 60, appear: 1, hide: 2 },
+    { id: 'p3', label: '1', tag: '3', kind: 'cell', x: 530, y: 250, w: 60, appear: 1, hide: 2 },
+    { id: 'd4', label: '1', tag: '4', kind: 'cell', x: 630, y: 250, w: 60, appear: 1 },
+    { id: 'p5', label: '1', tag: '5', kind: 'cell', x: 730, y: 250, w: 60, appear: 1, hide: 3 },
+    { id: 'v1', label: '2', tag: '1', kind: 'cell', x: 330, y: 250, w: 60, appear: 2 },
+    { id: 'v2', label: '2', tag: '2', kind: 'cell', x: 430, y: 250, w: 60, appear: 2 },
+    { id: 'v3', label: '3', tag: '3', kind: 'cell', x: 530, y: 250, w: 60, appear: 2 },
+    { id: 'v5', label: '4', tag: '5', kind: 'cell', x: 730, y: 250, w: 60, appear: 3 },
+    { id: 'naive', label: 'Try every subsequence', sub: '2⁶ = 64 to check', kind: 'note', x: 480, y: 400, w: 240, hide: 1 },
+    { id: 'pat', label: 'Patience: tails', sub: '[2] [2,6] [2,3] [2,3,4] [1,3,4] [1,3,4,5]', kind: 'note', x: 400, y: 400, w: 300, appear: 5 },
+    { id: 'ans', label: 'answer', sub: 'max(dp) = 4', kind: 'metric', icon: 'check', x: 790, y: 400, w: 170, appear: 4 },
+  ],
+  edges: [
+    { id: 'e23', from: 'v2', to: 'v3', bend: 120, appear: 2, hide: 3 },
+    { id: 'e35', from: 'v3', to: 'v5', bend: 90, appear: 3, hide: 4 },
+    { id: 'out', from: 'v5', to: 'ans', appear: 4 },
+  ],
+  steps: [
+    { title: 'The question: longest rising subsequence',
+      text: ['Pick elements of <code>[2, 6, 3, 4, 1, 5]</code> in order, skipping any you like, so each is bigger than the last. How long can that be? Here <code>2, 3, 4, 5</code>: 4.',
+        'Checking every <b>subsequence</b> means 2ⁿ choices of keep or skip.'],
+      focus: ['g-nums', 'n0', 'n1', 'n2', 'n3', 'n4', 'n5', 'naive'], states: { naive: 'bad', n0: 'good', n2: 'good', n3: 'good', n5: 'good' },
+      metrics: [{ label: 'Every subsequence', value: 'O(2ⁿ)', tone: 'bad' }] },
+    { title: 'Ask a smaller question per element',
+      text: ['Let <b>dp[i]</b> be the length of the longest increasing subsequence that <em>ends at</em> <code>nums[i]</code>.',
+        'Every element alone is a run of length 1, so every cell starts at <code>1</code>.'],
+      focus: ['g-dp', 'd0', 'p1', 'p2', 'p3', 'd4', 'p5'], code: 'init' },
+    { title: 'Extend the best smaller one before you',
+      text: ['For <code>i</code>, look at every earlier <code>j</code> with <code>nums[j] &lt; nums[i]</code>: you can append <code>nums[i]</code> to that run. Take the best, <code>dp[j] + 1</code>.',
+        '6 extends 2 → 2. 3 extends 2 → 2 (6 is too big). 4 extends 2 or 3; <b>the best</b> is 3\'s run: <code>2 + 1 = 3</code>.'],
+      focus: ['v1', 'v2', 'v3', 'n0', 'n1', 'n2', 'n3', 'e23'], states: { v3: 'good', n3: 'pulse' },
+      flows: [{ edge: 'e23', label: '2+1', tone: 'good' }], code: ['loop', 'prev', 'extend'],
+      callout: { node: 'v3', text: 'max(dp[0], dp[2]) + 1 = 3', below: false } },
+    { title: '1 starts over, 5 extends 4',
+      text: ['1 is smaller than everything before it, so <code>dp[4]</code> stays 1.',
+        '5 is bigger than 2, 3, 4 and 1. The best of those runs is <code>dp[3] = 3</code> (2, 3, 4), so <code>dp[5] = 4</code>. Each cell only reads cells to its left, already <b>final</b>.'],
+      focus: ['d4', 'v3', 'v5', 'n4', 'n5', 'e35'], states: { v5: 'good', n5: 'pulse' },
+      flows: [{ edge: 'e35', label: '3+1', tone: 'good' }], code: ['prev', 'extend'],
+      callout: { node: 'v5', text: 'dp[3] + 1 = 4', below: false } },
+    { title: 'The answer is the max of the table',
+      text: ['The longest run can end anywhere, not only at the last element. So the answer is <code>max(dp) = 4</code>, not <code>dp[n − 1]</code>.',
+        'With <code>[1, 2, 3, 0]</code> the last cell is 1 but the answer is 3. That is the <b>ending-here</b> trap.'],
+      focus: ['g-dp', 'd0', 'v1', 'v2', 'v3', 'd4', 'v5', 'ans', 'out'], states: { ans: 'good', v5: 'good' },
+      flows: [{ edge: 'out', tone: 'good' }], code: 'ret' },
+    { title: 'O(n²), and a faster trick',
+      text: ['Two nested loops: O(n²) time, O(n) space. For big inputs, <b>patience sorting</b> keeps <code>tails[k]</code> = smallest end of a run of length <code>k + 1</code>; each number replaces the first tail ≥ it (binary search) or is appended. Length of tails = answer: O(n log n).'],
+      focus: ['pat', 'ans'], states: { pat: 'good', ans: 'good' },
+      metrics: [{ label: 'Time', value: 'O(n²)', tone: 'good' }, { label: 'Space', value: 'O(n)', tone: 'info' }, { label: 'Patience', value: 'O(n log n)', tone: 'info' }],
+      takeaway: '"Longest/best subsequence" → dp[i] = best answer that ENDS at i; the result is the max over all i.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def lengthOfLIS(self, nums: List[int]) -> int:
+        dp = [1] * len(nums)                           #@init
+        for i in range(len(nums)):                     #@loop
+            for j in range(i):                         #@prev
+                if nums[j] < nums[i]:                  #@prev
+                    dp[i] = max(dp[i], dp[j] + 1)      #@extend
+        return max(dp)                                 #@ret
+`,
+    ts: `
+function lengthOfLIS(nums: number[]): number {
+  const dp: number[] = new Array(nums.length).fill(1);   //@init
+  for (let i = 0; i < nums.length; i++) {                //@loop
+    for (let j = 0; j < i; j++) {                        //@prev
+      if (nums[j] < nums[i]) dp[i] = Math.max(dp[i], dp[j] + 1);   //@prev,extend
+    }
+  }
+  return Math.max(...dp);                                //@ret
+}
+`,
+    js: `
+var lengthOfLIS = function (nums) {
+  const dp = new Array(nums.length).fill(1);             //@init
+  for (let i = 0; i < nums.length; i++) {                //@loop
+    for (let j = 0; j < i; j++) {                        //@prev
+      if (nums[j] < nums[i]) dp[i] = Math.max(dp[i], dp[j] + 1);   //@prev,extend
+    }
+  }
+  return Math.max(...dp);                                //@ret
+};
+`,
+    java: `
+class Solution {
+    public int lengthOfLIS(int[] nums) {
+        int[] dp = new int[nums.length];                 //@init
+        Arrays.fill(dp, 1);                              //@init
+        for (int i = 0; i < nums.length; i++) {          //@loop
+            for (int j = 0; j < i; j++) {                //@prev
+                if (nums[j] < nums[i]) dp[i] = Math.max(dp[i], dp[j] + 1);   //@prev,extend
+            }
+        }
+        return Arrays.stream(dp).max().getAsInt();       //@ret
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'nums = [5, 1, 6, 2, 3]. What is the dp table, and the answer?',
+      options: ['[1, 1, 2, 2, 3] → 3', '[1, 1, 2, 2, 2] → 2', '[1, 2, 3, 4, 5] → 5', '[1, 1, 2, 1, 2] → 2'],
+      answer: 0, why: '6 extends 5 or 1 → 2; 2 extends 1 → 2; 3 extends 2 (run 1, 2) → 3. The answer is the max cell.' },
+    { q: 'nums = [3, 4, 5, 1]. Why is returning dp[n − 1] wrong?',
+      options: ['dp[3] is 4, too big', 'Ties must be counted', 'dp is filled right to left', 'dp[3] = 1, but the longest run (3, 4, 5) ends earlier, at index 2'],
+      answer: 3, why: 'dp[i] only describes runs that END at i. The best run can end anywhere, so take the max over the table.' },
+  ],
+  readMore: [{ title: 'Longest Increasing Subsequence', url: 'https://leetcode.com/problems/longest-increasing-subsequence/' }],
+});
