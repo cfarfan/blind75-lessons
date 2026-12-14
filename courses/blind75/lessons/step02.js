@@ -247,3 +247,142 @@ class Solution {
   ],
   readMore: [{ title: 'Longest Substring Without Repeating Characters', url: 'https://leetcode.com/problems/longest-substring-without-repeating-characters/' }],
 });
+
+window.LESSONS.push({
+  id: 'longest-repeating-character-replacement',
+  step: 2,
+  title: 'Longest Repeating Character Replacement: length minus the majority',
+  summary: 'Change up to k letters to get the longest run of one letter. A window is fine while its length minus its most common count is at most k.',
+  height: 420,
+  groups: [{ id: 'str', label: 's   (k = 1)', x: 160, y: 40, w: 500, h: 120 }],
+  nodes: [
+    { id: 'c0', label: 'B', tag: '0', kind: 'cell', x: 210, y: 105, w: 60 },
+    { id: 'c1', label: 'A', tag: '1', kind: 'cell', x: 290, y: 105, w: 60 },
+    { id: 'c2', label: 'A', tag: '2', kind: 'cell', x: 370, y: 105, w: 60 },
+    { id: 'c3', label: 'B', tag: '3', kind: 'cell', x: 450, y: 105, w: 60 },
+    { id: 'c4', label: 'A', tag: '4', kind: 'cell', x: 530, y: 105, w: 60 },
+    { id: 'c5', label: 'B', tag: '5', kind: 'cell', x: 610, y: 105, w: 60 },
+    { id: 'naive', label: 'Brute force', sub: 'count letters in every substring and test it: O(n²) windows', kind: 'note', x: 410, y: 305, w: 280, hide: 1 },
+    { id: 'cnt', label: 'counts', sub: 'B:1, A:2 · top 2', kind: 'data', icon: 'table', x: 190, y: 310, w: 220, appear: 1 },
+    { id: 'rule', label: 'len − top ≤ k ?', sub: '3 − 2 = 1 ✓', kind: 'note', x: 490, y: 310, w: 200, appear: 1 },
+    { id: 'best', label: 'best', sub: '3', kind: 'metric', icon: 'chart', x: 790, y: 310, w: 170, appear: 1 },
+  ],
+  edges: [
+    { id: 'c-r', from: 'cnt', to: 'rule', appear: 1 },
+    { id: 'r-b', from: 'rule', to: 'best', appear: 1 },
+  ],
+  steps: [
+    { title: 'The question: longest run after k changes',
+      text: ['You get <code>s = "BAABAB"</code> and <code>k = 1</code>. You may replace up to k letters. How long can a run of <b>one repeated letter</b> get?',
+        'Testing every substring is O(n²) windows: about 5 billion for 100,000 letters.'],
+      focus: ['c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'naive'],
+      metrics: [{ label: 'Substrings, n = 6', value: '21' }, { label: 'Brute force', value: 'O(n²)', tone: 'bad' }] },
+    { title: 'Keep the most common letter, replace the rest',
+      text: ['In a window, keep its most common letter and replace every other one. So a window works when <b>length − top count ≤ k</b>.',
+        '<code>"BAA"</code>: length 3, top count 2 (A), one replacement. Valid: best is 3.'],
+      focus: ['c0', 'c1', 'c2', 'cnt', 'rule', 'best', 'c-r', 'r-b'], states: { c0: 'warn', c1: 'good', c2: 'good' },
+      flows: [{ edge: 'c-r', label: 'top 2', tone: 'info' }, { edge: 'r-b', label: '3', tone: 'good', delay: 0.8 }],
+      code: ['init', 'loop', 'add', 'check', 'best'] },
+    { title: 'Too many changes: slide, do not shrink',
+      text: ['Add <code>B</code>: <code>"BAAB"</code> needs <code>4 − 2 = 2</code> changes, more than k. Drop the leftmost letter and move <code>left</code> one step.',
+        'The window <b>slides</b> at length 3: it never needs to get smaller than the best found so far.'],
+      focus: ['c0', 'c1', 'c2', 'c3', 'cnt', 'rule', 'c-r'], states: { c0: 'bad', c1: 'good', c2: 'good', c3: 'warn' },
+      flows: [{ edge: 'c-r', label: '4 − 2 = 2', tone: 'bad' }],
+      callout: { node: 'rule', text: '2 > k → drop s[0], left = 1', below: true },
+      subs: { cnt: 'A:2, B:1 · top 2', rule: '"AAB": 3 − 2 = 1 ✓' }, code: ['check', 'slide'] },
+    { title: 'Add A: a window of 4',
+      text: ['<code>"AABA"</code> has three A\'s, so <b>top count = 3</b>, and <code>4 − 3 = 1</code> change is allowed.',
+        'Best grows to 4: turn that B into A and get <code>"AAAA"</code>.'],
+      focus: ['c1', 'c2', 'c3', 'c4', 'cnt', 'rule', 'best', 'c-r', 'r-b'], states: { c1: 'good', c2: 'good', c3: 'warn', c4: 'good', best: 'good' },
+      flows: [{ edge: 'c-r', label: 'top 3', tone: 'info' }, { edge: 'r-b', label: '4', tone: 'good', delay: 0.8 }],
+      subs: { cnt: 'A:3, B:1 · top 3', rule: '4 − 3 = 1 ✓', best: '4' }, code: ['add', 'best'] },
+    { title: 'Last B: slide again, answer 4',
+      text: ['<code>"AABAB"</code> would need 2 changes, so the window slides to <code>"ABAB"</code>. Length stays 4, best stays 4.',
+        'The string ends: return <b>4</b>.'],
+      focus: ['c2', 'c3', 'c4', 'c5', 'c1', 'cnt', 'rule', 'best'], states: { c1: 'bad', c2: 'good', c3: 'good', c4: 'good', c5: 'good', best: 'good' },
+      subs: { cnt: 'A:2, B:2 · top 3', rule: 'slide: left = 2' }, code: ['slide', 'end'] },
+    { title: 'One pass with 26 counters',
+      text: ['Each letter enters the window once and leaves at most once: O(n) time, and the counts take O(26) = O(1) space.',
+        '<code>top</code> is never lowered. That is safe: only a <b>bigger top count</b> can make a longer window valid, so a stale top never inflates the answer.'],
+      states: { best: 'good' },
+      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'good' }],
+      code: ['add', 'check'], takeaway: 'Window rule "at most k bad items" → length − count of the good ones ≤ k.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def characterReplacement(self, s: str, k: int) -> int:
+        count = {}                                   #@init
+        left = top = best = 0                        #@init
+        for right, ch in enumerate(s):               #@loop
+            count[ch] = count.get(ch, 0) + 1         #@add
+            top = max(top, count[ch])                #@add
+            if right - left + 1 - top > k:           #@check
+                count[s[left]] -= 1                  #@slide
+                left += 1                            #@slide
+            best = max(best, right - left + 1)       #@best
+        return best                                  #@end
+`,
+    ts: `
+function characterReplacement(s: string, k: number): number {
+  const count = new Map<string, number>();              //@init
+  let left = 0, top = 0, best = 0;                      //@init
+  for (let right = 0; right < s.length; right++) {      //@loop
+    const ch = s[right];                                //@loop
+    count.set(ch, (count.get(ch) ?? 0) + 1);            //@add
+    top = Math.max(top, count.get(ch)!);                //@add
+    if (right - left + 1 - top > k) {                   //@check
+      count.set(s[left], count.get(s[left])! - 1);      //@slide
+      left++;                                           //@slide
+    }
+    best = Math.max(best, right - left + 1);            //@best
+  }
+  return best;                                          //@end
+}
+`,
+    js: `
+var characterReplacement = function (s, k) {
+  const count = new Map();                              //@init
+  let left = 0, top = 0, best = 0;                      //@init
+  for (let right = 0; right < s.length; right++) {      //@loop
+    const ch = s[right];                                //@loop
+    count.set(ch, (count.get(ch) ?? 0) + 1);            //@add
+    top = Math.max(top, count.get(ch));                 //@add
+    if (right - left + 1 - top > k) {                   //@check
+      count.set(s[left], count.get(s[left]) - 1);       //@slide
+      left++;                                           //@slide
+    }
+    best = Math.max(best, right - left + 1);            //@best
+  }
+  return best;                                          //@end
+};
+`,
+    java: `
+class Solution {
+    public int characterReplacement(String s, int k) {
+        int[] count = new int[26];                               //@init
+        int left = 0, top = 0, best = 0;                         //@init
+        for (int right = 0; right < s.length(); right++) {       //@loop
+            int c = s.charAt(right) - 'A';                       //@add
+            top = Math.max(top, ++count[c]);                     //@add
+            if (right - left + 1 - top > k) {                    //@check
+                count[s.charAt(left) - 'A']--;                   //@slide
+                left++;                                          //@slide
+            }
+            best = Math.max(best, right - left + 1);             //@best
+        }
+        return best;                                             //@end
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'Window <code>"XXYXZ"</code> with <code>k = 1</code>. Is it valid?',
+      options: ['Yes: X appears 3 times', 'No: <code>5 − 3 = 2</code> letters must change, more than k', 'Yes: only Y and Z differ, and they are different letters', 'No: windows must have odd length'],
+      answer: 1, why: 'Keep the most common letter (X, 3 times) and replace the rest: 5 − 3 = 2 changes, but only 1 is allowed.' },
+    { q: 'With <code>k = 0</code>, what does this problem become?',
+      options: ['Longest substring without repeating characters', 'The length of the whole string', 'The longest run of one identical letter', 'The number of distinct letters'],
+      answer: 2, why: 'No replacements allowed means length − top count must be 0: every letter in the window is the same.' },
+  ],
+  readMore: [{ title: 'Longest Repeating Character Replacement', url: 'https://leetcode.com/problems/longest-repeating-character-replacement/' }],
+});
