@@ -125,6 +125,24 @@ h2 { font-size: 19px; margin: 28px 0 10px; letter-spacing: -.01em; }
 /* player */
 .player { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 14px; }
 @media (min-width: 1700px) { .player { grid-template-columns: minmax(0, 1fr) 360px; } }
+/* a lesson with code: diagram on top, step text and the code side by side under it */
+@media (min-width: 1100px) { .player.has-code { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+  .player.has-code .stage { grid-column: 1 / -1; } }
+.code { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column;
+  min-width: 0; overflow: hidden; }
+.code-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--line); background: var(--panel-2); }
+.code-tabs { display: flex; gap: 4px; flex-wrap: wrap; flex: 1; }
+.code-tabs button, .code-copy { font: 600 12px var(--mono); border: 1.4px solid transparent; background: none; color: var(--ink-2); padding: 4px 9px;
+  border-radius: 8px; cursor: pointer; }
+.code-tabs button[aria-selected="true"] { border-color: var(--wire); background: var(--panel); color: var(--ink); box-shadow: 2px 2px 0 var(--wire); }
+.code-copy:hover, .code-tabs button:hover { color: var(--ink); }
+.code-body { font-variant-ligatures: none; margin: 0; padding: 10px 0; overflow: auto; max-height: 460px; font: 500 13px/1.55 var(--mono); color: var(--ink); tab-size: 4; }
+.code-body code { display: block; min-width: max-content; }
+.code .ln { display: block; padding: 0 14px 0 0; white-space: pre; border-left: 3px solid transparent; transition: background .25s, opacity .25s; }
+.code .ln i { display: inline-block; width: 3.2em; padding-right: 1em; text-align: right; color: var(--ink-3); font-style: normal; user-select: none; }
+.code.lit .ln { opacity: .5; }
+.code.lit .ln.hl { opacity: 1; background: var(--accent-soft); border-left-color: var(--accent); }
+.code .t-k { color: var(--accent); font-weight: 700; } .code .t-s { color: var(--good); } .code .t-n { color: var(--info); } .code .t-c { color: var(--ink-3); font-style: italic; }
 .stage { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow);
   background:
     radial-gradient(ellipse at 50% 45%, transparent 45%, rgb(0 0 0 / .05)),
@@ -215,6 +233,7 @@ h2 { font-size: 19px; margin: 28px 0 10px; letter-spacing: -.01em; }
 .d-node.active .icon-box { stroke-width: 2.2; }
 .d-node.k-note .box { fill: var(--panel); stroke: var(--ink-3); stroke-dasharray: 5 4; stroke-width: 1.5; }
 .d-node.k-note text { font-weight: 500; fill: var(--ink-2); }
+.d-node.k-cell text:not(.tag):not(.sub) { font-size: 17px; }
 .d-node.dim { opacity: .3; }
 .d-node, .d-edge, .d-group, .d-edge-label { transition: opacity .45s; }
 .d-node.pulse .box { animation: pulse 1.6s ease-in-out 3; }     /* a few beats, then still: an endless stroke animation repaints forever */

@@ -14,7 +14,7 @@
   const KIND = {               // stripe color + tag per node kind
     user: ['--info', 'user'], client: ['--info', 'client'], app: ['--accent', 'app'], service: ['--accent', 'service'],
     model: ['--warn', 'model'], agent: ['--accent', 'agent'], tool: ['--good', 'tool'], data: ['--good', 'data'],
-    infra: ['--ink-3', 'infra'], external: ['--ink-3', 'external'], metric: ['--info', 'metric'], note: ['--ink-3', ''],
+    infra: ['--ink-3', 'infra'], external: ['--ink-3', 'external'], metric: ['--info', 'metric'], note: ['--ink-3', ''], cell: ['--ink-3', ''],
     customer: ['--info', 'customer'], human: ['--info', 'human'],
   };
   const TONE = { accent: '--accent', good: '--good', bad: '--bad', info: '--info', warn: '--warn' };
@@ -622,6 +622,77 @@
     box.innerHTML = items.slice(0, 5).map(f => `<span><i style="background:var(${TONE[f.tone || 'accent']})"></i>${esc(f.label)}</span>`).join('');
   }
 
+  // ---------- code panel: the lesson's solution in several languages, with the lines the current step runs lit ----------
+  // Lesson field code: { py, ts, js, java } (any subset). A line ending in a marker comment, "#@loop" or "//@loop,ret",
+  // belongs to those tags; the marker is not shown. Step field code: 'loop' or ['loop', 'ret'] lights those lines.
+  const CODE_LANGS = [
+    { k: 'py', name: 'Python', cmt: '#', kw: 'and as break class continue def elif else False for from if import in is lambda None not or pass return self True while with yield nonlocal' },
+    { k: 'ts', name: 'TypeScript', cmt: '//', kw: 'break class const continue else false for function if in let new null of return this true type undefined while number string boolean void' },
+    { k: 'js', name: 'JavaScript', cmt: '//', kw: 'break class const continue else false for function if in let new null of return this true undefined while' },
+    { k: 'java', name: 'Java', cmt: '//', kw: 'boolean break char class continue else false final for if int long new null private public return static this true void while var' },
+  ];
+  const MARK = /\s*(?:#|\/\/)@([\w,-]+)\s*$/;
+  function parseCode(src) {                      // → [{ text, tags }], without blank edges and common indentation
+    const raw = String(src).replace(/\t/g, '    ').split('\n');
+    while (raw.length && !raw[0].trim()) raw.shift();
+    while (raw.length && !raw[raw.length - 1].trim()) raw.pop();
+    const ind = Math.min(...raw.filter(x => x.trim()).map(x => x.match(/^ */)[0].length));
+    return raw.map(x => {
+      const m = x.match(MARK);
+      return { text: (m ? x.slice(0, m.index) : x).slice(ind), tags: m ? m[1].split(',') : [] };
+    });
+  }
+  function hiCode(line, lang) {                  // tiny highlighter: comments, strings, numbers, keywords
+    const kw = new Set(lang.kw.split(' '));
+    const c = lang.cmt === '#' ? '#.*' : '\\/\\/.*';
+    const re = new RegExp(`(${c})|("(?:\\\\.|[^"\\\\])*"|'(?:\\\\.|[^'\\\\])*'|\`(?:\\\\.|[^\`\\\\])*\`)|(\\b\\d+(?:\\.\\d+)?\\b)|([A-Za-z_]\\w*)`, 'g');
+    let out = '', last = 0, m;
+    while ((m = re.exec(line))) {
+      out += esc(line.slice(last, m.index)); last = re.lastIndex;
+      const cls = m[1] ? 'c' : m[2] ? 's' : m[3] ? 'n' : kw.has(m[4]) ? 'k' : '';
+      out += cls ? `<span class="t-${cls}">${esc(m[0])}</span>` : esc(m[0]);
+    }
+    return out + esc(line.slice(last));
+  }
+  const codeLangs = l => CODE_LANGS.filter(x => l.code && l.code[x.k]);
+  function renderCode(l) {
+    const box = $('#code'); if (!box) return;
+    const langs = codeLangs(l), want = localStorage.getItem('fr.codeLang');
+    const lang = langs.find(x => x.k === want) || langs[0];
+    if (!lang) return;
+    const lines = parseCode(l.code[lang.k]);
+    box.innerHTML = `<div class="code-head"><div class="code-tabs" role="tablist" aria-label="${esc(t('code.lang'))}">${langs.map(x =>
+        `<button type="button" role="tab" aria-selected="${x === lang}" data-k="${x.k}">${x.name}</button>`).join('')}</div>
+      <button type="button" class="code-copy">${esc(t('code.copy'))}</button></div>
+      <pre class="code-body" aria-label="${esc(t('code.title'))}"><code>${lines.map((x, k) =>
+        `<span class="ln" data-tags="${x.tags.join(' ')}"><i>${k + 1}</i>${hiCode(x.text, lang) || ' '}</span>`).join('')}</code></pre>`;
+    box.querySelectorAll('.code-tabs button').forEach(b => b.onclick = () => {
+      localStorage.setItem('fr.codeLang', b.dataset.k); renderCode(l); if (current) litCode(l.steps[current.i]);
+    });
+    box.querySelector('.code-copy').onclick = e => {
+      const b = e.currentTarget;
+      navigator.clipboard?.writeText(lines.map(x => x.text).join('\n')).then(() => {
+        b.textContent = t('code.copied'); setTimeout(() => { b.textContent = t('code.copy'); }, 1400);
+      }).catch(() => {});
+    };
+  }
+  function litCode(st) {                         // light the current step's lines; dim the rest only when something is lit
+    const box = $('#code'); if (!box) return;
+    const want = new Set([].concat(st.code || []));
+    let first = null;
+    box.querySelectorAll('.ln').forEach(n => {
+      const on = n.dataset.tags.split(' ').some(x => want.has(x));
+      n.classList.toggle('hl', on);
+      if (on && !first) first = n;
+    });
+    box.classList.toggle('lit', !!first);
+    const pre = box.querySelector('.code-body');
+    if (first && pre.scrollHeight > pre.clientHeight) {
+      const top = first.offsetTop;
+      if (top < pre.scrollTop || top > pre.scrollTop + pre.clientHeight - 40) pre.scrollTop = Math.max(0, top - 40);
+    }
+  }
+
   // ---------- lesson view ----------
   let current = null;
   function viewLesson(l, i) {
@@ -632,7 +703,7 @@
         <div class="topbar"><div class="crumbs"><a href="#/">${esc(t('crumbs.home'))}</a> / <a href="#/m/${s.id}">${stepLabel(s)}: ${esc(s.title)}</a></div>${topTools()}</div>
         <h1>${esc(l.title)}</h1>
         <p class="lede">${esc(l.summary || '')}</p>
-        <div class="player">
+        <div class="player${l.code ? ' has-code' : ''}">
           <div class="stage" id="stage">
             <div class="hud" id="hud"></div>
             <div class="canvas" id="canvas"></div>
@@ -657,11 +728,13 @@
               <button class="btn primary" id="next" type="button">${esc(t('lesson.next'))}</button>
             </div>
           </div>
+          ${l.code ? '<div class="code" id="code"></div>' : ''}
         </div>
         <div id="after"></div>
         ${reportRow()}`;
       const D = buildDiagram(l);
       $('#canvas').appendChild(D.box);
+      if (l.code) renderCode(l);
       current = { l, D, i: -1 };
       stageIO?.disconnect(); stageSeen = true;   // pause the tokens while the diagram is scrolled off screen
       stageIO = new IntersectionObserver(es => { stageSeen = es[es.length - 1].isIntersecting; syncFlows(); });
@@ -688,6 +761,7 @@
     $('#next').textContent = t(last ? (next ? 'lesson.nextLesson' : 'lesson.finish') : 'lesson.next');
     $('#next').onclick = last ? () => { location.hash = next ? `#/l/${next.id}/1` : `#/m/${s.id}`; } : () => go(l, current.i + 1);
     applyStep(current.D, l, i);
+    litCode(st);
     $('#after').innerHTML = last ? afterLesson(l, prev, next) : '';
     if (last) wireQuiz(l);
     renderNav({ lesson: l });

@@ -42,12 +42,22 @@ window.LESSONS.push({
 ```
 
 **Node kinds** set the slab color and the small tag above the label:
-`user, client, customer, human, app, service, agent, model, tool, data, infra, external, metric, note`.
+`user, client, customer, human, app, service, agent, model, tool, data, infra, external, metric, note, cell`.
 
 **Icons.** Every node except a `note` gets an icon tile on its left. `icons.js` picks the icon from the node's label
 (then its tag, then its kind). To choose one yourself, add `icon: 'database'` to the node; the names are the keys of
 `window.ICONS` in `icons.js`. Arrow labels place themselves where they cover no box, arrowhead or other label.
 Override the tag text with `tag: 'vector db'` (or `tag: ''` to hide it).
+
+**Cells.** `kind: 'cell'` is a compact solid box with centered, larger text and no icon: an array slot, a tree node,
+a variable, a pointer. It shows a tag only if you give one (`tag: '3'` for an index); its default height is 40.
+Typical widths: 56–70 for one value, 90–140 for a short word.
+
+**Code panel.** A lesson may carry its solution as `code: { py, ts, js, java }` (strings; any subset). The panel shows
+under the diagram with a tab per language; the reader's choice is remembered. End a line with a marker comment,
+`#@loop` in Python or `//@loop,ret` in the others, to tag it (the marker is not shown). A step's `code: 'loop'` or
+`code: ['loop', 'ret']` lights those lines in whichever language is open and dims the rest; a step with no `code` lights
+nothing. The validator reports a step tag that is missing from any language. Code is not translated.
 
 **Appearing over time:** give a node, edge or group `appear: N` to show it from step index N
 (0-based), and `hide: N` to remove it from step N on. Edges hide automatically when either end is hidden.
@@ -56,7 +66,7 @@ Override the tag text with `tag: 'vector db'` (or `tag: ''` to hide it).
 
 - Each lesson teaches one idea in 4–7 steps; the diagram changes visibly on every step.
 - Use a concrete customer scenario (a bank, an insurer, a support team) and realistic numbers.
-- Text per step: 2–4 short sentences. Plain words. Say what the FDE would say to the customer.
+- Text per step: 2–4 short sentences. Plain words. Explain it the way you would to a friend preparing for an interview.
 - Keep nodes inside the canvas with ≥ 20 px margins; leave ≥ 30 px between boxes.
 - End with 1–2 quiz questions whose wrong answers are plausible.
 - `readMore` links come from the roadmap's reading list for that step (`courses/<course>/roadmap.js`).
@@ -78,7 +88,7 @@ from the browser's languages. Plural strings may use every form `Intl.PluralRule
 - `courses/<course>/i18n/<lang>/stepNN.js` translates the lessons in `courses/<course>/lessons/stepNN.js`, keyed by lesson id.
 
 A translation holds text only, never structure. Get the English source of a file, in exactly the shape its
-translation uses, with `node scripts/i18n.js fde source step05` (or `fde source roadmap`), translate the values, and keep
+translation uses, with `node scripts/i18n.js blind75 source step05` (or `blind75 source roadmap`), translate the values, and keep
 every key, id, list length, `null` and HTML tag. Anything missing falls back to English; a lesson with no translation at all is a checker warning, not an error, so new lessons can ship before their translations.
 
 When you change an English lesson, update its translations too, then run:
@@ -108,9 +118,9 @@ A course is a folder under `courses/`; the engine, themes, icons and shared inte
    - `course.js`: `window.COURSE = { id, stepFiles, translations, badge, art, stepIcons }`. `stepFiles` is the number
      of lesson files (`lessons/step00.js` …). `badge` is the short word on the block in the landing picture, `art`
      lists up to four `[icon, label key]` boxes for that picture, and `stepIcons` gives one icon per step (names from
-     `icons.js`). Copy `courses/fde/course.js` and change the values.
+     `icons.js`). Copy `courses/blind75/course.js` and change the values.
    - `ui.js`: the course's text in every language: `site.title` (use `{site}` for the site name), `brand.sub`,
-     `roadmap.name` and the `land.*` landing copy. Copy `courses/fde/ui.js`.
+     `roadmap.name` and the `land.*` landing copy. Copy `courses/blind75/ui.js`.
    - `roadmap.js`: `window.ROADMAP = { source, steps: [{ number, id: 'step-N', phase, title, intro: [...], links:
      [{ title, url }] }] }`. Steps are numbered from 0; consecutive steps with the same `phase` share a label.
    - `lessons/stepNN.js`: lessons as described above, with lesson ids unique within the course.

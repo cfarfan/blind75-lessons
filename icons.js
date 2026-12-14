@@ -136,7 +136,7 @@ window.ICONS = {
     model: 'sparkles', tool: 'wrench', data: 'database', infra: 'chip', external: 'globe', metric: 'gauge' };
   window.pickIcon = n => {
     if (n.icon) return window.ICONS[n.icon] ? n.icon : null;
-    if (n.kind === 'note') return null;
+    if (n.kind === 'note' || n.kind === 'cell') return null;
     const people = /^(user|human|customer)$/.test(n.kind);  // a person's tag names the product, not them
     for (const s of people ? [n.label] : [n.label, n.tag]) {  // the name decides first, then the tag
       const t = String(s || '').toLowerCase();
