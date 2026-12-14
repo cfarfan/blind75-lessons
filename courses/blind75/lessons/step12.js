@@ -244,3 +244,150 @@ class Solution {
   ],
   readMore: [{ title: 'Combination Sum IV', url: 'https://leetcode.com/problems/combination-sum-iv/' }],
 });
+
+window.LESSONS.push({
+  id: 'word-break',
+  step: 12,
+  title: 'Word Break: can each prefix be split into words?',
+  summary: 'Can a string be cut into dictionary words? Mark which prefixes can, left to right; each cut checks one earlier cell and one set lookup.',
+  height: 470,
+  groups: [
+    { id: 'g-s', label: 's', x: 220, y: 40, w: 520, h: 110 },
+    { id: 'g-dp', label: 'dp[i]: prefix i splits', x: 170, y: 180, w: 620, h: 120, appear: 1 },
+  ],
+  nodes: [
+    { id: 'c0', label: 'c', tag: '0', kind: 'cell', x: 263, y: 100, w: 56 },
+    { id: 'c1', label: 'a', tag: '1', kind: 'cell', x: 349, y: 100, w: 56 },
+    { id: 'c2', label: 't', tag: '2', kind: 'cell', x: 435, y: 100, w: 56 },
+    { id: 'c3', label: 'd', tag: '3', kind: 'cell', x: 521, y: 100, w: 56 },
+    { id: 'c4', label: 'o', tag: '4', kind: 'cell', x: 607, y: 100, w: 56 },
+    { id: 'c5', label: 'g', tag: '5', kind: 'cell', x: 693, y: 100, w: 56 },
+    { id: 'v0', label: 'T', tag: '0', kind: 'cell', x: 220, y: 250, w: 56, appear: 1 },
+    { id: 'p1', label: 'F', tag: '1', kind: 'cell', x: 306, y: 250, w: 56, appear: 1 },
+    { id: 'p2', label: 'F', tag: '2', kind: 'cell', x: 392, y: 250, w: 56, appear: 1 },
+    { id: 'p3', label: 'F', tag: '3', kind: 'cell', x: 478, y: 250, w: 56, appear: 1, hide: 2 },
+    { id: 'p4', label: 'F', tag: '4', kind: 'cell', x: 564, y: 250, w: 56, appear: 1 },
+    { id: 'p5', label: 'F', tag: '5', kind: 'cell', x: 650, y: 250, w: 56, appear: 1, hide: 3 },
+    { id: 'p6', label: 'F', tag: '6', kind: 'cell', x: 736, y: 250, w: 56, appear: 1, hide: 4 },
+    { id: 'v3', label: 'T', tag: '3', kind: 'cell', x: 478, y: 250, w: 56, appear: 2 },
+    { id: 'v5', label: 'T', tag: '5', kind: 'cell', x: 650, y: 250, w: 56, appear: 3 },
+    { id: 'v6', label: 'T', tag: '6', kind: 'cell', x: 736, y: 250, w: 56, appear: 4 },
+    { id: 'words', label: 'words', sub: '{at, cat, do, dog}', kind: 'data', icon: 'box', x: 170, y: 400, w: 190 },
+    { id: 'naive', label: 'Try every cut', sub: '5 gaps → 2⁵ = 32 ways to cut', kind: 'note', x: 480, y: 400, w: 230, hide: 1 },
+    { id: 'ans', label: 'answer', sub: 'dp[6] = true', kind: 'metric', icon: 'check', x: 790, y: 400, w: 170, appear: 5 },
+  ],
+  edges: [
+    { id: 'e03', from: 'v0', to: 'v3', bend: 110, appear: 2, hide: 3 },
+    { id: 'e35', from: 'v3', to: 'v5', bend: 90, appear: 3, hide: 4 },
+    { id: 'e36', from: 'v3', to: 'v6', bend: 120, appear: 4, hide: 5 },
+    { id: 'out', from: 'v6', to: 'ans', appear: 5 },
+  ],
+  steps: [
+    { title: 'The question: can "catdog" be cut into words?',
+      text: ['Given a string and a list of words, can you cut the string into pieces that are all words? Words may repeat. Here: <code>"catdog"</code> with <code>{at, cat, do, dog}</code>.',
+        'Trying every way to cut explodes: each of the 5 gaps is cut or not, so <code>2⁵</code> ways, <b>exponential</b> in general.'],
+      focus: ['g-s', 'c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'words', 'naive'], states: { naive: 'bad' },
+      metrics: [{ label: 'Every cut', value: 'O(2ⁿ)', tone: 'bad' }] },
+    { title: 'A table over prefixes',
+      text: ['Let <b>dp[i]</b> say whether the first <code>i</code> letters can be split into words. Cuts sit between letters, so <code>dp</code> has <code>n + 1</code> cells.',
+        '<code>dp[0] = true</code>: the empty prefix needs no words. Put the words in a set for O(1) lookups.'],
+      focus: ['g-dp', 'v0', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'words'], states: { v0: 'good' }, code: ['set', 'init'] },
+    { title: 'dp[3]: "cat" after an empty prefix',
+      text: ['For each <code>i</code>, try every last cut <code>j</code>: <code>dp[i]</code> is true if <code>dp[j]</code> is true <b>and</b> <code>s[j:i]</code> is a word.',
+        '<code>dp[1]</code>, <code>dp[2]</code> stay false ("c", "ca"). For 3, <code>dp[0]</code> + <code>"cat"</code> works. "at" is a word too, but <code>dp[1]</code> is false, so it does not count.'],
+      focus: ['v0', 'p1', 'p2', 'v3', 'c0', 'c1', 'c2', 'e03', 'words'], states: { v3: 'good', p1: 'bad', p2: 'bad' },
+      flows: [{ edge: 'e03', label: 'cat', tone: 'good' }], code: ['loop', 'split', 'check', 'mark'],
+      callout: { node: 'v3', text: 'dp[0] and "cat" in words', below: false } },
+    { title: 'dp[4] fails, dp[5] uses "do"',
+      text: ['<code>dp[4]</code>: none of "catd", "atd", "td", "d" is a word, so it stays false.',
+        '<code>dp[5]</code>: cut at 3, <code>dp[3]</code> is true and <code>"do"</code> is a word. True. Each check reads one earlier cell that is already <b>final</b>.'],
+      focus: ['v3', 'p4', 'v5', 'c3', 'c4', 'e35'], states: { p4: 'bad', v5: 'good' },
+      flows: [{ edge: 'e35', label: 'do', tone: 'good' }], code: ['split', 'check', 'mark'],
+      callout: { node: 'v5', text: 'dp[3] and "do" in words', below: false } },
+    { title: 'dp[6]: "dog" after "cat"',
+      text: ['Cut at 5 gives "g": not a word. Cut at 3 gives <code>"dog"</code>, and <code>dp[3]</code> is true. So <code>dp[6]</code> is true.',
+        'Once one cut works the cell is true, so the inner loop can <b>break</b> early.'],
+      focus: ['v3', 'v6', 'c3', 'c4', 'c5', 'e36'], states: { v6: 'good' },
+      flows: [{ edge: 'e36', label: 'dog', tone: 'good' }], code: ['check', 'mark'],
+      callout: { node: 'v6', text: 'dp[3] and "dog" in words', below: false } },
+    { title: 'Read the last cell',
+      text: ['The answer is <code>dp[n]</code>: "cat" + "dog". Time is O(n³): n² pairs <code>(j, i)</code>, each slicing and hashing up to n letters. Space is O(n) plus the <b>word set</b>.'],
+      focus: ['v0', 'v3', 'v6', 'ans', 'out'], states: { ans: 'good', v0: 'good', v3: 'good', v6: 'good' }, flows: [{ edge: 'out', tone: 'good' }],
+      metrics: [{ label: 'Time', value: 'O(n³)', tone: 'good' }, { label: 'Space', value: 'O(n + words)', tone: 'info' }],
+      code: 'ret', takeaway: 'Split a sequence into valid pieces → dp over prefixes: dp[i] = any(dp[j] and piece j..i is valid).' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def wordBreak(self, s: str, wordDict: List[str]) -> bool:
+        words = set(wordDict)                        #@set
+        dp = [True] + [False] * len(s)               #@init
+        for i in range(1, len(s) + 1):               #@loop
+            for j in range(i):                       #@split
+                if dp[j] and s[j:i] in words:        #@check
+                    dp[i] = True                     #@mark
+                    break                            #@mark
+        return dp[len(s)]                            #@ret
+`,
+    ts: `
+function wordBreak(s: string, wordDict: string[]): boolean {
+  const words = new Set(wordDict);                           //@set
+  const dp: boolean[] = new Array(s.length + 1).fill(false); //@init
+  dp[0] = true;                                              //@init
+  for (let i = 1; i <= s.length; i++) {                      //@loop
+    for (let j = 0; j < i; j++) {                            //@split
+      if (dp[j] && words.has(s.slice(j, i))) {               //@check
+        dp[i] = true;                                        //@mark
+        break;                                               //@mark
+      }
+    }
+  }
+  return dp[s.length];                                       //@ret
+}
+`,
+    js: `
+var wordBreak = function (s, wordDict) {
+  const words = new Set(wordDict);                           //@set
+  const dp = new Array(s.length + 1).fill(false);            //@init
+  dp[0] = true;                                              //@init
+  for (let i = 1; i <= s.length; i++) {                      //@loop
+    for (let j = 0; j < i; j++) {                            //@split
+      if (dp[j] && words.has(s.slice(j, i))) {               //@check
+        dp[i] = true;                                        //@mark
+        break;                                               //@mark
+      }
+    }
+  }
+  return dp[s.length];                                       //@ret
+};
+`,
+    java: `
+class Solution {
+    public boolean wordBreak(String s, List<String> wordDict) {
+        Set<String> words = new HashSet<>(wordDict);         //@set
+        int n = s.length();
+        boolean[] dp = new boolean[n + 1];                   //@init
+        dp[0] = true;                                        //@init
+        for (int i = 1; i <= n; i++) {                       //@loop
+            for (int j = 0; j < i; j++) {                    //@split
+                if (dp[j] && words.contains(s.substring(j, i))) {   //@check
+                    dp[i] = true;                            //@mark
+                    break;                                   //@mark
+                }
+            }
+        }
+        return dp[n];                                        //@ret
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 's = "sunset", words = {sun, set, sunse}. Which dp cells end up true?',
+      options: ['dp[0], dp[3], dp[6]', 'dp[0], dp[3], dp[5], dp[6]', 'dp[0], dp[5], dp[6]', 'Only dp[0]'],
+      answer: 1, why: 'dp[3] (sun) and dp[5] (sunse) are true; dp[6] is true via dp[3] + "set". A true cell only needs one working last cut.' },
+    { q: 's = "abc", words = {bc, c}. Why is dp[3] false even though "bc" and "c" are words?',
+      options: ['The set lookup is case-sensitive', 'Words cannot be reused', 'Both cuts start at a false cell: dp[1] and dp[2] are false', 'dp[0] starts false'],
+      answer: 2, why: 'A piece only counts if the prefix before it can be split too. "a" and "ab" are not splittable, so no cut reaches the end.' },
+  ],
+  readMore: [{ title: 'Word Break', url: 'https://leetcode.com/problems/word-break/' }],
+});
