@@ -123,3 +123,124 @@ class Solution {
   ],
   readMore: [{ title: 'Coin Change', url: 'https://leetcode.com/problems/coin-change/' }],
 });
+
+window.LESSONS.push({
+  id: 'combination-sum-iv',
+  step: 12,
+  title: 'Combination Sum IV: count ordered ways by the last number',
+  summary: 'How many ordered sequences of numbers add up to a target? Sum the ways to reach each smaller total, in O(target × n).',
+  height: 420,
+  groups: [{ id: 'g-dp', label: 'dp[t]: ordered ways to make t', x: 230, y: 40, w: 500, h: 120, appear: 1 }],
+  nodes: [
+    { id: 'v0', label: '1', tag: '0', kind: 'cell', x: 280, y: 110, w: 60, appear: 1 },
+    { id: 'p1', label: '0', tag: '1', kind: 'cell', x: 380, y: 110, w: 60, appear: 1, hide: 2 },
+    { id: 'p2', label: '0', tag: '2', kind: 'cell', x: 480, y: 110, w: 60, appear: 1, hide: 2 },
+    { id: 'p3', label: '0', tag: '3', kind: 'cell', x: 580, y: 110, w: 60, appear: 1, hide: 2 },
+    { id: 'p4', label: '0', tag: '4', kind: 'cell', x: 680, y: 110, w: 60, appear: 1, hide: 3 },
+    { id: 'v1', label: '1', tag: '1', kind: 'cell', x: 380, y: 110, w: 60, appear: 2 },
+    { id: 'v2', label: '2', tag: '2', kind: 'cell', x: 480, y: 110, w: 60, appear: 2 },
+    { id: 'v3', label: '3', tag: '3', kind: 'cell', x: 580, y: 110, w: 60, appear: 2 },
+    { id: 'v4', label: '6', tag: '4', kind: 'cell', x: 680, y: 110, w: 60, appear: 3 },
+    { id: 'nums', label: 'nums', sub: '[1, 2, 4]', kind: 'data', icon: 'box', x: 160, y: 340, w: 170 },
+    { id: 'seqs', label: 'Sequences that make 4', sub: '1+1+1+1 · 1+1+2 · 1+2+1 · 2+1+1 · 2+2 · 4', kind: 'note', x: 470, y: 340, w: 250, hide: 1 },
+    { id: 'cc2', label: 'Coin Change II', sub: 'numbers outer, totals inner: {1,1,2} once → 4', kind: 'note', x: 470, y: 340, w: 250, appear: 4 },
+    { id: 'ans', label: 'answer', sub: 'dp[4] = 6', kind: 'metric', icon: 'check', x: 800, y: 340, w: 170, appear: 4 },
+  ],
+  edges: [
+    { id: 'e3', from: 'v3', to: 'v4', bend: 70, appear: 3, hide: 4 },
+    { id: 'e2', from: 'v2', to: 'v4', bend: 115, appear: 3, hide: 4 },
+    { id: 'e0', from: 'v0', to: 'v4', bend: 190, appear: 3, hide: 4 },
+    { id: 'out', from: 'v4', to: 'ans', appear: 4 },
+  ],
+  steps: [
+    { title: 'The question: how many orders make 4?',
+      text: ['Numbers <code>[1, 2, 4]</code>, each usable any number of times. How many sequences add up to <code>4</code>? Order counts: <code>1+1+2</code> and <code>2+1+1</code> are different.',
+        'Listing every sequence works for 4, but the list grows <b>exponentially</b> with the target.'],
+      focus: ['nums', 'seqs'], metrics: [{ label: 'Listing all', value: 'exponential', tone: 'bad' }] },
+    { title: 'A table of ways per total',
+      text: ['Let <b>dp[t]</b> be the number of ordered ways to make <code>t</code>.',
+        '<code>dp[0] = 1</code>: the empty sequence is the one way to make 0. Every other total starts at <code>0</code> ways.'],
+      focus: ['g-dp', 'v0', 'p1', 'p2', 'p3', 'p4'], states: { v0: 'good' }, code: 'init' },
+    { title: 'Add the ways, one per last number',
+      text: ['Any sequence for <code>t</code> ends in some <code>x</code>; before it comes a sequence for <code>t − x</code>. So <code>dp[t] = Σ dp[t − x]</code>: a <b>sum</b>, not a min.',
+        '<code>dp[1] = 1</code>, <code>dp[2] = dp[1] + dp[0] = 2</code>, <code>dp[3] = dp[2] + dp[1] = 3</code>.'],
+      focus: ['v1', 'v2', 'v3'], states: { v3: 'pulse' }, code: ['loop', 'num', 'add'],
+      callout: { node: 'v3', text: 'ends in 1: dp[2] · ends in 2: dp[1]', below: true } },
+    { title: 'Total 4 sums three cells',
+      text: ['Ends in 1 → <code>dp[3] = 3</code> ways. Ends in 2 → <code>dp[2] = 2</code>. Ends in 4 → <code>dp[0] = 1</code>.',
+        '<code>3 + 2 + 1 = 6</code>, matching the six sequences listed before. No sequence is counted twice: each has exactly one <b>last number</b>.'],
+      focus: ['v4', 'v3', 'v2', 'v0', 'e3', 'e2', 'e0'], states: { v4: 'good' },
+      flows: [{ edge: 'e3', label: '3', tone: 'info' }, { edge: 'e2', label: '2', tone: 'info' }, { edge: 'e0', label: '1', tone: 'info' }],
+      callout: { node: 'v4', text: '3 + 2 + 1 = 6', below: false }, code: 'add' },
+    { title: 'Loop order decides what you count',
+      text: ['Totals outside, numbers inside: every total tries every last number, so <code>1+1+2</code> and <code>2+1+1</code> both count. That is <b>ordered</b> counting.',
+        'Swap the loops (numbers outside, as in Coin Change II) and each mix is built in one fixed order: 4 combinations instead of 6.'],
+      focus: ['ans', 'out', 'cc2', 'v4'], states: { ans: 'good', cc2: 'warn' }, flows: [{ edge: 'out', tone: 'good' }],
+      metrics: [{ label: 'Ordered', value: '6', tone: 'good' }, { label: 'Unordered', value: '4', tone: 'warn' }], code: ['loop', 'num'] },
+    { title: 'Same table as Coin Change, sum instead of min',
+      text: ['Return <code>dp[target]</code>. Time is O(target × n): each total tries each number. Space is O(target).',
+        'Coin Change asks for the <b>best</b> way and takes a min; this asks for <em>how many</em> and takes a sum.'],
+      focus: ['v4', 'ans'], states: { ans: 'good' },
+      metrics: [{ label: 'Time', value: 'O(target × n)', tone: 'good' }, { label: 'Space', value: 'O(target)', tone: 'info' }],
+      code: 'ret', takeaway: 'Count ways → dp[t] = Σ dp[t − choice]. Totals outer = ordered; choices outer = unordered.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def combinationSum4(self, nums: List[int], target: int) -> int:
+        dp = [1] + [0] * target              #@init
+        for t in range(1, target + 1):       #@loop
+            for x in nums:                   #@num
+                if x <= t:                   #@num
+                    dp[t] += dp[t - x]       #@add
+        return dp[target]                    #@ret
+`,
+    ts: `
+function combinationSum4(nums: number[], target: number): number {
+  const dp: number[] = new Array(target + 1).fill(0);   //@init
+  dp[0] = 1;                                            //@init
+  for (let t = 1; t <= target; t++) {                   //@loop
+    for (const x of nums) {                             //@num
+      if (x <= t) dp[t] += dp[t - x];                   //@num,add
+    }
+  }
+  return dp[target];                                    //@ret
+}
+`,
+    js: `
+var combinationSum4 = function (nums, target) {
+  const dp = new Array(target + 1).fill(0);             //@init
+  dp[0] = 1;                                            //@init
+  for (let t = 1; t <= target; t++) {                   //@loop
+    for (const x of nums) {                             //@num
+      if (x <= t) dp[t] += dp[t - x];                   //@num,add
+    }
+  }
+  return dp[target];                                    //@ret
+};
+`,
+    java: `
+class Solution {
+    public int combinationSum4(int[] nums, int target) {
+        int[] dp = new int[target + 1];                 //@init
+        dp[0] = 1;                                      //@init
+        for (int t = 1; t <= target; t++) {             //@loop
+            for (int x : nums) {                        //@num
+                if (x <= t) dp[t] += dp[t - x];         //@num,add
+            }
+        }
+        return dp[target];                              //@ret
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'nums = [1, 2], target = 3. How many ordered sequences does this lesson\'s table return?',
+      options: ['2', '4', '3', '1'],
+      answer: 2, why: '1+1+1, 1+2 and 2+1. dp[3] = dp[2] + dp[1] = 2 + 1 = 3. An unordered count (Coin Change II) would give 2.' },
+    { q: 'You want {1, 2} and {2, 1} to count as the same way. What do you change?',
+      options: ['Use min instead of sum', 'Loop over the numbers outside and the totals inside', 'Start dp[0] at 0', 'Sort the numbers descending'],
+      answer: 1, why: 'With numbers outer, each mix is built in one fixed number order, so every combination is counted once.' },
+  ],
+  readMore: [{ title: 'Combination Sum IV', url: 'https://leetcode.com/problems/combination-sum-iv/' }],
+});
