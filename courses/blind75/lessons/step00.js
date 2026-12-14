@@ -627,3 +627,152 @@ class Solution {
   ],
   readMore: [{ title: 'Top K Frequent Elements', url: 'https://leetcode.com/problems/top-k-frequent-elements/' }],
 });
+
+window.LESSONS.push({
+  id: 'encode-and-decode-strings',
+  step: 0,
+  title: 'Encode and Decode Strings: say the length first',
+  summary: 'Pack a list of strings into one string and unpack it exactly, whatever characters they contain. Write each string\'s length before it, so the decoder never has to guess where a string ends.',
+  height: 500,
+  groups: [
+    { id: 'gin', label: 'strs', x: 200, y: 40, w: 560, h: 110 },
+    { id: 'gout', label: 'decode(s)', x: 200, y: 360, w: 560, h: 110, appear: 3 },
+  ],
+  nodes: [
+    { id: 'c0', label: 'hi', tag: '0', kind: 'cell', x: 280, y: 105, w: 90 },
+    { id: 'c1', label: 'a,b', tag: '1', kind: 'cell', x: 410, y: 105, w: 90 },
+    { id: 'c2', label: '""', tag: '2', kind: 'cell', x: 550, y: 105, w: 90 },
+    { id: 'c3', label: 'cat', tag: '3', kind: 'cell', x: 680, y: 105, w: 90 },
+    { id: 'naive', label: 'Join with ","', sub: '"hi,a,b,,cat" splits back into 5 pieces', kind: 'note', x: 480, y: 260, w: 300, hide: 1 },
+    { id: 'enc', label: 'encoded s', sub: '"2#hi"', kind: 'data', icon: 'letter', x: 480, y: 260, w: 300, appear: 1 },
+    { id: 'o0', label: 'hi', tag: '0', kind: 'cell', x: 280, y: 425, w: 90, appear: 3 },
+    { id: 'o1', label: 'a,b', tag: '1', kind: 'cell', x: 410, y: 425, w: 90, appear: 4 },
+    { id: 'o2', label: '""', tag: '2', kind: 'cell', x: 550, y: 425, w: 90, appear: 4 },
+    { id: 'o3', label: 'cat', tag: '3', kind: 'cell', x: 680, y: 425, w: 90, appear: 4 },
+  ],
+  edges: [
+    { id: 'e0', from: 'c0', to: 'enc', appear: 1 },
+    { id: 'e1', from: 'c1', to: 'enc', appear: 2 },
+    { id: 'e2', from: 'c2', to: 'enc', appear: 2 },
+    { id: 'e3', from: 'c3', to: 'enc', appear: 2 },
+    { id: 'd0', from: 'enc', to: 'o0', appear: 3 },
+    { id: 'd1', from: 'enc', to: 'o1', appear: 4 },
+    { id: 'd2', from: 'enc', to: 'o2', appear: 4 },
+    { id: 'd3', from: 'enc', to: 'o3', appear: 4 },
+  ],
+  steps: [
+    { title: 'The question: one string there, the same list back',
+      text: ['Write <code>encode(strs)</code> that turns <code>["hi", "a,b", "", "cat"]</code> into one string, and <code>decode</code> that rebuilds the exact list. Strings may hold any character.',
+        'Joining with a <b>delimiter</b> breaks as soon as a string contains it: <code>"a,b"</code> splits in two and you get 5 strings back.'],
+      focus: ['c0', 'c1', 'c2', 'c3', 'naive'], states: { c1: 'bad' },
+      metrics: [{ label: 'Strings in', value: '4' }, { label: 'Strings out', value: '5', tone: 'bad' }] },
+    { title: 'Write the length, a #, then the string',
+      text: ['Before each string, write its <b>length</b> and a <code>#</code>. <code>"hi"</code> becomes <code>2#hi</code>.',
+        'The <code>#</code> only marks where the number ends. The decoder will never search the text itself for it.'],
+      focus: ['c0', 'enc', 'e0'], states: { c0: 'pulse' },
+      flows: [{ edge: 'e0', label: '2#hi', tone: 'info' }], code: 'enc' },
+    { title: 'Commas and empty strings are just data',
+      text: ['<code>"a,b"</code> becomes <code>3#a,b</code>, the empty string <code>0#</code>, and <code>"cat"</code> <code>3#cat</code>.',
+        'The whole list is <code>2#hi3#a,b0#3#cat</code>: one pass, one <b>length-prefixed</b> string.'],
+      focus: ['c1', 'c2', 'c3', 'enc', 'e1', 'e2', 'e3'],
+      flows: [{ edge: 'e1', label: '3#a,b', tone: 'info' }, { edge: 'e2', label: '0#', tone: 'info', delay: 0.6 }, { edge: 'e3', label: '3#cat', tone: 'info', delay: 1.2 }],
+      subs: { enc: '"2#hi3#a,b0#3#cat"' }, code: 'enc' },
+    { title: 'Decode: read the number, take that many',
+      text: ['Start at <code>i = 0</code>. Read digits up to the first <code>#</code>: the length is 2. Take the next 2 characters, <code>"hi"</code>, and <b>jump</b> <code>i</code> past them.'],
+      focus: ['enc', 'gout', 'o0', 'd0'], states: { o0: 'good' },
+      flows: [{ edge: 'd0', label: 'hi', tone: 'good' }],
+      callout: { node: 'enc', text: '"2#" → take 2 chars → "hi"' }, code: ['dinit', 'dloop', 'len', 'take', 'jump'] },
+    { title: 'Repeat until the end',
+      text: ['Next, <code>3#</code> takes <code>"a,b"</code>: the comma is copied, never parsed. <code>0#</code> takes nothing, so the empty string survives. <code>3#</code> takes <code>"cat"</code>.',
+        'Four strings out, <b>exactly</b> as they went in.'],
+      focus: ['enc', 'gout', 'o1', 'o2', 'o3', 'd1', 'd2', 'd3'], states: { o0: 'good', o1: 'good', o2: 'good', o3: 'good' },
+      flows: [{ edge: 'd1', label: 'a,b', tone: 'good' }, { edge: 'd2', label: '""', tone: 'good', delay: 0.6 }, { edge: 'd3', label: 'cat', tone: 'good', delay: 1.2 }],
+      metrics: [{ label: 'Strings in', value: '4' }, { label: 'Strings out', value: '4', tone: 'good' }], code: ['len', 'take', 'jump', 'dret'] },
+    { title: 'Linear both ways',
+      text: ['Encode and decode each touch every character once: O(N) time for N total characters, plus a few digits per string.',
+        'This is <b>length-prefix framing</b>, the same idea as HTTP\'s <code>Content-Length</code> or a network packet header.'],
+      states: { enc: 'good' },
+      metrics: [{ label: 'Time', value: 'O(N)', tone: 'good' }, { label: 'Space', value: 'O(N)', tone: 'info' }],
+      takeaway: 'Can\'t trust a delimiter? Send the length first, then the bytes.' },
+  ],
+  code: {
+    py: `
+class Codec:
+    def encode(self, strs: List[str]) -> str:
+        return "".join(f"{len(s)}#{s}" for s in strs)   #@enc
+
+    def decode(self, s: str) -> List[str]:
+        res, i = [], 0                      #@dinit
+        while i < len(s):                   #@dloop
+            j = s.index("#", i)             #@len
+            n = int(s[i:j])                 #@len
+            res.append(s[j + 1:j + 1 + n])  #@take
+            i = j + 1 + n                   #@jump
+        return res                          #@dret
+`,
+    ts: `
+function encode(strs: string[]): string {
+  return strs.map((s) => s.length + "#" + s).join("");   //@enc
+}
+
+function decode(s: string): string[] {
+  const res: string[] = [];               //@dinit
+  let i = 0;                              //@dinit
+  while (i < s.length) {                  //@dloop
+    const j = s.indexOf("#", i);          //@len
+    const n = Number(s.slice(i, j));      //@len
+    res.push(s.slice(j + 1, j + 1 + n));  //@take
+    i = j + 1 + n;                        //@jump
+  }
+  return res;                             //@dret
+}
+`,
+    js: `
+var encode = function (strs) {
+  return strs.map((s) => s.length + "#" + s).join("");   //@enc
+};
+
+var decode = function (s) {
+  const res = [];                         //@dinit
+  let i = 0;                              //@dinit
+  while (i < s.length) {                  //@dloop
+    const j = s.indexOf("#", i);          //@len
+    const n = Number(s.slice(i, j));      //@len
+    res.push(s.slice(j + 1, j + 1 + n));  //@take
+    i = j + 1 + n;                        //@jump
+  }
+  return res;                             //@dret
+};
+`,
+    java: `
+public class Codec {
+    public String encode(List<String> strs) {
+        StringBuilder sb = new StringBuilder();                               //@enc
+        for (String s : strs) sb.append(s.length()).append('#').append(s);    //@enc
+        return sb.toString();                                                 //@enc
+    }
+
+    public List<String> decode(String s) {
+        List<String> res = new ArrayList<>();           //@dinit
+        int i = 0;                                      //@dinit
+        while (i < s.length()) {                        //@dloop
+            int j = s.indexOf('#', i);                  //@len
+            int n = Integer.parseInt(s.substring(i, j)); //@len
+            res.add(s.substring(j + 1, j + 1 + n));     //@take
+            i = j + 1 + n;                              //@jump
+        }
+        return res;                                     //@dret
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'What does <code>encode(["#1", "22"])</code> produce?',
+      options: ['<code>"#1#22"</code>', '<code>"2##12#22"</code>', '<code>"2#1#2#22"</code>', '<code>"#12#22"</code>'],
+      answer: 1, why: 'Each string gets its length and a <code>#</code> first: <code>2#</code> + <code>#1</code>, then <code>2#</code> + <code>22</code>. The decoder reads <code>2</code>, then copies <code>#1</code> blindly.' },
+    { q: 'Decoding <code>"2##12#22"</code>, why is it safe to stop at the first <code>#</code> after <code>i</code>?',
+      options: ['Strings can never contain <code>#</code>', 'Because the list has two strings', 'The length is written in digits only, so the first <code>#</code> after <code>i</code> must end it', 'It is not safe; you must escape <code>#</code>'],
+      answer: 2, why: 'At position <code>i</code> you are always at the start of a length, never inside a string, because the previous jump skipped exactly the string\'s characters.' },
+  ],
+  readMore: [{ title: 'Encode and Decode Strings', url: 'https://leetcode.com/problems/encode-and-decode-strings/' }],
+});
