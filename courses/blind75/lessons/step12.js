@@ -647,3 +647,152 @@ class Solution {
   ],
   readMore: [{ title: 'Unique Paths', url: 'https://leetcode.com/problems/unique-paths/' }],
 });
+
+window.LESSONS.push({
+  id: 'longest-common-subsequence',
+  step: 12,
+  title: 'Longest Common Subsequence: a 2-D table over both prefixes',
+  summary: 'Longest sequence of letters two strings share, in order? Fill dp[i][j] for every pair of prefixes: a match extends the diagonal, a mismatch keeps the better neighbor. O(m × n).',
+  height: 480,
+  groups: [{ id: 'g-dp', label: 'dp[i][j]: LCS of the two prefixes', x: 290, y: 100, w: 380, h: 340, appear: 1 }],
+  nodes: [
+    { id: 'tb', label: 'a', tag: 'text2', kind: 'cell', x: 430, y: 50, w: 56 },
+    { id: 'tc', label: 'b', tag: 'text2', kind: 'cell', x: 530, y: 50, w: 56 },
+    { id: 'td', label: 'd', tag: 'text2', kind: 'cell', x: 630, y: 50, w: 56 },
+    { id: 'sb', label: 'b', tag: 'text1', kind: 'cell', x: 230, y: 240, w: 56 },
+    { id: 'sa', label: 'a', tag: 'text1', kind: 'cell', x: 230, y: 320, w: 56 },
+    { id: 'sd', label: 'd', tag: 'text1', kind: 'cell', x: 230, y: 400, w: 56 },
+    { id: 'c00', label: '0', kind: 'cell', x: 330, y: 160, w: 56, appear: 1 },
+    { id: 'c01', label: '0', kind: 'cell', x: 430, y: 160, w: 56, appear: 1 },
+    { id: 'c02', label: '0', kind: 'cell', x: 530, y: 160, w: 56, appear: 1 },
+    { id: 'c03', label: '0', kind: 'cell', x: 630, y: 160, w: 56, appear: 1 },
+    { id: 'c10', label: '0', kind: 'cell', x: 330, y: 240, w: 56, appear: 1 },
+    { id: 'c20', label: '0', kind: 'cell', x: 330, y: 320, w: 56, appear: 1 },
+    { id: 'c30', label: '0', kind: 'cell', x: 330, y: 400, w: 56, appear: 1 },
+    { id: 'c11', label: '0', kind: 'cell', x: 430, y: 240, w: 56, appear: 2 },
+    { id: 'c12', label: '1', kind: 'cell', x: 530, y: 240, w: 56, appear: 2 },
+    { id: 'c13', label: '1', kind: 'cell', x: 630, y: 240, w: 56, appear: 2 },
+    { id: 'c21', label: '1', kind: 'cell', x: 430, y: 320, w: 56, appear: 3 },
+    { id: 'c22', label: '1', kind: 'cell', x: 530, y: 320, w: 56, appear: 3 },
+    { id: 'c23', label: '1', kind: 'cell', x: 630, y: 320, w: 56, appear: 3 },
+    { id: 'c31', label: '1', kind: 'cell', x: 430, y: 400, w: 56, appear: 4 },
+    { id: 'c32', label: '1', kind: 'cell', x: 530, y: 400, w: 56, appear: 4 },
+    { id: 'c33', label: '2', kind: 'cell', x: 630, y: 400, w: 56, appear: 4 },
+    { id: 'naive', label: 'Every subsequence', sub: '2³ of "bad", each checked in "abd"', kind: 'note', x: 830, y: 220, w: 200, hide: 1 },
+    { id: 'rule', label: 'Rule', sub: 'match: ↖ + 1 · else: max(↑, ←)', kind: 'note', x: 830, y: 220, w: 200, appear: 2 },
+    { id: 'ans', label: 'answer', sub: 'dp[3][3] = 2', kind: 'metric', icon: 'check', x: 830, y: 400, w: 170, appear: 5 },
+  ],
+  edges: [
+    { id: 'd12', from: 'c01', to: 'c12', appear: 2, hide: 3 },
+    { id: 'u22', from: 'c12', to: 'c22', appear: 3, hide: 4 },
+    { id: 'l22', from: 'c21', to: 'c22', appear: 3, hide: 4 },
+    { id: 'd33', from: 'c22', to: 'c33', appear: 4, hide: 5 },
+    { id: 'out', from: 'c33', to: 'ans', appear: 5 },
+  ],
+  steps: [
+    { title: 'The question: longest shared subsequence',
+      text: ['Two strings, <code>"bad"</code> and <code>"abd"</code>. What is the longest sequence of letters found in both, in the same order (gaps allowed)? Here <code>"ad"</code> or <code>"bd"</code>: length 2.',
+        'Listing every <b>subsequence</b> of one string and checking it in the other is exponential.'],
+      focus: ['tb', 'tc', 'td', 'sb', 'sa', 'sd', 'naive'], states: { naive: 'bad', sa: 'good', sd: 'good', tb: 'good', td: 'good' },
+      metrics: [{ label: 'Every subsequence', value: 'O(2ᵐ × n)', tone: 'bad' }] },
+    { title: 'Two strings → two indexes',
+      text: ['Let <b>dp[i][j]</b> be the LCS of the first <code>i</code> letters of <code>text1</code> and the first <code>j</code> letters of <code>text2</code>.',
+        'Row 0 and column 0 are empty prefixes: nothing in common, so <code>0</code>. The table is <code>(m + 1) × (n + 1)</code>.'],
+      focus: ['g-dp', 'c00', 'c01', 'c02', 'c03', 'c10', 'c20', 'c30'], code: 'init' },
+    { title: 'Letters match: extend the diagonal',
+      text: ['Row "b". At column "b" the last letters are equal, so that letter ends a common subsequence: take the LCS without both letters, <code>dp[i−1][j−1]</code>, and add <b>1</b>.',
+        '<code>dp[1][2] = dp[0][1] + 1 = 1</code>. Column "d" then keeps that 1.'],
+      focus: ['c01', 'c11', 'c12', 'c13', 'sb', 'tc', 'd12', 'rule'], states: { c12: 'good', sb: 'pulse', tc: 'pulse' },
+      flows: [{ edge: 'd12', label: '+1', tone: 'good' }], code: ['loop', 'match'] },
+    { title: 'No match: keep the better neighbor',
+      text: ['Row "a". Column "a" matches: <code>dp[1][0] + 1 = 1</code>.',
+        'At column "b", "a" ≠ "b": one of the two letters is not in the answer, so drop either one and take the <b>max</b> of the cell above and the cell to the left: <code>max(1, 1) = 1</code>.'],
+      focus: ['c12', 'c21', 'c22', 'c23', 'sa', 'tc', 'u22', 'l22', 'rule'], states: { c22: 'pulse', sa: 'warn', tc: 'warn' },
+      flows: [{ edge: 'u22', label: '1', tone: 'info' }, { edge: 'l22', label: '1', tone: 'info' }], code: 'skip',
+      callout: { node: 'c22', text: '"a" ≠ "b" → max(↑, ←)', below: true } },
+    { title: 'The last "d" matches',
+      text: ['Row "d". Columns "a" and "b" mismatch and carry 1 forward.',
+        'At column "d" both strings end in <code>d</code>: <code>dp[2][2] + 1 = 2</code>. The diagonal is the <b>shared letter</b> joining the answer.'],
+      focus: ['c22', 'c31', 'c32', 'c33', 'sd', 'td', 'd33'], states: { c33: 'good', sd: 'pulse', td: 'pulse' },
+      flows: [{ edge: 'd33', label: '+1', tone: 'good' }], code: 'match' },
+    { title: 'Read the bottom-right cell',
+      text: ['<code>dp[m][n] = 2</code> covers both full strings. Time is O(m × n), one cell each. Space is O(m × n), or O(n) with two <b>rolling rows</b>.'],
+      focus: ['c33', 'ans', 'out'], states: { ans: 'good', c33: 'good' }, flows: [{ edge: 'out', tone: 'good' }],
+      metrics: [{ label: 'Time', value: 'O(m × n)', tone: 'good' }, { label: 'Space', value: 'O(m × n)', tone: 'info' }],
+      code: 'ret', takeaway: 'Two sequences → dp[i][j] over both prefixes; look at the last letters: match = diagonal + 1, else best of dropping one.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def longestCommonSubsequence(self, text1: str, text2: str) -> int:
+        m, n = len(text1), len(text2)
+        dp = [[0] * (n + 1) for _ in range(m + 1)]              #@init
+        for i in range(1, m + 1):                               #@loop
+            for j in range(1, n + 1):                           #@loop
+                if text1[i - 1] == text2[j - 1]:                #@match
+                    dp[i][j] = dp[i - 1][j - 1] + 1             #@match
+                else:                                           #@skip
+                    dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])  #@skip
+        return dp[m][n]                                         #@ret
+`,
+    ts: `
+function longestCommonSubsequence(text1: string, text2: string): number {
+  const m = text1.length, n = text2.length;
+  const dp: number[][] = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));   //@init
+  for (let i = 1; i <= m; i++) {                                //@loop
+    for (let j = 1; j <= n; j++) {                              //@loop
+      if (text1[i - 1] === text2[j - 1]) {                      //@match
+        dp[i][j] = dp[i - 1][j - 1] + 1;                        //@match
+      } else {                                                  //@skip
+        dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);        //@skip
+      }
+    }
+  }
+  return dp[m][n];                                              //@ret
+}
+`,
+    js: `
+var longestCommonSubsequence = function (text1, text2) {
+  const m = text1.length, n = text2.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));   //@init
+  for (let i = 1; i <= m; i++) {                                //@loop
+    for (let j = 1; j <= n; j++) {                              //@loop
+      if (text1[i - 1] === text2[j - 1]) {                      //@match
+        dp[i][j] = dp[i - 1][j - 1] + 1;                        //@match
+      } else {                                                  //@skip
+        dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);        //@skip
+      }
+    }
+  }
+  return dp[m][n];                                              //@ret
+};
+`,
+    java: `
+class Solution {
+    public int longestCommonSubsequence(String text1, String text2) {
+        int m = text1.length(), n = text2.length();
+        int[][] dp = new int[m + 1][n + 1];                     //@init
+        for (int i = 1; i <= m; i++) {                          //@loop
+            for (int j = 1; j <= n; j++) {                      //@loop
+                if (text1.charAt(i - 1) == text2.charAt(j - 1)) {   //@match
+                    dp[i][j] = dp[i - 1][j - 1] + 1;            //@match
+                } else {                                        //@skip
+                    dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);   //@skip
+                }
+            }
+        }
+        return dp[m][n];                                        //@ret
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'text1 = "xay", text2 = "axy". What does dp[3][3] hold?',
+      options: ['1', '3', '0', '2'],
+      answer: 3, why: '"ay" or "xy" are shared in order; "xay" vs "axy" cannot keep all three. Each match adds 1 along a diagonal.' },
+    { q: 'At dp[i][j] the last letters differ. Why is max(dp[i−1][j], dp[i][j−1]) safe?',
+      options: ['Both letters can never be in any common subsequence', 'At least one of the two letters is not the last letter of the LCS, so dropping it loses nothing', 'Because the diagonal is always smaller', 'Because the strings are sorted'],
+      answer: 1, why: 'Different last letters cannot both end the same common subsequence. Try dropping each one and keep the better result.' },
+  ],
+  readMore: [{ title: 'Longest Common Subsequence', url: 'https://leetcode.com/problems/longest-common-subsequence/' }],
+});
