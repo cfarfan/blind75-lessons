@@ -413,3 +413,137 @@ public class Solution {
   ],
   readMore: [{ title: 'Linked List Cycle', url: 'https://leetcode.com/problems/linked-list-cycle/' }],
 });
+
+window.LESSONS.push({
+  id: 'remove-nth-node-from-end-of-list',
+  step: 4,
+  title: 'Remove Nth Node From End of List: keep a gap of n',
+  summary: 'Delete the n-th node from the end in one pass: send a fast pointer n + 1 nodes ahead, then move both until fast falls off; slow stops right before the target.',
+  height: 400,
+  nodes: [
+    { id: 'dummy', label: 'dummy', kind: 'cell', x: 100, y: 150, w: 90, appear: 1 },
+    { id: 'c0', label: '4', kind: 'cell', x: 230, y: 150, w: 56 },
+    { id: 'c1', label: '9', kind: 'cell', x: 350, y: 150, w: 56 },
+    { id: 'c2', label: '2', kind: 'cell', x: 470, y: 150, w: 56 },
+    { id: 'c3', label: '7', kind: 'cell', x: 590, y: 150, w: 56 },
+    { id: 'c4', label: '5', kind: 'cell', x: 710, y: 150, w: 56 },
+    { id: 'nul', label: 'null', kind: 'cell', x: 840, y: 150, w: 70 },
+    { id: 'ptr', label: 'pointers', sub: 'n = 2', kind: 'note', x: 470, y: 330, w: 280 },
+  ],
+  edges: [
+    { id: 'ed', from: 'dummy', to: 'c0', appear: 1 },
+    { id: 'e01', from: 'c0', to: 'c1' },
+    { id: 'e12', from: 'c1', to: 'c2' },
+    { id: 'e23', from: 'c2', to: 'c3', hide: 3 },
+    { id: 'e34', from: 'c3', to: 'c4' },
+    { id: 'e4n', from: 'c4', to: 'nul' },
+    { id: 'skip', from: 'c2', to: 'c4', bend: 50, appear: 3 },
+  ],
+  steps: [
+    { title: 'Remove the 2nd node from the end',
+      text: ['List <code>4 → 9 → 2 → 7 → 5</code>, <code>n = 2</code>. Counting from the end, node 2 is 7: unlink it and return the head.',
+        'The easy way walks twice: once to count 5 nodes, again to stop on the 3rd node, the one before the target. The follow-up asks for <b>one pass</b>.'],
+      focus: ['c0', 'c1', 'c2', 'c3', 'c4', 'nul', 'e01', 'e12', 'e23', 'e34', 'e4n', 'ptr'], states: { c3: 'warn' },
+      metrics: [{ label: 'Count, then walk', value: '2 passes', tone: 'warn' }, { label: 'Gap of n', value: '1 pass', tone: 'good' }] },
+    { title: 'Fast gets a head start of n + 1',
+      text: ['Put a <b>dummy</b> before the head, so even the head has a node before it. Both pointers start there.',
+        'Move <code>fast</code> 3 steps (<code>n + 1</code>): dummy → 4 → 9 → 2. Now <code>n</code> nodes sit between slow and fast.'],
+      focus: ['dummy', 'c0', 'c1', 'c2', 'ed', 'e01', 'e12', 'ptr'], states: { dummy: 'pulse', c2: 'warn' },
+      flows: [{ edge: 'ed', label: 'fast', tone: 'warn' }, { edge: 'e01', tone: 'warn', delay: 0.6 }, { edge: 'e12', tone: 'warn', delay: 1.2 }],
+      subs: { ptr: 'slow = dummy, fast = 2' },
+      callout: [{ node: 'dummy', text: 'slow', below: true }, { node: 'c2', text: 'fast', below: true }],
+      code: ['init', 'ahead'] },
+    { title: 'Move both until fast falls off',
+      text: ['Now step both together. The gap never changes, so when <code>fast</code> reaches <code>null</code>, <code>slow</code> is exactly <b>n + 1 from the end</b>.',
+        'Three moves: slow goes to 2, fast goes 7 → 5 → null.'],
+      focus: ['dummy', 'c0', 'c1', 'c2', 'c3', 'c4', 'nul', 'ed', 'e01', 'e12', 'e23', 'e34', 'e4n', 'ptr'], states: { c2: 'pulse', nul: 'warn' },
+      flows: [{ edge: 'ed', label: 'slow', tone: 'info' }, { edge: 'e01', tone: 'info', delay: 0.6 }, { edge: 'e12', tone: 'info', delay: 1.2 },
+        { edge: 'e23', label: 'fast', tone: 'warn' }, { edge: 'e34', tone: 'warn', delay: 0.6 }, { edge: 'e4n', tone: 'warn', delay: 1.2 }],
+      subs: { ptr: 'slow = 2, fast = null' },
+      callout: [{ node: 'c2', text: 'slow', below: true }, { node: 'nul', text: 'fast', below: true }],
+      code: ['walk'] },
+    { title: 'Skip the target',
+      text: ['<code>slow.next</code> is 7, the target. <b>Unlink</b> it: <code>slow.next = slow.next.next</code>, so 2 now points to 5.',
+        'Return <code>dummy.next</code>: <code>4 → 9 → 2 → 5</code>.'],
+      focus: ['c0', 'c1', 'c2', 'c3', 'c4', 'nul', 'e01', 'e12', 'skip', 'e4n', 'ptr'], states: { c3: 'bad', c2: 'good', c4: 'good' },
+      flows: [{ edge: 'skip', tone: 'good' }],
+      subs: { ptr: 'slow.next = slow.next.next' }, code: ['cut', 'ret'] },
+    { title: 'One pass, two pointers',
+      text: ['Fast walks the list once and slow follows: O(L) time for a list of L nodes, O(1) memory.',
+        'The dummy covers the edge case where the head itself is removed. The <b>gap</b> turns "from the end" into "from the start".'],
+      states: { c2: 'good', c4: 'good' },
+      metrics: [{ label: 'Time', value: 'O(L)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'good' }],
+      code: ['ahead', 'walk'], takeaway: 'N-th from the end: give fast a head start, move both, and slow stops right before the target.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def removeNthFromEnd(self, head: Optional[ListNode], n: int) -> Optional[ListNode]:
+        dummy = ListNode(0, head)          #@init
+        slow = fast = dummy                #@init
+        for _ in range(n + 1):             #@ahead
+            fast = fast.next               #@ahead
+        while fast:                        #@walk
+            slow = slow.next               #@walk
+            fast = fast.next               #@walk
+        slow.next = slow.next.next         #@cut
+        return dummy.next                  #@ret
+`,
+    ts: `
+function removeNthFromEnd(head: ListNode | null, n: number): ListNode | null {
+  const dummy = new ListNode(0, head);                //@init
+  let slow = dummy, fast: ListNode | null = dummy;    //@init
+  for (let i = 0; i <= n; i++) {                      //@ahead
+    fast = fast!.next;                                //@ahead
+  }
+  while (fast) {                                      //@walk
+    slow = slow.next!;                                //@walk
+    fast = fast.next;                                 //@walk
+  }
+  slow.next = slow.next!.next;                        //@cut
+  return dummy.next;                                  //@ret
+}
+`,
+    js: `
+var removeNthFromEnd = function (head, n) {
+  const dummy = new ListNode(0, head);   //@init
+  let slow = dummy, fast = dummy;        //@init
+  for (let i = 0; i <= n; i++) {         //@ahead
+    fast = fast.next;                    //@ahead
+  }
+  while (fast) {                         //@walk
+    slow = slow.next;                    //@walk
+    fast = fast.next;                    //@walk
+  }
+  slow.next = slow.next.next;            //@cut
+  return dummy.next;                     //@ret
+};
+`,
+    java: `
+class Solution {
+    public ListNode removeNthFromEnd(ListNode head, int n) {
+        ListNode dummy = new ListNode(0, head);   //@init
+        ListNode slow = dummy, fast = dummy;      //@init
+        for (int i = 0; i <= n; i++) {            //@ahead
+            fast = fast.next;                     //@ahead
+        }
+        while (fast != null) {                    //@walk
+            slow = slow.next;                     //@walk
+            fast = fast.next;                     //@walk
+        }
+        slow.next = slow.next.next;               //@cut
+        return dummy.next;                        //@ret
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'List 1 → 2 → 3 with n = 3, so the head must go. Where does slow stop?',
+      options: ['On node 1', 'On the dummy, so dummy.next becomes 2', 'On node 3', 'Nowhere: fast runs off the list and the code crashes'],
+      answer: 1, why: 'Fast takes 4 steps and lands on null, so the while loop never runs. Slow is still on the dummy, the node before the head. That is why the dummy exists.' },
+    { q: 'Why does fast go n + 1 steps ahead, not n?',
+      options: ['To skip over the dummy node', 'So fast ends on the last node instead of null', 'So slow stops on the node before the target, whose next pointer you must change', 'It makes no difference'],
+      answer: 2, why: 'To unlink a node you change the pointer of the node before it. One extra step of gap parks slow there.' },
+  ],
+  readMore: [{ title: 'Remove Nth Node From End of List', url: 'https://leetcode.com/problems/remove-nth-node-from-end-of-list/' }],
+});
