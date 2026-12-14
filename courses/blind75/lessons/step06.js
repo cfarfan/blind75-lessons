@@ -941,3 +941,196 @@ class Solution {
   ],
   readMore: [{ title: 'Binary Tree Maximum Path Sum', url: 'https://leetcode.com/problems/binary-tree-maximum-path-sum/' }],
 });
+
+window.LESSONS.push({
+  id: 'serialize-and-deserialize-binary-tree',
+  step: 6,
+  title: 'Serialize and Deserialize Binary Tree: preorder with null markers',
+  summary: 'Turn a tree into a string and back. Writing a marker for every empty child makes a plain preorder list unambiguous, and reading it back in the same order rebuilds the tree in O(n).',
+  height: 520,
+  groups: [
+    { id: 'gorig', label: 'root', x: 40, y: 20, w: 400, h: 330 },
+    { id: 'gnew', label: 'deserialize(data)', x: 520, y: 20, w: 400, h: 330, appear: 3 },
+    { id: 'gdata', label: 'data', x: 150, y: 385, w: 660, h: 115, appear: 1 },
+  ],
+  nodes: [
+    { id: 'o7', label: '7', kind: 'cell', x: 240, y: 90, w: 60 },
+    { id: 'o2', label: '2', kind: 'cell', x: 150, y: 200, w: 60 },
+    { id: 'o5', label: '5', kind: 'cell', x: 330, y: 200, w: 60 },
+    { id: 'o9', label: '9', kind: 'cell', x: 210, y: 305, w: 60 },
+    { id: 'd7', label: '7', kind: 'cell', x: 720, y: 90, w: 60, appear: 3 },
+    { id: 'd2', label: '2', kind: 'cell', x: 630, y: 200, w: 60, appear: 3 },
+    { id: 'd5', label: '5', kind: 'cell', x: 810, y: 200, w: 60, appear: 4 },
+    { id: 'd9', label: '9', kind: 'cell', x: 690, y: 305, w: 60, appear: 4 },
+    { id: 's0', label: '7', tag: '0', kind: 'cell', x: 200, y: 450, w: 56, appear: 1 },
+    { id: 's1', label: '2', tag: '1', kind: 'cell', x: 270, y: 450, w: 56, appear: 1 },
+    { id: 's2', label: '#', tag: '2', kind: 'cell', x: 340, y: 450, w: 56, appear: 1 },
+    { id: 's3', label: '9', tag: '3', kind: 'cell', x: 410, y: 450, w: 56, appear: 2 },
+    { id: 's4', label: '#', tag: '4', kind: 'cell', x: 480, y: 450, w: 56, appear: 2 },
+    { id: 's5', label: '#', tag: '5', kind: 'cell', x: 550, y: 450, w: 56, appear: 2 },
+    { id: 's6', label: '5', tag: '6', kind: 'cell', x: 620, y: 450, w: 56, appear: 2 },
+    { id: 's7', label: '#', tag: '7', kind: 'cell', x: 690, y: 450, w: 56, appear: 2 },
+    { id: 's8', label: '#', tag: '8', kind: 'cell', x: 760, y: 450, w: 56, appear: 2 },
+    { id: 'amb', label: 'Values only', sub: '7, 2, 9, 5: is 9 left or right of 2? 14 shapes fit', kind: 'note', x: 720, y: 190, w: 280, hide: 1 },
+  ],
+  edges: [
+    { id: 'o72', from: 'o7', to: 'o2' }, { id: 'o75', from: 'o7', to: 'o5' }, { id: 'o29', from: 'o2', to: 'o9' },
+    { id: 'd72', from: 'd7', to: 'd2', appear: 3 }, { id: 'd75', from: 'd7', to: 'd5', appear: 4 }, { id: 'd29', from: 'd2', to: 'd9', appear: 4 },
+  ],
+  steps: [
+    { title: 'The question: a string that keeps the shape',
+      text: ['Write <code>serialize</code> to turn a tree into a string and <code>deserialize</code> to rebuild the exact same tree from it.',
+        'Values alone are not enough. The preorder <code>7, 2, 9, 5</code> does not say whether <code>9</code> is the left or the right child of <code>2</code>: <b>14</b> different trees share it.'],
+      focus: ['gorig', 'o7', 'o2', 'o5', 'o9', 'amb'],
+      metrics: [{ label: 'Nodes', value: '4' }, { label: 'Trees with preorder 7 2 9 5', value: '14', tone: 'bad' }] },
+    { title: 'Serialize: preorder, plus # for every empty child',
+      text: ['Walk in <b>preorder</b>: write the node, then its left subtree, then its right.',
+        'Write <code>7</code>, then <code>2</code>. Node 2 has no left child, so write <code>#</code>. That marker is what pins <code>9</code> to the right side later.'],
+      focus: ['o7', 'o2', 'o72', 's0', 's1', 's2', 'gdata'], states: { o7: 'good', o2: 'good', s2: 'warn' },
+      code: ['sval', 'snull'] },
+    { title: 'The whole tree in 9 tokens',
+      text: ['Then <code>9</code> and its two empty children <code>#, #</code>, then <code>5, #, #</code>.',
+        'The string is <code>"7,2,#,9,#,#,5,#,#"</code>. A tree with <code>n</code> nodes always has <code>n + 1</code> <b>null markers</b>: 4 nodes, 5 markers.'],
+      focus: ['o9', 'o5', 'o29', 'o75', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 'gdata'],
+      states: { o7: 'good', o2: 'good', o9: 'good', o5: 'good', s2: 'warn', s4: 'warn', s5: 'warn', s7: 'warn', s8: 'warn' },
+      code: ['sval', 'snull', 'join'] },
+    { title: 'Deserialize: read in the same order',
+      text: ['Split the string and read the tokens one by one with the <b>same recursion</b>: a value makes a node, then builds its left child, then its right.',
+        '<code>7</code> is the root, <code>2</code> its left child, and <code>#</code> tells us 2\'s left is empty: return null right away.'],
+      focus: ['s0', 's1', 's2', 'd7', 'd2', 'd72', 'gnew'], states: { s0: 'pulse', s1: 'pulse', s2: 'warn', d7: 'good', d2: 'good' },
+      callout: { node: 'd2', text: '# → None: 2 has no left child', below: true },
+      code: ['split', 'read', 'dnull', 'dval'] },
+    { title: '9 lands on the right, then 5',
+      text: ['The next token, <code>9</code>, is now 2\'s right child; two <code>#</code> close it. Back at 7, <code>5</code> becomes the right child and two more <code>#</code> close it.',
+        'Every token is used exactly once, and the rebuilt tree <b>matches</b> the original.'],
+      focus: ['s3', 's4', 's5', 's6', 's7', 's8', 'd9', 'd5', 'd29', 'd75', 'gnew'],
+      states: { d7: 'good', d2: 'good', d9: 'good', d5: 'good', s3: 'pulse', s6: 'pulse' },
+      code: ['read', 'dnull', 'dval'] },
+    { title: 'Linear both ways',
+      text: ['Each node and each marker is written once and read once: O(n) time both ways. The string holds <code>2n + 1</code> tokens, and the recursion uses the tree height.'],
+      states: { o7: 'good', o2: 'good', o9: 'good', o5: 'good', d7: 'good', d2: 'good', d9: 'good', d5: 'good' },
+      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(n)', tone: 'info' }],
+      code: ['sval', 'snull', 'read', 'dnull', 'dval'], takeaway: 'Record the empty children too, and read back in the order you wrote.' },
+  ],
+  code: {
+    py: `
+class Codec:
+    def serialize(self, root: Optional[TreeNode]) -> str:
+        out = []
+        def walk(node: Optional[TreeNode]) -> None:
+            if node is None:                 #@snull
+                out.append('#')              #@snull
+                return                       #@snull
+            out.append(str(node.val))        #@sval
+            walk(node.left)                  #@sval
+            walk(node.right)                 #@sval
+        walk(root)
+        return ','.join(out)                 #@join
+
+    def deserialize(self, data: str) -> Optional[TreeNode]:
+        tokens = iter(data.split(','))       #@split
+        def build() -> Optional[TreeNode]:
+            t = next(tokens)                 #@read
+            if t == '#':                     #@dnull
+                return None                  #@dnull
+            node = TreeNode(int(t))          #@dval
+            node.left = build()              #@dval
+            node.right = build()             #@dval
+            return node                      #@dval
+        return build()
+`,
+    ts: `
+function serialize(root: TreeNode | null): string {
+  const out: string[] = [];
+  const walk = (node: TreeNode | null): void => {
+    if (node === null) { out.push('#'); return; }  //@snull
+    out.push(String(node.val));                     //@sval
+    walk(node.left);                                //@sval
+    walk(node.right);                               //@sval
+  };
+  walk(root);
+  return out.join(',');                             //@join
+}
+
+function deserialize(data: string): TreeNode | null {
+  const tokens = data.split(',');                   //@split
+  let i = 0;                                        //@split
+  const build = (): TreeNode | null => {
+    const t = tokens[i++];                          //@read
+    if (t === '#') return null;                     //@dnull
+    const node = new TreeNode(Number(t));           //@dval
+    node.left = build();                            //@dval
+    node.right = build();                           //@dval
+    return node;                                    //@dval
+  };
+  return build();
+}
+`,
+    js: `
+var serialize = function (root) {
+  const out = [];
+  const walk = (node) => {
+    if (node === null) { out.push('#'); return; }  //@snull
+    out.push(String(node.val));                     //@sval
+    walk(node.left);                                //@sval
+    walk(node.right);                               //@sval
+  };
+  walk(root);
+  return out.join(',');                             //@join
+};
+
+var deserialize = function (data) {
+  const tokens = data.split(',');                   //@split
+  let i = 0;                                        //@split
+  const build = () => {
+    const t = tokens[i++];                          //@read
+    if (t === '#') return null;                     //@dnull
+    const node = new TreeNode(Number(t));           //@dval
+    node.left = build();                            //@dval
+    node.right = build();                           //@dval
+    return node;                                    //@dval
+  };
+  return build();
+};
+`,
+    java: `
+public class Codec {
+    public String serialize(TreeNode root) {
+        StringBuilder sb = new StringBuilder();
+        walk(root, sb);
+        return sb.substring(0, sb.length() - 1);           //@join
+    }
+
+    private void walk(TreeNode node, StringBuilder sb) {
+        if (node == null) { sb.append("#,"); return; }     //@snull
+        sb.append(node.val).append(',');                    //@sval
+        walk(node.left, sb);                                //@sval
+        walk(node.right, sb);                               //@sval
+    }
+
+    public TreeNode deserialize(String data) {
+        Deque<String> tokens = new ArrayDeque<>(Arrays.asList(data.split(","))); //@split
+        return build(tokens);
+    }
+
+    private TreeNode build(Deque<String> tokens) {
+        String t = tokens.poll();                           //@read
+        if (t.equals("#")) return null;                     //@dnull
+        TreeNode node = new TreeNode(Integer.parseInt(t));  //@dval
+        node.left = build(tokens);                          //@dval
+        node.right = build(tokens);                         //@dval
+        return node;                                        //@dval
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'Deserialize "3,#,8,#,#" with this scheme. What tree do you get?',
+      options: ['3 with left child 8', '3 with right child 8', '8 with left child 3', 'Just 3; the rest is ignored'],
+      answer: 1, why: 'After 3, the next token is 3\'s left child: # means empty. The following 8 is therefore its right child, closed by two #.' },
+    { q: 'A tree has 10 nodes. How many # markers does its serialized string contain?',
+      options: ['10', '20', 'It depends on the shape', '11'],
+      answer: 3, why: 'Ten nodes have 20 child slots. Nine are filled (every node but the root is someone\'s child), so 11 are empty, whatever the shape.' },
+  ],
+  readMore: [{ title: 'Serialize and Deserialize Binary Tree', url: 'https://leetcode.com/problems/serialize-and-deserialize-binary-tree/' }],
+});
