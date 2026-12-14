@@ -120,3 +120,162 @@ class Solution {
   ],
   readMore: [{ title: 'Reverse Linked List', url: 'https://leetcode.com/problems/reverse-linked-list/' }],
 });
+
+window.LESSONS.push({
+  id: 'merge-two-sorted-lists',
+  step: 4,
+  title: 'Merge Two Sorted Lists: a dummy head and a tail pointer',
+  summary: 'Splice two sorted linked lists into one sorted list by always taking the smaller head, starting from a dummy node so the first append needs no special case.',
+  height: 470,
+  groups: [
+    { id: 'g1', label: 'list1', x: 140, y: 40, w: 360, h: 100 },
+    { id: 'g2', label: 'list2', x: 140, y: 170, w: 360, h: 100 },
+  ],
+  nodes: [
+    { id: 'a0', label: '1', kind: 'cell', x: 210, y: 100, w: 56 },
+    { id: 'a1', label: '4', kind: 'cell', x: 320, y: 100, w: 56 },
+    { id: 'a2', label: '6', kind: 'cell', x: 430, y: 100, w: 56 },
+    { id: 'b0', label: '2', kind: 'cell', x: 210, y: 230, w: 56 },
+    { id: 'b1', label: '3', kind: 'cell', x: 320, y: 230, w: 56 },
+    { id: 'b2', label: '7', kind: 'cell', x: 430, y: 230, w: 56 },
+    { id: 'cmp', label: 'compare heads', sub: 'list1: 1 vs list2: 2', kind: 'note', x: 730, y: 165, w: 250 },
+    { id: 'dummy', label: 'dummy', kind: 'cell', x: 110, y: 400, w: 90, appear: 1 },
+    { id: 'r0', label: '1', kind: 'cell', x: 230, y: 400, w: 56, appear: 1 },
+    { id: 'r1', label: '2', kind: 'cell', x: 340, y: 400, w: 56, appear: 2 },
+    { id: 'r2', label: '3', kind: 'cell', x: 450, y: 400, w: 56, appear: 2 },
+    { id: 'r3', label: '4', kind: 'cell', x: 560, y: 400, w: 56, appear: 3 },
+    { id: 'r4', label: '6', kind: 'cell', x: 670, y: 400, w: 56, appear: 3 },
+    { id: 'r5', label: '7', kind: 'cell', x: 780, y: 400, w: 56, appear: 4 },
+  ],
+  edges: [
+    { id: 'a01', from: 'a0', to: 'a1' },
+    { id: 'a12', from: 'a1', to: 'a2' },
+    { id: 'b01', from: 'b0', to: 'b1' },
+    { id: 'b12', from: 'b1', to: 'b2' },
+    { id: 'm0', from: 'dummy', to: 'r0', appear: 1 },
+    { id: 'm1', from: 'r0', to: 'r1', appear: 2 },
+    { id: 'm2', from: 'r1', to: 'r2', appear: 2 },
+    { id: 'm3', from: 'r2', to: 'r3', appear: 3 },
+    { id: 'm4', from: 'r3', to: 'r4', appear: 3 },
+    { id: 'm5', from: 'r4', to: 'r5', appear: 4 },
+  ],
+  steps: [
+    { title: 'Two sorted lists, one sorted result',
+      text: ['<code>list1 = 1 → 4 → 6</code> and <code>list2 = 2 → 3 → 7</code> are sorted. Link their nodes into one sorted list and return its head.',
+        'Copying every value, sorting and building new nodes costs O(N log N) for N nodes, plus new memory. Both lists are <b>already sorted</b>, so the smallest remaining value is always one of the two heads.'],
+      focus: ['a0', 'a1', 'a2', 'b0', 'b1', 'b2', 'a01', 'a12', 'b01', 'b12', 'g1', 'g2'],
+      metrics: [{ label: 'Copy + sort', value: 'O(N log N)', tone: 'bad' }, { label: 'Merge', value: 'O(N)', tone: 'good' }] },
+    { title: 'Start from a dummy, take the smaller head',
+      text: ['Make a <b>dummy</b> node and a <code>tail</code> pointer on it. The first append is then like every other one.',
+        'Compare heads: 1 vs 2. Take 1: <code>tail.next = list1</code>, move <code>list1</code> to 4, move <code>tail</code> to 1.'],
+      focus: ['a0', 'a1', 'a2', 'b0', 'b1', 'b2', 'cmp', 'dummy', 'r0', 'm0'], states: { a0: 'pulse', r0: 'pulse' },
+      flows: [{ edge: 'm0', label: '1', tone: 'info' }],
+      subs: { cmp: '1 vs 2 → take 1' }, code: ['init', 'loop', 'cmp', 'take1', 'adv'] },
+    { title: 'list2 wins twice',
+      text: ['4 vs 2: take 2. 4 vs 3: take 3. Each time <code>tail.next</code> points at the taken node and <code>tail</code> moves onto it.',
+        'Nothing is copied: you only <b>relink</b> existing nodes.'],
+      focus: ['a1', 'a2', 'b2', 'cmp', 'dummy', 'r0', 'r1', 'r2', 'm0', 'm1', 'm2'], states: { r2: 'pulse' },
+      flows: [{ edge: 'm1', label: '2', tone: 'info' }, { edge: 'm2', label: '3', tone: 'info', delay: 0.9 }],
+      subs: { cmp: '4 vs 3 → take 3' }, code: ['cmp', 'take2', 'adv'] },
+    { title: 'list1 wins twice and runs out',
+      text: ['4 vs 7: take 4. 6 vs 7: take 6. Now <code>list1</code> is null, so the loop <b>stops</b>.',
+        '7 is still waiting in <code>list2</code>.'],
+      focus: ['b2', 'cmp', 'dummy', 'r0', 'r1', 'r2', 'r3', 'r4', 'm0', 'm1', 'm2', 'm3', 'm4'], states: { r4: 'pulse' },
+      flows: [{ edge: 'm3', label: '4', tone: 'info' }, { edge: 'm4', label: '6', tone: 'info', delay: 0.9 }],
+      subs: { cmp: '6 vs 7 → take 6; list1 empty' }, code: ['loop', 'cmp', 'take1', 'adv'] },
+    { title: 'Attach the rest, skip the dummy',
+      text: ['Whatever is left is sorted and larger than everything taken, so attach it in one move: <code>tail.next = list2</code>.',
+        'Return <code>dummy.next</code>, the real head: 1. The <b>dummy</b> was scaffolding.'],
+      focus: ['dummy', 'r0', 'r1', 'r2', 'r3', 'r4', 'r5', 'm0', 'm1', 'm2', 'm3', 'm4', 'm5'],
+      states: { r0: 'good', r1: 'good', r2: 'good', r3: 'good', r4: 'good', r5: 'good' },
+      flows: [{ edge: 'm5', tone: 'good' }],
+      callout: { node: 'r0', text: 'return dummy.next', below: true }, code: ['rest', 'ret'] },
+    { title: 'Linear, in place',
+      text: ['Every node is taken once: O(n + m) time. Only the dummy and a few pointers are new: O(1) extra memory.',
+        'The same merge step is the heart of <b>merge sort</b> and of Merge k Sorted Lists.'],
+      states: { dummy: 'good' },
+      metrics: [{ label: 'Time', value: 'O(n + m)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'good' }],
+      code: ['init', 'ret'], takeaway: 'Building a list node by node? Start from a dummy and keep a tail pointer; return dummy.next.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def mergeTwoLists(self, list1: Optional[ListNode], list2: Optional[ListNode]) -> Optional[ListNode]:
+        dummy = tail = ListNode()          #@init
+        while list1 and list2:             #@loop
+            if list1.val <= list2.val:     #@cmp
+                tail.next = list1          #@take1
+                list1 = list1.next         #@take1
+            else:
+                tail.next = list2          #@take2
+                list2 = list2.next         #@take2
+            tail = tail.next               #@adv
+        tail.next = list1 or list2         #@rest
+        return dummy.next                  #@ret
+`,
+    ts: `
+function mergeTwoLists(list1: ListNode | null, list2: ListNode | null): ListNode | null {
+  const dummy = new ListNode();      //@init
+  let tail = dummy;                  //@init
+  while (list1 && list2) {           //@loop
+    if (list1.val <= list2.val) {    //@cmp
+      tail.next = list1;             //@take1
+      list1 = list1.next;            //@take1
+    } else {
+      tail.next = list2;             //@take2
+      list2 = list2.next;            //@take2
+    }
+    tail = tail.next!;               //@adv
+  }
+  tail.next = list1 ?? list2;        //@rest
+  return dummy.next;                 //@ret
+}
+`,
+    js: `
+var mergeTwoLists = function (list1, list2) {
+  const dummy = new ListNode();      //@init
+  let tail = dummy;                  //@init
+  while (list1 && list2) {           //@loop
+    if (list1.val <= list2.val) {    //@cmp
+      tail.next = list1;             //@take1
+      list1 = list1.next;            //@take1
+    } else {
+      tail.next = list2;             //@take2
+      list2 = list2.next;            //@take2
+    }
+    tail = tail.next;                //@adv
+  }
+  tail.next = list1 ?? list2;        //@rest
+  return dummy.next;                 //@ret
+};
+`,
+    java: `
+class Solution {
+    public ListNode mergeTwoLists(ListNode list1, ListNode list2) {
+        ListNode dummy = new ListNode(), tail = dummy;      //@init
+        while (list1 != null && list2 != null) {            //@loop
+            if (list1.val <= list2.val) {                   //@cmp
+                tail.next = list1;                          //@take1
+                list1 = list1.next;                         //@take1
+            } else {
+                tail.next = list2;                          //@take2
+                list2 = list2.next;                         //@take2
+            }
+            tail = tail.next;                               //@adv
+        }
+        tail.next = list1 != null ? list1 : list2;          //@rest
+        return dummy.next;                                  //@ret
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'What does the dummy node buy you?',
+      options: ['It makes each comparison faster', 'It stores the length of the result', 'The first append works like every other one, with no "is the result empty?" check', 'It keeps the input lists unchanged'],
+      answer: 2, why: 'Without a dummy, the first node needs special handling to set the head. A dummy gives tail a place to start; the answer is dummy.next.' },
+    { q: 'list1 = 2 → 9, list2 = 3 → 4 → 5. When the loop ends, what does tail.next = list1 or list2 attach?',
+      options: ['Nothing: both lists are empty', '9', '4 → 5', '5'],
+      answer: 1, why: 'The loop takes 2, 3, 4, 5 and stops when list2 runs out. 9 is left in list1 and is attached in one move.' },
+  ],
+  readMore: [{ title: 'Merge Two Sorted Lists', url: 'https://leetcode.com/problems/merge-two-sorted-lists/' }],
+});
