@@ -519,3 +519,131 @@ class Solution {
   ],
   readMore: [{ title: 'Longest Increasing Subsequence', url: 'https://leetcode.com/problems/longest-increasing-subsequence/' }],
 });
+
+window.LESSONS.push({
+  id: 'unique-paths',
+  step: 12,
+  title: 'Unique Paths: every cell = paths from above + paths from the left',
+  summary: 'How many right/down paths cross an m × n grid? Each cell is reached only from above or from the left, so a 2-D table adds them up in O(m × n).',
+  height: 460,
+  groups: [{ id: 'g-dp', label: 'dp[r][c]: paths to cell (r, c)', x: 210, y: 40, w: 480, h: 330 }],
+  nodes: [
+    { id: 'q00', label: '·', tag: '0,0', kind: 'cell', x: 270, y: 110, w: 64, hide: 1 },
+    { id: 'q01', label: '·', tag: '0,1', kind: 'cell', x: 390, y: 110, w: 64, hide: 1 },
+    { id: 'q02', label: '·', tag: '0,2', kind: 'cell', x: 510, y: 110, w: 64, hide: 1 },
+    { id: 'q03', label: '·', tag: '0,3', kind: 'cell', x: 630, y: 110, w: 64, hide: 1 },
+    { id: 'q10', label: '·', tag: '1,0', kind: 'cell', x: 270, y: 210, w: 64, hide: 1 },
+    { id: 'q11', label: '·', tag: '1,1', kind: 'cell', x: 390, y: 210, w: 64, hide: 2 },
+    { id: 'q12', label: '·', tag: '1,2', kind: 'cell', x: 510, y: 210, w: 64, hide: 2 },
+    { id: 'q13', label: '·', tag: '1,3', kind: 'cell', x: 630, y: 210, w: 64, hide: 2 },
+    { id: 'q20', label: '·', tag: '2,0', kind: 'cell', x: 270, y: 310, w: 64, hide: 1 },
+    { id: 'q21', label: '·', tag: '2,1', kind: 'cell', x: 390, y: 310, w: 64, hide: 3 },
+    { id: 'q22', label: '·', tag: '2,2', kind: 'cell', x: 510, y: 310, w: 64, hide: 3 },
+    { id: 'q23', label: '·', tag: '2,3', kind: 'cell', x: 630, y: 310, w: 64, hide: 3 },
+    { id: 'r00', label: '1', tag: '0,0', kind: 'cell', x: 270, y: 110, w: 64, appear: 1 },
+    { id: 'r01', label: '1', tag: '0,1', kind: 'cell', x: 390, y: 110, w: 64, appear: 1 },
+    { id: 'r02', label: '1', tag: '0,2', kind: 'cell', x: 510, y: 110, w: 64, appear: 1 },
+    { id: 'r03', label: '1', tag: '0,3', kind: 'cell', x: 630, y: 110, w: 64, appear: 1 },
+    { id: 'r10', label: '1', tag: '1,0', kind: 'cell', x: 270, y: 210, w: 64, appear: 1 },
+    { id: 'r20', label: '1', tag: '2,0', kind: 'cell', x: 270, y: 310, w: 64, appear: 1 },
+    { id: 'r11', label: '2', tag: '1,1', kind: 'cell', x: 390, y: 210, w: 64, appear: 2 },
+    { id: 'r12', label: '3', tag: '1,2', kind: 'cell', x: 510, y: 210, w: 64, appear: 2 },
+    { id: 'r13', label: '4', tag: '1,3', kind: 'cell', x: 630, y: 210, w: 64, appear: 2 },
+    { id: 'r21', label: '3', tag: '2,1', kind: 'cell', x: 390, y: 310, w: 64, appear: 3 },
+    { id: 'r22', label: '6', tag: '2,2', kind: 'cell', x: 510, y: 310, w: 64, appear: 3 },
+    { id: 'r23', label: '10', tag: '2,3', kind: 'cell', x: 630, y: 310, w: 64, appear: 3 },
+    { id: 'rule', label: 'Moves', sub: 'only → or ↓', kind: 'note', x: 105, y: 210, w: 160 },
+    { id: 'ans', label: 'answer', sub: 'dp[2][3] = 10', kind: 'metric', icon: 'check', x: 835, y: 310, w: 170, appear: 4 },
+  ],
+  edges: [
+    { id: 'a11', from: 'r01', to: 'r11', appear: 2, hide: 3 },
+    { id: 'b11', from: 'r10', to: 'r11', appear: 2, hide: 3 },
+    { id: 'a23', from: 'r13', to: 'r23', appear: 3, hide: 4 },
+    { id: 'b23', from: 'r22', to: 'r23', appear: 3, hide: 4 },
+    { id: 'out', from: 'r23', to: 'ans', appear: 4 },
+  ],
+  steps: [
+    { title: 'The question: how many routes across a 3 × 4 grid?',
+      text: ['A robot starts at the top-left cell of a grid with <code>m = 3</code> rows and <code>n = 4</code> columns. It moves only right or down. How many different routes reach the bottom-right cell?',
+        'Walking every route by <b>recursion</b> branches twice per move: exponential without remembering results.'],
+      focus: ['g-dp', 'q00', 'q23', 'rule'], states: { q00: 'pulse', q23: 'good' },
+      metrics: [{ label: 'Try every route', value: 'O(2^(m+n))', tone: 'bad' }] },
+    { title: 'The edges have exactly one route',
+      text: ['Let <b>dp[r][c]</b> be the number of routes to cell <code>(r, c)</code>.',
+        'Cells in the top row can only be reached by going right all the way; cells in the left column by going down all the way. So they all start at <code>1</code>.'],
+      focus: ['r00', 'r01', 'r02', 'r03', 'r10', 'r20'], states: { r00: 'good', r01: 'good', r02: 'good', r03: 'good', r10: 'good', r20: 'good' }, code: 'init' },
+    { title: 'Add the cell above and the cell to the left',
+      text: ['Every route into <code>(r, c)</code> arrives from above or from the left, never both. So <code>dp[r][c] = dp[r−1][c] + dp[r][c−1]</code>.',
+        '<code>(1, 1)</code>: <code>1 + 1 = 2</code>. Then <code>(1, 2) = 1 + 2 = 3</code> and <code>(1, 3) = 1 + 3 = 4</code>. Filling <b>row by row</b> means both inputs are ready.'],
+      focus: ['r01', 'r10', 'r11', 'r12', 'r13', 'a11', 'b11'], states: { r11: 'pulse' },
+      flows: [{ edge: 'a11', label: '1', tone: 'info' }, { edge: 'b11', label: '1', tone: 'info' }], code: ['loop', 'add'],
+      callout: { node: 'r13', text: '2 → 3 → 4 along row 1', below: false } },
+    { title: 'The last row reaches 10',
+      text: ['Row 2: <code>(2, 1) = 2 + 1 = 3</code>, <code>(2, 2) = 3 + 3 = 6</code>.',
+        'The corner <code>(2, 3)</code> adds <code>4</code> from above and <code>6</code> from the left: <b>10 routes</b>.'],
+      focus: ['r13', 'r21', 'r22', 'r23', 'a23', 'b23'], states: { r23: 'good' },
+      flows: [{ edge: 'a23', label: '4', tone: 'info' }, { edge: 'b23', label: '6', tone: 'info', delay: 0.3 }], code: 'add',
+      callout: { node: 'r23', text: '4 + 6 = 10', below: true } },
+    { title: 'Read the corner',
+      text: ['Return <code>dp[m−1][n−1] = 10</code>. Time is O(m × n): one addition per cell. Space is O(m × n), or O(n) if you keep a single <b>rolling row</b>.'],
+      focus: ['r23', 'ans', 'out'], states: { ans: 'good', r23: 'good' }, flows: [{ edge: 'out', tone: 'good' }],
+      metrics: [{ label: 'Time', value: 'O(m × n)', tone: 'good' }, { label: 'Space', value: 'O(m × n)', tone: 'info' }],
+      code: 'ret', takeaway: 'Grid path counting → dp[r][c] = sum of the cells you can arrive from; fill in an order that has them ready.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def uniquePaths(self, m: int, n: int) -> int:
+        dp = [[1] * n for _ in range(m)]                     #@init
+        for r in range(1, m):                                #@loop
+            for c in range(1, n):                            #@loop
+                dp[r][c] = dp[r - 1][c] + dp[r][c - 1]       #@add
+        return dp[m - 1][n - 1]                              #@ret
+`,
+    ts: `
+function uniquePaths(m: number, n: number): number {
+  const dp: number[][] = Array.from({ length: m }, () => new Array(n).fill(1));   //@init
+  for (let r = 1; r < m; r++) {                              //@loop
+    for (let c = 1; c < n; c++) {                            //@loop
+      dp[r][c] = dp[r - 1][c] + dp[r][c - 1];                //@add
+    }
+  }
+  return dp[m - 1][n - 1];                                   //@ret
+}
+`,
+    js: `
+var uniquePaths = function (m, n) {
+  const dp = Array.from({ length: m }, () => new Array(n).fill(1));   //@init
+  for (let r = 1; r < m; r++) {                              //@loop
+    for (let c = 1; c < n; c++) {                            //@loop
+      dp[r][c] = dp[r - 1][c] + dp[r][c - 1];                //@add
+    }
+  }
+  return dp[m - 1][n - 1];                                   //@ret
+};
+`,
+    java: `
+class Solution {
+    public int uniquePaths(int m, int n) {
+        int[][] dp = new int[m][n];                          //@init
+        for (int[] row : dp) Arrays.fill(row, 1);            //@init
+        for (int r = 1; r < m; r++) {                        //@loop
+            for (int c = 1; c < n; c++) {                    //@loop
+                dp[r][c] = dp[r - 1][c] + dp[r][c - 1];      //@add
+            }
+        }
+        return dp[m - 1][n - 1];                             //@ret
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'A 3 × 3 grid. How many right/down routes from corner to corner?',
+      options: ['4', '9', '6', '8'],
+      answer: 2, why: 'Rows fill as 1 1 1 / 1 2 3 / 1 3 6. Each cell adds the one above and the one to the left.' },
+    { q: 'Now one cell in the grid is a rock the robot cannot enter. What should the table hold for that cell?',
+      options: ['0, so it adds nothing to its neighbors', '1, like an edge cell', 'The sum as usual', '-1 to mark it'],
+      answer: 0, why: 'No route ends on a blocked cell, so its count is 0 and the cells after it simply add 0 from that side.' },
+  ],
+  readMore: [{ title: 'Unique Paths', url: 'https://leetcode.com/problems/unique-paths/' }],
+});
