@@ -481,3 +481,149 @@ class Solution {
   ],
   readMore: [{ title: 'Group Anagrams', url: 'https://leetcode.com/problems/group-anagrams/' }],
 });
+
+window.LESSONS.push({
+  id: 'top-k-frequent-elements',
+  step: 0,
+  title: 'Top K Frequent Elements: buckets indexed by count',
+  summary: 'Return the k values that appear most often. Count them, then drop each value into a bucket numbered by its count and read the buckets from the top: O(n), no sorting.',
+  height: 500,
+  groups: [
+    { id: 'arr', label: 'nums', x: 190, y: 40, w: 560, h: 110 },
+    { id: 'bk', label: 'buckets', x: 190, y: 360, w: 560, h: 115, appear: 2 },
+  ],
+  nodes: [
+    { id: 'c0', label: '4', tag: '0', kind: 'cell', x: 230, y: 105, w: 56 },
+    { id: 'c1', label: '1', tag: '1', kind: 'cell', x: 310, y: 105, w: 56 },
+    { id: 'c2', label: '4', tag: '2', kind: 'cell', x: 390, y: 105, w: 56 },
+    { id: 'c3', label: '2', tag: '3', kind: 'cell', x: 470, y: 105, w: 56 },
+    { id: 'c4', label: '1', tag: '4', kind: 'cell', x: 550, y: 105, w: 56 },
+    { id: 'c5', label: '4', tag: '5', kind: 'cell', x: 630, y: 105, w: 56 },
+    { id: 'c6', label: '3', tag: '6', kind: 'cell', x: 710, y: 105, w: 56 },
+    { id: 'naive', label: 'Obvious way', sub: 'count, then sort the values by count', kind: 'note', x: 470, y: 260, w: 260, hide: 1 },
+    { id: 'count', label: 'count', sub: '{ 4: 3, 1: 2, 2: 1, 3: 1 }', kind: 'data', icon: 'table', x: 470, y: 260, w: 280, appear: 1 },
+    { id: 'b1', label: '2, 3', tag: '1', kind: 'cell', x: 230, y: 425, w: 62, appear: 2 },
+    { id: 'b2', label: '1', tag: '2', kind: 'cell', x: 310, y: 425, w: 62, appear: 2 },
+    { id: 'b3', label: '4', tag: '3', kind: 'cell', x: 390, y: 425, w: 62, appear: 2 },
+    { id: 'b4', label: '·', tag: '4', kind: 'cell', x: 470, y: 425, w: 62, appear: 2 },
+    { id: 'b5', label: '·', tag: '5', kind: 'cell', x: 550, y: 425, w: 62, appear: 2 },
+    { id: 'b6', label: '·', tag: '6', kind: 'cell', x: 630, y: 425, w: 62, appear: 2 },
+    { id: 'b7', label: '·', tag: '7', kind: 'cell', x: 710, y: 425, w: 62, appear: 2 },
+    { id: 'ans', label: 'answer', sub: '[4, 1]', kind: 'metric', icon: 'rank', x: 150, y: 260, w: 150, appear: 3 },
+  ],
+  edges: [
+    { id: 'n0', from: 'c0', to: 'count', appear: 1 },
+    { id: 'n3', from: 'c3', to: 'count', appear: 1 },
+    { id: 'n6', from: 'c6', to: 'count', appear: 1 },
+    { id: 'f1', from: 'count', to: 'b1', appear: 2 },
+    { id: 'f2', from: 'count', to: 'b2', appear: 2 },
+    { id: 'f3', from: 'count', to: 'b3', appear: 2 },
+    { id: 'r3', from: 'b3', to: 'ans', appear: 3 },
+    { id: 'r2', from: 'b2', to: 'ans', appear: 3 },
+  ],
+  steps: [
+    { title: 'The question: the k most common values',
+      text: ['You get <code>nums = [4, 1, 4, 2, 1, 4, 3]</code> and <code>k = 2</code>. Return the 2 values that appear most often, in any order.',
+        'Counting is easy. The obvious next move is to <b>sort</b> the values by count: O(n log n). You can skip the sort.'],
+      focus: ['c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'naive'],
+      metrics: [{ label: 'Count + sort', value: 'O(n log n)', tone: 'warn' }, { label: 'k', value: '2' }] },
+    { title: 'Count every value',
+      text: ['One pass with a <b>hash map</b>: <code>4</code> appears 3 times, <code>1</code> twice, <code>2</code> and <code>3</code> once each.'],
+      focus: ['c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'count', 'n0', 'n3', 'n6'],
+      flows: [{ edge: 'n0', label: '+1', tone: 'info' }, { edge: 'n3', tone: 'info' }, { edge: 'n6', tone: 'info' }], code: 'count' },
+    { title: 'Bucket each value by its count',
+      text: ['A count is between 1 and <code>n = 7</code>. So make an array of <code>n + 1</code> lists and put each value in the list at its count: <code>4</code> in bucket 3, <code>1</code> in bucket 2, <code>2</code> and <code>3</code> in bucket 1.',
+        'That is <b>bucket sort</b>: the count is the index, so nothing is compared.'],
+      focus: ['count', 'bk', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'f1', 'f2', 'f3'],
+      flows: [{ edge: 'f3', label: '4', tone: 'info' }, { edge: 'f2', label: '1', tone: 'info', delay: 0.5 }, { edge: 'f1', label: '2, 3', tone: 'info', delay: 1 }],
+      code: ['buckets', 'fill'] },
+    { title: 'Read from the top bucket down',
+      text: ['Walk from bucket 7 down. 7 to 4 are empty. Bucket 3 gives <code>4</code>, bucket 2 gives <code>1</code>. You have <code>k = 2</code> values: <b>stop</b> and return <code>[4, 1]</code>.'],
+      focus: ['bk', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'ans', 'r2', 'r3'], states: { b3: 'good', b2: 'good', ans: 'good' },
+      flows: [{ edge: 'r3', label: '4', tone: 'good' }, { edge: 'r2', label: '1', tone: 'good', delay: 0.8 }],
+      callout: { node: 'ans', text: 'len(res) == k → done' }, code: ['walk', 'take', 'stop'] },
+    { title: 'Why buckets and not a heap',
+      text: ['A <b>min-heap</b> of size k also works: O(n log k), and it shines when values stream in. Here the whole array is known and counts never exceed n, so buckets give a plain O(n) with simpler code.'],
+      states: { b3: 'good', b2: 'good', ans: 'good' },
+      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(n)', tone: 'info' }, { label: 'Heap instead', value: 'O(n log k)', tone: 'info' }],
+      takeaway: 'When the sort key is a small whole number (≤ n), use it as an array index: bucket sort.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def topKFrequent(self, nums: List[int], k: int) -> List[int]:
+        count = Counter(nums)                           #@count
+        buckets = [[] for _ in range(len(nums) + 1)]    #@buckets
+        for x, c in count.items():                      #@fill
+            buckets[c].append(x)                        #@fill
+        res = []                                        #@walk
+        for c in range(len(nums), 0, -1):               #@walk
+            for x in buckets[c]:                        #@take
+                res.append(x)                           #@take
+                if len(res) == k:                       #@stop
+                    return res                          #@stop
+        return res
+`,
+    ts: `
+function topKFrequent(nums: number[], k: number): number[] {
+  const count = new Map<number, number>();                            //@count
+  for (const x of nums) count.set(x, (count.get(x) ?? 0) + 1);        //@count
+  const buckets: number[][] = Array.from({ length: nums.length + 1 }, () => []); //@buckets
+  for (const [x, c] of count) buckets[c].push(x);                     //@fill
+  const res: number[] = [];                                           //@walk
+  for (let c = nums.length; c > 0; c--) {                             //@walk
+    for (const x of buckets[c]) {                                     //@take
+      res.push(x);                                                    //@take
+      if (res.length === k) return res;                               //@stop
+    }
+  }
+  return res;
+}
+`,
+    js: `
+var topKFrequent = function (nums, k) {
+  const count = new Map();                                            //@count
+  for (const x of nums) count.set(x, (count.get(x) ?? 0) + 1);        //@count
+  const buckets = Array.from({ length: nums.length + 1 }, () => []);  //@buckets
+  for (const [x, c] of count) buckets[c].push(x);                     //@fill
+  const res = [];                                                     //@walk
+  for (let c = nums.length; c > 0; c--) {                             //@walk
+    for (const x of buckets[c]) {                                     //@take
+      res.push(x);                                                    //@take
+      if (res.length === k) return res;                               //@stop
+    }
+  }
+  return res;
+};
+`,
+    java: `
+class Solution {
+    public int[] topKFrequent(int[] nums, int k) {
+        Map<Integer, Integer> count = new HashMap<>();                  //@count
+        for (int x : nums) count.merge(x, 1, Integer::sum);             //@count
+        List<List<Integer>> buckets = new ArrayList<>();                //@buckets
+        for (int i = 0; i <= nums.length; i++) buckets.add(new ArrayList<>()); //@buckets
+        for (var e : count.entrySet()) buckets.get(e.getValue()).add(e.getKey()); //@fill
+        int[] res = new int[k];                                         //@walk
+        int i = 0;                                                      //@walk
+        for (int c = nums.length; c > 0; c--) {                         //@walk
+            for (int x : buckets.get(c)) {                              //@take
+                res[i++] = x;                                           //@take
+                if (i == k) return res;                                 //@stop
+            }
+        }
+        return res;
+    }
+}
+`,
+  },
+  quiz: [
+    { q: '<code>nums = [5, 5, 6, 7, 7, 7]</code>. Which bucket holds <code>7</code>, and how many buckets does the array have?',
+      options: ['Bucket 7; 7 buckets', 'Bucket 3; 7 buckets (0 to 6)', 'Bucket 1; 3 buckets', 'Bucket 3; 4 buckets (one per count seen)'],
+      answer: 1, why: 'The bucket index is the count (7 appears 3 times). The array has n + 1 = 7 slots because no count can exceed n = 6.' },
+    { q: 'You get a map of 1,000 pages to view counts of up to 2 billion, and want the top 3 pages. Which fits better?',
+      options: ['A bucket array indexed by view count', 'A hash set of the counts', 'A min-heap of size 3, fed with every page', 'Comparing every pair of pages'],
+      answer: 2, why: 'Buckets only work when the count is a small index (at most n). With huge counts, a size-k heap does it in O(m log k) for m pages.' },
+  ],
+  readMore: [{ title: 'Top K Frequent Elements', url: 'https://leetcode.com/problems/top-k-frequent-elements/' }],
+});
