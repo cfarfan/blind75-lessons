@@ -448,3 +448,163 @@ class Solution {
   ],
   readMore: [{ title: 'Rotate Image', url: 'https://leetcode.com/problems/rotate-image/' }],
 });
+
+window.LESSONS.push({
+  id: 'word-search',
+  step: 5,
+  title: 'Word Search: walk, mark, and undo on the way back',
+  summary: 'Find a word as a chain of touching cells by depth-first search that marks each cell it enters and unmarks it when it backs out.',
+  height: 420,
+  groups: [{ id: 'grid', label: 'board', x: 290, y: 60, w: 380, h: 290 }],
+  nodes: [
+    { id: 'c00', label: 'R', tag: '0,0', kind: 'cell', x: 345, y: 125, w: 60 },
+    { id: 'c01', label: 'A', tag: '0,1', kind: 'cell', x: 435, y: 125, w: 60 },
+    { id: 'c02', label: 'T', tag: '0,2', kind: 'cell', x: 525, y: 125, w: 60 },
+    { id: 'c03', label: 'E', tag: '0,3', kind: 'cell', x: 615, y: 125, w: 60 },
+    { id: 'c10', label: 'O', tag: '1,0', kind: 'cell', x: 345, y: 210, w: 60 },
+    { id: 'c11', label: 'C', tag: '1,1', kind: 'cell', x: 435, y: 210, w: 60 },
+    { id: 'c12', label: 'A', tag: '1,2', kind: 'cell', x: 525, y: 210, w: 60 },
+    { id: 'c13', label: 'N', tag: '1,3', kind: 'cell', x: 615, y: 210, w: 60 },
+    { id: 'c20', label: 'D', tag: '2,0', kind: 'cell', x: 345, y: 295, w: 60 },
+    { id: 'c21', label: 'E', tag: '2,1', kind: 'cell', x: 435, y: 295, w: 60 },
+    { id: 'c22', label: 'T', tag: '2,2', kind: 'cell', x: 525, y: 295, w: 60 },
+    { id: 'c23', label: 'S', tag: '2,3', kind: 'cell', x: 615, y: 295, w: 60 },
+    { id: 'word', label: 'word', sub: '"CATS"', kind: 'data', icon: 'letter', x: 145, y: 130, w: 200 },
+    { id: 'path', label: 'path', sub: '(empty)', kind: 'data', icon: 'layers', x: 145, y: 280, w: 200, appear: 1 },
+    { id: 'naive', label: 'List every path?', sub: 'the number of paths explodes with word length', kind: 'note', x: 830, y: 210, w: 200, hide: 1 },
+    { id: 'rule', label: 'Mark rule', sub: 'enter: cell = #, leave: put the letter back', kind: 'note', x: 830, y: 210, w: 200, appear: 1 },
+  ],
+  edges: [
+    { id: 'd1', from: 'c11', to: 'c21', dashed: true, appear: 1, hide: 2 },
+    { id: 'p1', from: 'c11', to: 'c01', appear: 2, hide: 4 },
+    { id: 'p2', from: 'c01', to: 'c02', appear: 2, hide: 4 },
+    { id: 'q1', from: 'c11', to: 'c12', appear: 4 },
+    { id: 'q2', from: 'c12', to: 'c22', appear: 4 },
+    { id: 'q3', from: 'c22', to: 'c23', appear: 4 },
+  ],
+  steps: [
+    { title: 'The question: is the word hiding in the grid?',
+      text: ['Can you spell <code>CATS</code> by stepping between cells that touch up, down, left or right, using each cell <b>at most once</b>?',
+        'Listing every path first is hopeless: the count explodes. Instead, grow one path letter by letter and drop it the moment a letter is wrong.'],
+      focus: ['grid', 'word', 'naive'],
+      metrics: [{ label: 'Every path', value: 'explodes', tone: 'bad' }, { label: 'Idea', value: 'prune early', tone: 'good' }] },
+    { title: 'Start at the C, mark it, try down',
+      text: ['Scan for <code>word[0]</code>: only <code>(1,1)</code> is a C. Enter it and <b>mark</b> it <code>#</code> so the path cannot step on it again.',
+        'Directions go down, up, right, left. Down is <code>E</code>, not <code>A</code>: that call returns false at once.'],
+      focus: ['c11', 'c21', 'd1', 'path', 'rule'], states: { c11: 'warn', c21: 'bad' },
+      flows: [{ edge: 'd1', label: 'E ≠ A', tone: 'bad' }],
+      subs: { path: 'C' }, code: ['start', 'mark', 'prune'] },
+    { title: 'Up to A, then right to T',
+      text: ['Up is <code>A</code>: it matches <code>word[1]</code>, so mark it and recurse. From there, right is <code>T</code>, which matches <code>word[2]</code>. Mark it too.',
+        'The path is now <code>C A T</code>, and each of its cells reads <code>#</code> on the board.'],
+      focus: ['c11', 'c01', 'c02', 'p1', 'p2', 'path'], states: { c11: 'warn', c01: 'warn', c02: 'warn' },
+      flows: [{ edge: 'p1', label: 'A' }, { edge: 'p2', label: 'T', delay: 0.8 }],
+      subs: { path: 'C A T' }, code: ['try', 'mark'] },
+    { title: 'Dead end: undo and back up',
+      text: ['No S touches this T: below is <code>A</code>, right is <code>E</code>, left is the marked A. Every call fails, so put the <code>T</code> back and return false. A has no other match either, so it is restored too.',
+        'That undo is <b>backtracking</b>: the cells are free again for the next path.'],
+      focus: ['c11', 'c01', 'c02', 'c12', 'c03', 'p1', 'p2', 'path'], states: { c11: 'warn', c01: 'bad', c02: 'bad' },
+      callout: { node: 'c02', text: 'no S next to T → restore T, then A' },
+      subs: { path: 'C' }, code: 'unmark' },
+    { title: 'Right from C: A, T, S',
+      text: ['Back at C, the next direction is right: <code>A</code> at <code>(1,2)</code>. Then down to <code>T</code>, then right to <code>S</code>.',
+        'Now <code>k == 4</code>, the <b>whole word</b> matched, and <code>true</code> travels back up every call. Each cell is unmarked on the way out.'],
+      focus: ['c11', 'c12', 'c22', 'c23', 'q1', 'q2', 'q3', 'path'], states: { c11: 'good', c12: 'good', c22: 'good', c23: 'good', path: 'good' },
+      flows: [{ edge: 'q1', label: 'A' }, { edge: 'q2', label: 'T', delay: 0.6 }, { edge: 'q3', label: 'S', delay: 1.2 }],
+      subs: { path: 'C A T S ✓' }, code: ['try', 'found'] },
+    { title: 'Cost: branches per letter',
+      text: ['Every cell can start a search. After the first letter each step has at most 3 new directions (the 4th is where you came from), over <code>L</code> letters.',
+        'Marking in place means no visited set: the only extra memory is the <b>recursion stack</b>, one frame per letter.'],
+      focus: ['grid', 'path'], states: { c11: 'good', c12: 'good', c22: 'good', c23: 'good' },
+      metrics: [{ label: 'Time', value: 'O(m·n·3^L)', tone: 'warn' }, { label: 'Space', value: 'O(L)', tone: 'good' }],
+      code: ['mark', 'unmark'], takeaway: 'Backtracking: choose, mark, recurse, unmark. Prune the moment the partial answer is wrong.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def exist(self, board: List[List[str]], word: str) -> bool:
+        m, n = len(board), len(board[0])
+
+        def dfs(i: int, j: int, k: int) -> bool:
+            if k == len(word):                                              #@found
+                return True                                                 #@found
+            if not (0 <= i < m and 0 <= j < n) or board[i][j] != word[k]:   #@prune
+                return False                                                #@prune
+            board[i][j] = '#'                                               #@mark
+            ok = (dfs(i + 1, j, k + 1) or dfs(i - 1, j, k + 1) or           #@try
+                  dfs(i, j + 1, k + 1) or dfs(i, j - 1, k + 1))             #@try
+            board[i][j] = word[k]                                           #@unmark
+            return ok
+
+        return any(dfs(i, j, 0) for i in range(m) for j in range(n))        #@start
+`,
+    ts: `
+function exist(board: string[][], word: string): boolean {
+  const m = board.length, n = board[0].length;
+  const dfs = (i: number, j: number, k: number): boolean => {
+    if (k === word.length) return true;                                 //@found
+    if (i < 0 || j < 0 || i >= m || j >= n || board[i][j] !== word[k])  //@prune
+      return false;                                                     //@prune
+    board[i][j] = '#';                                                  //@mark
+    const ok = dfs(i + 1, j, k + 1) || dfs(i - 1, j, k + 1) ||          //@try
+               dfs(i, j + 1, k + 1) || dfs(i, j - 1, k + 1);            //@try
+    board[i][j] = word[k];                                              //@unmark
+    return ok;
+  };
+  for (let i = 0; i < m; i++)                                           //@start
+    for (let j = 0; j < n; j++)                                         //@start
+      if (dfs(i, j, 0)) return true;                                    //@start
+  return false;
+}
+`,
+    js: `
+var exist = function (board, word) {
+  const m = board.length, n = board[0].length;
+  const dfs = (i, j, k) => {
+    if (k === word.length) return true;                                 //@found
+    if (i < 0 || j < 0 || i >= m || j >= n || board[i][j] !== word[k])  //@prune
+      return false;                                                     //@prune
+    board[i][j] = '#';                                                  //@mark
+    const ok = dfs(i + 1, j, k + 1) || dfs(i - 1, j, k + 1) ||          //@try
+               dfs(i, j + 1, k + 1) || dfs(i, j - 1, k + 1);            //@try
+    board[i][j] = word[k];                                              //@unmark
+    return ok;
+  };
+  for (let i = 0; i < m; i++)                                           //@start
+    for (let j = 0; j < n; j++)                                         //@start
+      if (dfs(i, j, 0)) return true;                                    //@start
+  return false;
+};
+`,
+    java: `
+class Solution {
+    public boolean exist(char[][] board, String word) {
+        for (int i = 0; i < board.length; i++)                              //@start
+            for (int j = 0; j < board[0].length; j++)                       //@start
+                if (dfs(board, word, i, j, 0)) return true;                 //@start
+        return false;
+    }
+
+    private boolean dfs(char[][] b, String w, int i, int j, int k) {
+        if (k == w.length()) return true;                                   //@found
+        if (i < 0 || j < 0 || i >= b.length || j >= b[0].length             //@prune
+                || b[i][j] != w.charAt(k)) return false;                    //@prune
+        b[i][j] = '#';                                                      //@mark
+        boolean ok = dfs(b, w, i + 1, j, k + 1) || dfs(b, w, i - 1, j, k + 1)  //@try
+                || dfs(b, w, i, j + 1, k + 1) || dfs(b, w, i, j - 1, k + 1);   //@try
+        b[i][j] = w.charAt(k);                                              //@unmark
+        return ok;
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'Board [[A, B], [C, D]], word "ABA". What does the search return?',
+      options: ['True: A → B → back to A', 'False: the only A is still marked # when the path tries to return to it', 'True, if the search starts at B instead', 'False, because B and A are not adjacent'],
+      answer: 1, why: 'A cell stays marked for as long as it is on the current path, so a word can never reuse it.' },
+    { q: 'Why put the letter back after the recursive calls?',
+      options: ['To free memory', 'To make the recursion stop', 'A later path, from another branch or another start cell, may need that cell', 'Strings are immutable, so the mark is lost anyway'],
+      answer: 2, why: 'The mark only means "on the current path". Once you back out, the cell is fair game again.' },
+  ],
+  readMore: [{ title: 'Word Search', url: 'https://leetcode.com/problems/word-search/' }],
+});
