@@ -259,3 +259,132 @@ class Solution {
   ],
   readMore: [{ title: 'Kth Smallest Element in a BST', url: 'https://leetcode.com/problems/kth-smallest-element-in-a-bst/' }],
 });
+
+window.LESSONS.push({
+  id: 'lowest-common-ancestor-of-a-binary-search-tree',
+  step: 7,
+  title: 'Lowest Common Ancestor of a BST: find where the paths split',
+  summary: 'Find the deepest node that has both p and q below it. In a BST you just walk down until p and q fall on different sides.',
+  height: 480,
+  nodes: [
+    { id: 'n20', label: '20', kind: 'cell', x: 480, y: 70, w: 70 },
+    { id: 'n10', label: '10', kind: 'cell', x: 300, y: 180, w: 70 },
+    { id: 'n30', label: '30', kind: 'cell', x: 680, y: 180, w: 70 },
+    { id: 'n5', label: '5', kind: 'cell', x: 190, y: 290, w: 70 },
+    { id: 'n15', label: '15', kind: 'cell', x: 410, y: 290, w: 70 },
+    { id: 'n25', label: '25', kind: 'cell', x: 600, y: 290, w: 70 },
+    { id: 'n35', label: '35', kind: 'cell', x: 780, y: 290, w: 70 },
+    { id: 'n12', label: '12', tag: 'p', kind: 'cell', x: 330, y: 400, w: 70 },
+    { id: 'n17', label: '17', tag: 'q', kind: 'cell', x: 490, y: 400, w: 70 },
+    { id: 'pq', label: 'p = 12, q = 17', sub: 'deepest node above both?', kind: 'note', x: 130, y: 70, w: 200 },
+    { id: 'ans', label: 'answer', sub: 'node 15', kind: 'metric', icon: 'check', x: 760, y: 410, w: 170, appear: 3 },
+  ],
+  edges: [
+    { id: 'e10', from: 'n20', to: 'n10' },
+    { id: 'e30', from: 'n20', to: 'n30' },
+    { id: 'e5', from: 'n10', to: 'n5' },
+    { id: 'e15', from: 'n10', to: 'n15' },
+    { id: 'e25', from: 'n30', to: 'n25' },
+    { id: 'e35', from: 'n30', to: 'n35' },
+    { id: 'e12', from: 'n15', to: 'n12' },
+    { id: 'e17', from: 'n15', to: 'n17' },
+  ],
+  steps: [
+    { title: 'The question: the lowest shared ancestor',
+      text: ['Given two nodes <code>p = 12</code> and <code>q = 17</code>, return the deepest node that has both in its subtree (a node counts as its own ancestor).',
+        'The general binary-tree method searches both subtrees everywhere: O(n). A BST tells you which way each value lies, so you can skip most of the tree.'],
+      focus: ['n12', 'n17', 'pq'], states: { n12: 'pulse', n17: 'pulse' },
+      metrics: [{ label: 'Search whole tree', value: 'O(n)', tone: 'bad' }, { label: 'Nodes', value: '9' }] },
+    { title: 'At 20: both are smaller, go left',
+      text: ['Start at the root. <code>12</code> and <code>17</code> are both less than <code>20</code>, so both live in the <b>left subtree</b>. Everything on the right can be ignored.'],
+      focus: ['n20', 'n10', 'e10'], states: { n20: 'pulse' },
+      flows: [{ edge: 'e10', label: 'both < 20', tone: 'info' }],
+      callout: { node: 'n20', text: '12 < 20 and 17 < 20', below: false }, code: ['loop', 'left'] },
+    { title: 'At 10: both are bigger, go right',
+      text: ['Now <code>12</code> and <code>17</code> are both greater than <code>10</code>. They sit together in the <b>right subtree</b> of 10, so step right.'],
+      focus: ['n10', 'n15', 'e15'], states: { n10: 'pulse' },
+      flows: [{ edge: 'e15', label: 'both > 10', tone: 'info' }],
+      callout: { node: 'n10', text: '12 > 10 and 17 > 10', below: false }, code: ['loop', 'right'] },
+    { title: 'At 15: they split, so this is it',
+      text: ['<code>12 &lt; 15 &lt; 17</code>: one goes left, the other right. This is the <b>split point</b>, the last node on both paths. Return <code>15</code>.',
+        'The same holds if the current node equals p or q: it is then the ancestor of the other.'],
+      focus: ['n15', 'n12', 'n17', 'e12', 'e17', 'ans'], states: { n15: 'good', ans: 'good' },
+      flows: [{ edge: 'e12', label: '12', tone: 'good' }, { edge: 'e17', label: '17', tone: 'good' }],
+      callout: { node: 'ans', text: '12 < 15 < 17 → split at 15', below: false }, code: 'split' },
+    { title: 'One path from the root',
+      text: ['You walked one root-to-node path and never looked at <code>30</code>, <code>5</code> or their children. Time is O(h), the height of the tree. The loop keeps one pointer: O(1) space.'],
+      focus: ['n20', 'n10', 'n15', 'e10', 'e15', 'ans'], states: { n20: 'good', n10: 'good', n15: 'good', ans: 'good' },
+      metrics: [{ label: 'Time', value: 'O(h)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'good' }],
+      code: ['loop', 'split'], takeaway: 'BST + "where do two values part ways?" → walk down while both go the same side.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def lowestCommonAncestor(self, root: 'TreeNode', p: 'TreeNode', q: 'TreeNode') -> 'TreeNode':
+        node = root
+        while node:                                        #@loop
+            if p.val < node.val and q.val < node.val:      #@left
+                node = node.left                           #@left
+            elif p.val > node.val and q.val > node.val:    #@right
+                node = node.right                          #@right
+            else:
+                return node                                #@split
+`,
+    ts: `
+function lowestCommonAncestor(root: TreeNode | null, p: TreeNode | null, q: TreeNode | null): TreeNode | null {
+  let node = root;
+  while (node) {                                          //@loop
+    if (p!.val < node.val && q!.val < node.val) {         //@left
+      node = node.left;                                   //@left
+    } else if (p!.val > node.val && q!.val > node.val) {  //@right
+      node = node.right;                                  //@right
+    } else {
+      return node;                                        //@split
+    }
+  }
+  return null;
+}
+`,
+    js: `
+var lowestCommonAncestor = function (root, p, q) {
+  let node = root;
+  while (node) {                                          //@loop
+    if (p.val < node.val && q.val < node.val) {           //@left
+      node = node.left;                                   //@left
+    } else if (p.val > node.val && q.val > node.val) {    //@right
+      node = node.right;                                  //@right
+    } else {
+      return node;                                        //@split
+    }
+  }
+  return null;
+};
+`,
+    java: `
+class Solution {
+    public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+        TreeNode node = root;
+        while (node != null) {                                    //@loop
+            if (p.val < node.val && q.val < node.val) {           //@left
+                node = node.left;                                 //@left
+            } else if (p.val > node.val && q.val > node.val) {    //@right
+                node = node.right;                                //@right
+            } else {
+                return node;                                      //@split
+            }
+        }
+        return null;
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'Same tree. What is the lowest common ancestor of p = 5 and q = 17?',
+      options: ['20', '15', '10', '5'],
+      answer: 2, why: 'At 20 both are smaller, so go left. At 10, 5 is smaller and 17 is bigger: they split, so 10 is the answer.' },
+    { q: 'Same tree, p = 10 and q = 12. What does the walk return?',
+      options: ['10, because the walk stops when the node equals p', '15', '20', '12'],
+      answer: 0, why: 'At 10 the "both smaller" and "both bigger" tests both fail, so it returns 10. A node is its own ancestor, and 12 is below it.' },
+  ],
+  readMore: [{ title: 'Lowest Common Ancestor of a Binary Search Tree', url: 'https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/' }],
+});
