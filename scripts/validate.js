@@ -67,6 +67,7 @@ for (const l of lessons) {
       if (!vis(e, i) || !vis(nodes.get(e.from) || {}, i) || !vis(nodes.get(e.to) || {}, i)) err(where, `flow on edge ${f.edge} that is not visible yet`);
     }
     for (const k of Object.keys(s.states || {})) if (!nodes.has(k)) err(where, `state on unknown node ${k}`);
+    for (const [k, v] of Object.entries(s.states || {})) for (const x of [].concat(v)) if (!['good', 'bad', 'warn', 'pulse'].includes(x)) err(where, `state "${x}" on ${k} is not one of good, bad, warn, pulse`);
     for (const k of Object.keys(s.subs || {})) if (!nodes.has(k)) err(where, `subs on unknown node ${k}`);
     for (const k of Object.keys(s.labels || {})) if (!edges.has(k)) err(where, `label on unknown edge ${k}`);
     for (const c of [].concat(s.callout || [])) if (!nodes.has(c.node)) err(where, `callout on unknown node ${c.node}`);
