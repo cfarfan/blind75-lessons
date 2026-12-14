@@ -813,3 +813,223 @@ class WordDictionary {
   ],
   readMore: [{ title: 'Design Add and Search Words Data Structure', url: 'https://leetcode.com/problems/design-add-and-search-words-data-structure/' }],
 });
+
+window.LESSONS.push({
+  id: 'word-search-ii',
+  step: 7,
+  title: 'Word Search II: walk the grid and the trie together',
+  summary: 'Find which words from a list can be traced through adjacent cells of a letter grid. Put the words in a trie and run one DFS per cell that follows the grid and the trie at the same time.',
+  height: 500,
+  groups: [{ id: 'g', label: 'board', x: 30, y: 70, w: 320, h: 230 }],
+  nodes: [
+    { id: 'b00', label: 'c', tag: '0,0', kind: 'cell', x: 90, y: 140, w: 60 },
+    { id: 'b01', label: 'a', tag: '0,1', kind: 'cell', x: 190, y: 140, w: 60 },
+    { id: 'b02', label: 't', tag: '0,2', kind: 'cell', x: 290, y: 140, w: 60 },
+    { id: 'b10', label: 'x', tag: '1,0', kind: 'cell', x: 90, y: 245, w: 60 },
+    { id: 'b11', label: 'a', tag: '1,1', kind: 'cell', x: 190, y: 245, w: 60 },
+    { id: 'b12', label: 'r', tag: '1,2', kind: 'cell', x: 290, y: 245, w: 60 },
+    { id: 'naive', label: 'One search per word', sub: 'words cat, car, art: 3 full grid searches', kind: 'note', x: 190, y: 410, w: 280, hide: 1 },
+    { id: 'found', label: 'found', sub: '[ ]', kind: 'metric', icon: 'list', x: 190, y: 410, w: 220, appear: 1 },
+    { id: 'root', label: 'root', kind: 'cell', x: 640, y: 60, w: 90, appear: 1 },
+    { id: 'tc', label: 'c', kind: 'cell', x: 540, y: 165, w: 60, appear: 1 },
+    { id: 'ta', label: 'a', kind: 'cell', x: 760, y: 165, w: 60, appear: 1, hide: 5 },
+    { id: 'tca', label: 'a', kind: 'cell', x: 540, y: 280, w: 60, appear: 1 },
+    { id: 'tar', label: 'r', kind: 'cell', x: 760, y: 280, w: 60, appear: 1, hide: 5 },
+    { id: 'tcat', label: 't', sub: 'cat', kind: 'cell', x: 470, y: 400, w: 70, appear: 1, hide: 5 },
+    { id: 'tcar', label: 'r', sub: 'car', kind: 'cell', x: 610, y: 400, w: 70, appear: 1 },
+    { id: 'tart', label: 't', sub: 'art', kind: 'cell', x: 760, y: 400, w: 70, appear: 1, hide: 5 },
+  ],
+  edges: [
+    { id: 'gca', from: 'b00', to: 'b01', appear: 2 },
+    { id: 'gat', from: 'b01', to: 'b02', appear: 2 },
+    { id: 'gar', from: 'b11', to: 'b12', appear: 4 },
+    { id: 'grt', from: 'b12', to: 'b02', appear: 4 },
+    { id: 'rc', from: 'root', to: 'tc', appear: 1 },
+    { id: 'ra', from: 'root', to: 'ta', appear: 1 },
+    { id: 'ca', from: 'tc', to: 'tca', appear: 1 },
+    { id: 'ar', from: 'ta', to: 'tar', appear: 1 },
+    { id: 'cat', from: 'tca', to: 'tcat', appear: 1 },
+    { id: 'car', from: 'tca', to: 'tcar', appear: 1 },
+    { id: 'art', from: 'tar', to: 'tart', appear: 1 },
+  ],
+  steps: [
+    { title: 'The question: which words are in the grid?',
+      text: ['Given a letter grid and the words <code>cat</code>, <code>car</code>, <code>art</code>, return those you can spell by stepping between up/down/left/right neighbours, using each cell at most once per word.',
+        'Running a separate <b>grid search</b> per word repeats the same walks: a list of 10,000 words means 10,000 full searches.'],
+      focus: ['b00', 'b01', 'b02', 'b10', 'b11', 'b12', 'naive'],
+      metrics: [{ label: 'Searches, 10,000 words', value: '10,000 × grid', tone: 'bad' }] },
+    { title: 'Put all the words in one trie',
+      text: ['Insert every word into a <b>trie</b> and store the whole word on its last node. "cat" and "car" share <code>c → a</code>.',
+        'Now one walk through the grid can check all words at once: at each cell, ask the trie "does any word continue with this letter?"'],
+      focus: ['root', 'tc', 'ta', 'tca', 'tar', 'tcat', 'tcar', 'tart', 'rc', 'ra', 'ca', 'ar', 'cat', 'car', 'art'],
+      states: { tcat: 'good', tcar: 'good', tart: 'good' }, code: 'build' },
+    { title: 'DFS from c: c → a → t spells "cat"',
+      text: ['Start a DFS at <code>(0,0)</code>. <code>c</code> is a child of the root, so step into the trie. Neighbour <code>a</code> is a child of <code>c</code>, neighbour <code>t</code> a child of <code>a</code>.',
+        'That trie node holds a word: add <code>"cat"</code> to the result. Mark cells as <b>visited</b> while on the path, unmark them when backing out.'],
+      focus: ['b00', 'b01', 'b02', 'gca', 'gat', 'root', 'tc', 'tca', 'tcat', 'rc', 'ca', 'cat', 'found'],
+      states: { b00: 'good', b01: 'good', b02: 'good', tcat: 'good' },
+      flows: [{ edge: 'gca', tone: 'info' }, { edge: 'ca', tone: 'info' }, { edge: 'gat', tone: 'good', delay: 0.8 }, { edge: 'cat', tone: 'good', delay: 0.8 }],
+      subs: { found: '["cat"]' }, code: ['dfs', 'found'] },
+    { title: '"car" is pruned: no neighbour r',
+      text: ['Still at <code>a (0,1)</code>, the trie also allows <code>r</code> next. But no unvisited neighbour of <code>(0,1)</code> holds <code>r</code>: the only <code>r</code> is diagonal.',
+        'A cell whose letter is not a trie child ends the branch at once. That <b>pruning</b> is why the trie is fast: dead prefixes are dropped after one letter.'],
+      focus: ['b01', 'b11', 'b12', 'tca', 'tcar', 'car'], states: { b01: 'pulse', tcar: 'bad' },
+      callout: { node: 'b11', text: 'a(1,1) is not a child of "ca" → stop', below: true }, code: 'prune' },
+    { title: 'DFS from a (1,1): a → r → t spells "art"',
+      text: ['Later the outer loop starts at <code>(1,1)</code>. <code>a</code> is a root child, <code>r</code> is to its right, <code>t</code> is above that, and the trie node holds <code>"art"</code>.',
+        'The same cell <code>t (0,2)</code> was used for "cat" too: visited marks only last for <b>one path</b>.'],
+      focus: ['b11', 'b12', 'b02', 'gar', 'grt', 'root', 'ta', 'tar', 'tart', 'ra', 'ar', 'art', 'found'],
+      states: { b11: 'good', b12: 'good', b02: 'good', tart: 'good', found: 'good' },
+      flows: [{ edge: 'gar', tone: 'info' }, { edge: 'ar', tone: 'info' }, { edge: 'grt', tone: 'good', delay: 0.8 }, { edge: 'art', tone: 'good', delay: 0.8 }],
+      subs: { found: '["cat", "art"]' }, code: ['start', 'dfs', 'found'] },
+    { title: 'Trim found words; cost',
+      text: ['Each found word is cleared from its node, and a leaf left with no word and no children is deleted. "cat" and "art" are gone, so later DFS runs never chase them again; only the unfound "car" path remains.',
+        'Worst case is <b>O(m·n · 3<sup>L</sup>)</b> for an m×n grid and longest word L; space is the trie.'],
+      focus: ['root', 'tc', 'tca', 'tcar', 'rc', 'ca', 'car', 'found'], states: { found: 'good' },
+      metrics: [{ label: 'Time, worst', value: 'O(m·n · 3ᴸ)', tone: 'warn' }, { label: 'Space', value: 'O(total letters)', tone: 'info' }],
+      code: 'trim', takeaway: 'Many words in one grid → a trie of the words, one DFS that walks grid and trie together.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def findWords(self, board: List[List[str]], words: List[str]) -> List[str]:
+        root = {}
+        for w in words:                                      #@build
+            node = root                                      #@build
+            for ch in w:                                     #@build
+                node = node.setdefault(ch, {})               #@build
+            node['$'] = w                                    #@build
+        rows, cols, found = len(board), len(board[0]), []
+
+        def dfs(r: int, c: int, parent: dict) -> None:
+            ch = board[r][c]
+            node = parent.get(ch)                            #@prune
+            if node is None:                                 #@prune
+                return                                       #@prune
+            if '$' in node:                                  #@found
+                found.append(node.pop('$'))                  #@found
+            board[r][c] = '#'                                #@dfs
+            for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):  #@dfs
+                if 0 <= nr < rows and 0 <= nc < cols:        #@dfs
+                    dfs(nr, nc, node)                        #@dfs
+            board[r][c] = ch                                 #@dfs
+            if not node:                                     #@trim
+                del parent[ch]                               #@trim
+
+        for r in range(rows):                                #@start
+            for c in range(cols):                            #@start
+                dfs(r, c, root)                              #@start
+        return found
+`,
+    ts: `
+type TrieNode = { kids: Map<string, TrieNode>; word: string | null };
+
+function findWords(board: string[][], words: string[]): string[] {
+  const root: TrieNode = { kids: new Map(), word: null };
+  for (const w of words) {                                                 //@build
+    let node = root;                                                       //@build
+    for (const ch of w) {                                                  //@build
+      if (!node.kids.has(ch)) node.kids.set(ch, { kids: new Map(), word: null }); //@build
+      node = node.kids.get(ch)!;                                           //@build
+    }
+    node.word = w;                                                         //@build
+  }
+  const rows = board.length, cols = board[0].length, found: string[] = [];
+  const dfs = (r: number, c: number, parent: TrieNode): void => {
+    if (r < 0 || c < 0 || r >= rows || c >= cols) return;                  //@dfs
+    const ch = board[r][c];
+    const node = parent.kids.get(ch);                                      //@prune
+    if (!node) return;                                                     //@prune
+    if (node.word) { found.push(node.word); node.word = null; }            //@found
+    board[r][c] = '#';                                                     //@dfs
+    dfs(r + 1, c, node); dfs(r - 1, c, node);                              //@dfs
+    dfs(r, c + 1, node); dfs(r, c - 1, node);                              //@dfs
+    board[r][c] = ch;                                                      //@dfs
+    if (node.kids.size === 0) parent.kids.delete(ch);                      //@trim
+  };
+  for (let r = 0; r < rows; r++) {                                         //@start
+    for (let c = 0; c < cols; c++) dfs(r, c, root);                        //@start
+  }
+  return found;
+}
+`,
+    js: `
+var findWords = function (board, words) {
+  const root = { kids: new Map(), word: null };
+  for (const w of words) {                                                 //@build
+    let node = root;                                                       //@build
+    for (const ch of w) {                                                  //@build
+      if (!node.kids.has(ch)) node.kids.set(ch, { kids: new Map(), word: null }); //@build
+      node = node.kids.get(ch);                                            //@build
+    }
+    node.word = w;                                                         //@build
+  }
+  const rows = board.length, cols = board[0].length, found = [];
+  const dfs = (r, c, parent) => {
+    if (r < 0 || c < 0 || r >= rows || c >= cols) return;                  //@dfs
+    const ch = board[r][c];
+    const node = parent.kids.get(ch);                                      //@prune
+    if (!node) return;                                                     //@prune
+    if (node.word) { found.push(node.word); node.word = null; }            //@found
+    board[r][c] = '#';                                                     //@dfs
+    dfs(r + 1, c, node); dfs(r - 1, c, node);                              //@dfs
+    dfs(r, c + 1, node); dfs(r, c - 1, node);                              //@dfs
+    board[r][c] = ch;                                                      //@dfs
+    if (node.kids.size === 0) parent.kids.delete(ch);                      //@trim
+  };
+  for (let r = 0; r < rows; r++) {                                         //@start
+    for (let c = 0; c < cols; c++) dfs(r, c, root);                        //@start
+  }
+  return found;
+};
+`,
+    java: `
+class Solution {
+    private static class Node {
+        Node[] kids = new Node[26];
+        int size;
+        String word;
+    }
+
+    public List<String> findWords(char[][] board, String[] words) {
+        Node root = new Node();
+        for (String w : words) {                                               //@build
+            Node node = root;                                                  //@build
+            for (char ch : w.toCharArray()) {                                  //@build
+                if (node.kids[ch - 'a'] == null) { node.kids[ch - 'a'] = new Node(); node.size++; } //@build
+                node = node.kids[ch - 'a'];                                    //@build
+            }
+            node.word = w;                                                     //@build
+        }
+        List<String> found = new ArrayList<>();
+        for (int r = 0; r < board.length; r++) {                               //@start
+            for (int c = 0; c < board[0].length; c++) dfs(board, r, c, root, found); //@start
+        }
+        return found;
+    }
+
+    private void dfs(char[][] board, int r, int c, Node parent, List<String> found) {
+        if (r < 0 || c < 0 || r >= board.length || c >= board[0].length) return; //@dfs
+        char ch = board[r][c];
+        if (ch == '#' || parent.kids[ch - 'a'] == null) return;               //@prune
+        Node node = parent.kids[ch - 'a'];                                     //@prune
+        if (node.word != null) { found.add(node.word); node.word = null; }     //@found
+        board[r][c] = '#';                                                     //@dfs
+        dfs(board, r + 1, c, node, found); dfs(board, r - 1, c, node, found);  //@dfs
+        dfs(board, r, c + 1, node, found); dfs(board, r, c - 1, node, found);  //@dfs
+        board[r][c] = ch;                                                      //@dfs
+        if (node.size == 0) { parent.kids[ch - 'a'] = null; parent.size--; }   //@trim
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'Grid row <code>[d, o, g]</code>, words <code>dog</code> and <code>dot</code>. The DFS from <code>d</code> reaches <code>o</code>. What happens next?',
+      options: ['It restarts the DFS once per word', 'It finds "dog" from g; "dot" stops because no neighbour holds t', 'It finds both words', 'It stops at o because two words share it'],
+      answer: 1, why: 'At o the trie offers g and t. Only g is a neighbour, so one branch completes "dog" and the t branch never starts.' },
+    { q: 'Why mark a cell (e.g. with <code>#</code>) before recursing and restore it after?',
+      options: ['To make the trie smaller', 'To sort the found words', 'So a cell is not reused in the same word, yet is free for other paths', 'To stop the DFS after the first word'],
+      answer: 2, why: 'The mark lives only while that cell is on the current path. Restoring it on the way back lets other words, like "art" after "cat", use the cell again.' },
+  ],
+  readMore: [{ title: 'Word Search II', url: 'https://leetcode.com/problems/word-search-ii/' }],
+});
