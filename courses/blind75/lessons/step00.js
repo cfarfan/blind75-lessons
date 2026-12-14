@@ -933,3 +933,140 @@ class Solution {
   ],
   readMore: [{ title: 'Product of Array Except Self', url: 'https://leetcode.com/problems/product-of-array-except-self/' }],
 });
+
+window.LESSONS.push({
+  id: 'longest-consecutive-sequence',
+  step: 0,
+  title: 'Longest Consecutive Sequence: only count from the start',
+  summary: 'Find the longest run of consecutive integers hidden in an unsorted array. Put everything in a set and only start counting at numbers with no left neighbour: O(n), no sort.',
+  height: 470,
+  groups: [{ id: 'arr', label: 'nums', x: 170, y: 40, w: 560, h: 110 }],
+  nodes: [
+    { id: 'c0', label: '10', tag: '0', kind: 'cell', x: 210, y: 105, w: 60 },
+    { id: 'c1', label: '4', tag: '1', kind: 'cell', x: 290, y: 105, w: 60 },
+    { id: 'c2', label: '20', tag: '2', kind: 'cell', x: 370, y: 105, w: 60 },
+    { id: 'c3', label: '1', tag: '3', kind: 'cell', x: 450, y: 105, w: 60 },
+    { id: 'c4', label: '3', tag: '4', kind: 'cell', x: 530, y: 105, w: 60 },
+    { id: 'c5', label: '2', tag: '5', kind: 'cell', x: 610, y: 105, w: 60 },
+    { id: 'c6', label: '11', tag: '6', kind: 'cell', x: 690, y: 105, w: 60 },
+    { id: 'naive', label: 'Obvious way', sub: 'sort, then scan for runs: O(n log n)', kind: 'note', x: 450, y: 260, w: 280, hide: 1 },
+    { id: 'set', label: 'set', sub: '{ 10, 4, 20, 1, 3, 2, 11 }', kind: 'data', icon: 'box', x: 450, y: 260, w: 300, appear: 1 },
+    { id: 'best', label: 'longest', sub: '0', kind: 'metric', icon: 'trend', x: 830, y: 260, w: 150, appear: 3 },
+    { id: 'r1', label: '1', kind: 'cell', x: 110, y: 410, w: 56, appear: 2 },
+    { id: 'r2', label: '2', kind: 'cell', x: 210, y: 410, w: 56, appear: 3 },
+    { id: 'r3', label: '3', kind: 'cell', x: 310, y: 410, w: 56, appear: 3 },
+    { id: 'r4', label: '4', kind: 'cell', x: 410, y: 410, w: 56, appear: 3 },
+    { id: 'r10', label: '10', kind: 'cell', x: 560, y: 410, w: 56, appear: 2 },
+    { id: 'r11', label: '11', kind: 'cell', x: 660, y: 410, w: 56, appear: 4 },
+    { id: 'r20', label: '20', kind: 'cell', x: 820, y: 410, w: 56, appear: 2 },
+  ],
+  edges: [
+    { id: 'i0', from: 'c0', to: 'set', appear: 1 },
+    { id: 'i3', from: 'c3', to: 'set', appear: 1 },
+    { id: 'i6', from: 'c6', to: 'set', appear: 1 },
+    { id: 'w1', from: 'r1', to: 'r2', appear: 3 },
+    { id: 'w2', from: 'r2', to: 'r3', appear: 3 },
+    { id: 'w3', from: 'r3', to: 'r4', appear: 3 },
+    { id: 'w10', from: 'r10', to: 'r11', appear: 4 },
+  ],
+  steps: [
+    { title: 'The question: the longest run of +1 steps',
+      text: ['You get <code>nums = [10, 4, 20, 1, 3, 2, 11]</code>. Return the length of the longest run of consecutive integers, in any order in the array. Here <code>1, 2, 3, 4</code> gives <code>4</code>.',
+        'Sorting first works but costs <b>O(n log n)</b>. The task asks for O(n).'],
+      focus: ['c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'naive'],
+      metrics: [{ label: 'Sort first', value: 'O(n log n)', tone: 'warn' }, { label: 'Goal', value: 'O(n)', tone: 'info' }] },
+    { title: 'Put every number in a set',
+      text: ['A <b>hash set</b> answers "is 5 here?" in O(1). Load all 7 numbers into it; duplicates collapse into one.'],
+      focus: ['c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'set', 'i0', 'i3', 'i6'],
+      flows: [{ edge: 'i0', label: 'add', tone: 'info' }, { edge: 'i3', tone: 'info', delay: 0.3 }, { edge: 'i6', tone: 'info', delay: 0.6 }], code: 'set' },
+    { title: 'Start only where x − 1 is missing',
+      text: ['Walking up from every number would redo work: from 2, from 3, from 4 again. So start a walk only at a <b>sequence start</b>, a number whose <code>x − 1</code> is not in the set.',
+        'Starts: <code>1</code>, <code>10</code>, <code>20</code>. <code>4</code>, <code>3</code>, <code>2</code> and <code>11</code> are skipped at once.'],
+      focus: ['set', 'r1', 'r10', 'r20', 'c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6'],
+      states: { c0: 'good', c2: 'good', c3: 'good', c1: 'warn', c4: 'warn', c5: 'warn', c6: 'warn', r1: 'good', r10: 'good', r20: 'good' },
+      callout: { node: 'set', text: '3: is 2 in set? yes → skip', below: true }, code: ['loop', 'start'] },
+    { title: 'Walk up from 1',
+      text: ['From 1, ask the set for 2, 3, 4: all there. 5 is not, so the run ends. Length <code>4 − 1 + 1 = 4</code>. <b>best</b> becomes 4.'],
+      focus: ['set', 'r1', 'r2', 'r3', 'r4', 'w1', 'w2', 'w3', 'best'], states: { r1: 'good', r2: 'good', r3: 'good', r4: 'good', best: 'good' },
+      flows: [{ edge: 'w1', label: '2?', tone: 'info' }, { edge: 'w2', label: '3?', tone: 'info', delay: 0.6 }, { edge: 'w3', label: '4?', tone: 'info', delay: 1.2 }],
+      subs: { best: '4' }, code: ['walk', 'best'] },
+    { title: 'The other starts are shorter',
+      text: ['From 10: 11 is there, 12 is not, length 2. From 20: 21 is missing, length 1. Neither beats 4, so <b>return 4</b>.'],
+      focus: ['r10', 'r11', 'r20', 'w10', 'best'], states: { r10: 'warn', r11: 'warn', r20: 'warn', best: 'good' },
+      flows: [{ edge: 'w10', label: '11?', tone: 'info' }], code: ['walk', 'best', 'ret'] },
+    { title: 'Why it is O(n)',
+      text: ['A walk only starts at a sequence start, so every number is stepped on by at most one walk. Loop plus walks: about <b>2n</b> set lookups. Space is O(n) for the set.'],
+      states: { best: 'good', r1: 'good', r2: 'good', r3: 'good', r4: 'good' },
+      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(n)', tone: 'info' }],
+      takeaway: 'Count each run once: only begin where nothing comes before you.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def longestConsecutive(self, nums: List[int]) -> int:
+        s = set(nums)                           #@set
+        best = 0                                #@set
+        for x in s:                             #@loop
+            if x - 1 not in s:                  #@start
+                y = x                           #@walk
+                while y + 1 in s:               #@walk
+                    y += 1                      #@walk
+                best = max(best, y - x + 1)     #@best
+        return best                             #@ret
+`,
+    ts: `
+function longestConsecutive(nums: number[]): number {
+  const s = new Set(nums);                      //@set
+  let best = 0;                                 //@set
+  for (const x of s) {                          //@loop
+    if (!s.has(x - 1)) {                        //@start
+      let y = x;                                //@walk
+      while (s.has(y + 1)) y++;                 //@walk
+      best = Math.max(best, y - x + 1);         //@best
+    }
+  }
+  return best;                                  //@ret
+}
+`,
+    js: `
+var longestConsecutive = function (nums) {
+  const s = new Set(nums);                      //@set
+  let best = 0;                                 //@set
+  for (const x of s) {                          //@loop
+    if (!s.has(x - 1)) {                        //@start
+      let y = x;                                //@walk
+      while (s.has(y + 1)) y++;                 //@walk
+      best = Math.max(best, y - x + 1);         //@best
+    }
+  }
+  return best;                                  //@ret
+};
+`,
+    java: `
+class Solution {
+    public int longestConsecutive(int[] nums) {
+        Set<Integer> s = new HashSet<>();               //@set
+        for (int x : nums) s.add(x);                    //@set
+        int best = 0;                                   //@set
+        for (int x : s) {                               //@loop
+            if (!s.contains(x - 1)) {                   //@start
+                int y = x;                              //@walk
+                while (s.contains(y + 1)) y++;          //@walk
+                best = Math.max(best, y - x + 1);       //@best
+            }
+        }
+        return best;                                    //@ret
+    }
+}
+`,
+  },
+  quiz: [
+    { q: '<code>nums = [7, 5, 6, 9, 8, 1]</code>. Which numbers start a walk?',
+      options: ['Only <code>7</code>, the first value', '<code>5</code> and <code>1</code>', 'All six', '<code>9</code> and <code>1</code>'],
+      answer: 1, why: 'A start has no <code>x − 1</code> in the set. 4 and 0 are missing, so 5 and 1 start walks; 6, 7, 8, 9 all have a left neighbour.' },
+    { q: 'What goes wrong if you drop the <code>x − 1 not in set</code> check?',
+      options: ['The answer becomes wrong', 'The set grows too large', 'Duplicates are counted twice', 'It still works, but a run of length n is walked from every member: O(n²)'],
+      answer: 3, why: 'Every walk is still correct, so the answer is right, but 1, 2, 3, … , n would be walked n + (n − 1) + … times.' },
+  ],
+  readMore: [{ title: 'Longest Consecutive Sequence', url: 'https://leetcode.com/problems/longest-consecutive-sequence/' }],
+});
