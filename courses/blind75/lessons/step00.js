@@ -366,3 +366,118 @@ class Solution {
   ],
   readMore: [{ title: 'Two Sum', url: 'https://leetcode.com/problems/two-sum/' }],
 });
+
+window.LESSONS.push({
+  id: 'group-anagrams',
+  step: 0,
+  title: 'Group Anagrams: same key, same bucket',
+  summary: 'Put words made of the same letters together. Give each word a key (its letters sorted) and group by that key in a hash map: one pass, no pairwise comparisons.',
+  height: 440,
+  groups: [{ id: 'arr', label: 'strs', x: 170, y: 40, w: 620, h: 110 }],
+  nodes: [
+    { id: 'c0', label: 'arc', tag: '0', kind: 'cell', x: 240, y: 105, w: 80 },
+    { id: 'c1', label: 'dog', tag: '1', kind: 'cell', x: 360, y: 105, w: 80 },
+    { id: 'c2', label: 'car', tag: '2', kind: 'cell', x: 480, y: 105, w: 80 },
+    { id: 'c3', label: 'god', tag: '3', kind: 'cell', x: 600, y: 105, w: 80 },
+    { id: 'c4', label: 'cat', tag: '4', kind: 'cell', x: 720, y: 105, w: 80 },
+    { id: 'naive', label: 'Brute force', sub: 'compare every pair of words with an anagram check: 10 pairs for 5 words', kind: 'note', x: 480, y: 320, w: 300, hide: 1 },
+    { id: 'kA', label: 'key "acr"', sub: '[arc]', kind: 'data', icon: 'box', x: 230, y: 330, w: 190, appear: 1 },
+    { id: 'kD', label: 'key "dgo"', sub: '[dog]', kind: 'data', icon: 'box', x: 480, y: 330, w: 190, appear: 2 },
+    { id: 'kC', label: 'key "act"', sub: '[cat]', kind: 'data', icon: 'box', x: 730, y: 330, w: 190, appear: 4 },
+  ],
+  edges: [
+    { id: 'e0', from: 'c0', to: 'kA', appear: 1 },
+    { id: 'e1', from: 'c1', to: 'kD', appear: 2 },
+    { id: 'e2', from: 'c2', to: 'kA', appear: 3 },
+    { id: 'e3', from: 'c3', to: 'kD', appear: 3 },
+    { id: 'e4', from: 'c4', to: 'kC', appear: 4 },
+  ],
+  steps: [
+    { title: 'The question: which words share their letters?',
+      text: ['You get <code>strs = ["arc", "dog", "car", "god", "cat"]</code>. Return the words in groups, where each group holds anagrams of each other.',
+        'Comparing every pair of words is <b>O(n²)</b> anagram checks, and you would still have to merge the matches into groups.'],
+      focus: ['c0', 'c1', 'c2', 'c3', 'c4', 'naive'],
+      metrics: [{ label: 'Pairs, n = 5', value: '10' }, { label: 'Pairs, n = 10,000', value: '≈ 5 × 10⁷', tone: 'bad' }] },
+    { title: 'Give every word a key',
+      text: ['Anagrams look identical once their letters are sorted: <code>"arc"</code> and <code>"car"</code> both become <code>"acr"</code>. That sorted string is a <b>canonical key</b>.',
+        'Use a hash map from key to list. <code>"arc"</code> has key <code>"acr"</code>, which is new: start a list.'],
+      focus: ['c0', 'kA', 'e0'], states: { c0: 'pulse' },
+      flows: [{ edge: 'e0', label: '"acr"', tone: 'info' }], code: ['init', 'loop', 'key', 'add'] },
+    { title: '"dog" gets its own bucket',
+      text: ['<code>"dog"</code> sorts to <code>"dgo"</code>. No list has that key yet, so the map gets a <b>second key</b> with <code>[dog]</code>.'],
+      focus: ['c1', 'kD', 'e1'], states: { c1: 'pulse' },
+      flows: [{ edge: 'e1', label: '"dgo"', tone: 'info' }], code: ['key', 'add'] },
+    { title: 'Matching keys land together',
+      text: ['<code>"car"</code> sorts to <code>"acr"</code>: that key exists, so <code>car</code> joins <code>arc</code>. <code>"god"</code> sorts to <code>"dgo"</code> and joins <code>dog</code>.',
+        'No word is ever compared with another word. The <b>map lookup</b> does the matching.'],
+      focus: ['c2', 'c3', 'kA', 'kD', 'e2', 'e3'], states: { kA: 'good', kD: 'good' },
+      flows: [{ edge: 'e2', label: '"acr"', tone: 'good' }, { edge: 'e3', label: '"dgo"', tone: 'good', delay: 0.9 }],
+      subs: { kA: '[arc, car]', kD: '[dog, god]' }, code: ['key', 'add'] },
+    { title: '"cat" is alone, and you are done',
+      text: ['<code>"cat"</code> sorts to <code>"act"</code>, a new key. The loop ends; <b>return the map\'s values</b>: <code>[[arc, car], [dog, god], [cat]]</code>. Any order of groups is fine.'],
+      focus: ['c4', 'kA', 'kD', 'kC', 'e4'], states: { kA: 'good', kD: 'good', kC: 'good' },
+      flows: [{ edge: 'e4', label: '"act"', tone: 'info' }], code: ['add', 'ret'] },
+    { title: 'Cost: sorting each word',
+      text: ['For <code>n</code> words of length up to <code>k</code>, each key costs O(k log k), so time is <b>O(n · k log k)</b>. The map stores every word once: O(n · k).',
+        'A key of 26 letter counts (like <code>"1#0#1#…"</code>) avoids the sort and gives O(n · k).'],
+      states: { kA: 'good', kD: 'good', kC: 'good' },
+      metrics: [{ label: 'Time', value: 'O(n · k log k)', tone: 'good' }, { label: 'Space', value: 'O(n · k)', tone: 'info' }],
+      takeaway: 'To group things that are "the same", map each to a canonical key and bucket by it.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def groupAnagrams(self, strs: List[str]) -> List[List[str]]:
+        groups = defaultdict(list)          #@init
+        for s in strs:                      #@loop
+            key = "".join(sorted(s))        #@key
+            groups[key].append(s)           #@add
+        return list(groups.values())        #@ret
+`,
+    ts: `
+function groupAnagrams(strs: string[]): string[][] {
+  const groups = new Map<string, string[]>();      //@init
+  for (const s of strs) {                          //@loop
+    const key = [...s].sort().join("");            //@key
+    if (!groups.has(key)) groups.set(key, []);     //@add
+    groups.get(key)!.push(s);                      //@add
+  }
+  return [...groups.values()];                     //@ret
+}
+`,
+    js: `
+var groupAnagrams = function (strs) {
+  const groups = new Map();                        //@init
+  for (const s of strs) {                          //@loop
+    const key = [...s].sort().join("");            //@key
+    if (!groups.has(key)) groups.set(key, []);     //@add
+    groups.get(key).push(s);                       //@add
+  }
+  return [...groups.values()];                     //@ret
+};
+`,
+    java: `
+class Solution {
+    public List<List<String>> groupAnagrams(String[] strs) {
+        Map<String, List<String>> groups = new HashMap<>();             //@init
+        for (String s : strs) {                                         //@loop
+            char[] cs = s.toCharArray();                                //@key
+            Arrays.sort(cs);                                            //@key
+            String key = new String(cs);                                //@key
+            groups.computeIfAbsent(key, x -> new ArrayList<>()).add(s); //@add
+        }
+        return new ArrayList<>(groups.values());                        //@ret
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'Which two words end up in the same group?',
+      options: ['<code>"note"</code> and <code>"tone"</code>', '<code>"note"</code> and <code>"notes"</code>', '<code>"loop"</code> and <code>"lop"</code>', '<code>"tea"</code> and <code>"tee"</code>'],
+      answer: 0, why: 'Both sort to <code>"enot"</code>. Words of different length, or with different letter counts, always get different keys.' },
+    { q: 'Why can\'t you use the set of letters, like <code>{a, b}</code>, as the key?',
+      options: ['Sets are slower than strings', 'Sets cannot be map keys in any language', '<code>"aab"</code> and <code>"abb"</code> would share a key but are not anagrams', 'It would group too few words'],
+      answer: 2, why: 'A key must capture how many of each letter, not only which letters. Sorted letters or a 26-count tuple both do.' },
+  ],
+  readMore: [{ title: 'Group Anagrams', url: 'https://leetcode.com/problems/group-anagrams/' }],
+});
