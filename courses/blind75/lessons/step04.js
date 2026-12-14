@@ -739,3 +739,198 @@ class Solution {
   ],
   readMore: [{ title: 'Reorder List', url: 'https://leetcode.com/problems/reorder-list/' }],
 });
+
+window.LESSONS.push({
+  id: 'merge-k-sorted-lists',
+  step: 4,
+  title: 'Merge k Sorted Lists: a min-heap of the k heads',
+  summary: 'Merge k sorted linked lists into one: keep each list\'s current head in a min-heap, pop the smallest, push its next. O(N log k) for N nodes.',
+  height: 480,
+  nodes: [
+    { id: 'a0', label: '1', tag: 'list 0', kind: 'cell', x: 110, y: 80, w: 60 },
+    { id: 'a1', label: '5', kind: 'cell', x: 220, y: 80, w: 56 },
+    { id: 'a2', label: '9', kind: 'cell', x: 330, y: 80, w: 56 },
+    { id: 'b0', label: '2', tag: 'list 1', kind: 'cell', x: 110, y: 180, w: 60 },
+    { id: 'b1', label: '6', kind: 'cell', x: 220, y: 180, w: 56 },
+    { id: 'c0', label: '3', tag: 'list 2', kind: 'cell', x: 110, y: 280, w: 60 },
+    { id: 'c1', label: '4', kind: 'cell', x: 220, y: 280, w: 56 },
+    { id: 'c2', label: '8', kind: 'cell', x: 330, y: 280, w: 56 },
+    { id: 'heap', label: 'min-heap', sub: 'empty', kind: 'data', icon: 'layers', x: 680, y: 180, w: 240, appear: 1 },
+    { id: 'naive', label: 'Merge one by one', sub: 'list 0 + list 1, then + list 2…: O(k·N)', kind: 'note', x: 680, y: 180, w: 260, hide: 1 },
+    { id: 'r0', label: '1', kind: 'cell', x: 110, y: 420, w: 56, appear: 2 },
+    { id: 'r1', label: '2', kind: 'cell', x: 210, y: 420, w: 56, appear: 3 },
+    { id: 'r2', label: '3', kind: 'cell', x: 310, y: 420, w: 56, appear: 3 },
+    { id: 'r3', label: '4', kind: 'cell', x: 410, y: 420, w: 56, appear: 4 },
+    { id: 'r4', label: '5', kind: 'cell', x: 510, y: 420, w: 56, appear: 4 },
+    { id: 'r5', label: '6', kind: 'cell', x: 610, y: 420, w: 56, appear: 4 },
+    { id: 'r6', label: '8', kind: 'cell', x: 710, y: 420, w: 56, appear: 4 },
+    { id: 'r7', label: '9', kind: 'cell', x: 810, y: 420, w: 56, appear: 4 },
+  ],
+  edges: [
+    { id: 'a01', from: 'a0', to: 'a1' },
+    { id: 'a12', from: 'a1', to: 'a2' },
+    { id: 'b01', from: 'b0', to: 'b1' },
+    { id: 'c01', from: 'c0', to: 'c1' },
+    { id: 'c12', from: 'c1', to: 'c2' },
+    { id: 'ha', from: 'a2', to: 'heap', appear: 1 },
+    { id: 'hb', from: 'b1', to: 'heap', appear: 1 },
+    { id: 'hc', from: 'c2', to: 'heap', appear: 1 },
+    { id: 'o0', from: 'heap', to: 'r0', appear: 2, hide: 3 },
+    { id: 'o2', from: 'heap', to: 'r2', appear: 3, hide: 4 },
+    { id: 'o7', from: 'heap', to: 'r7', appear: 4, hide: 5 },
+    { id: 'm01', from: 'r0', to: 'r1', appear: 3 },
+    { id: 'm12', from: 'r1', to: 'r2', appear: 3 },
+    { id: 'm23', from: 'r2', to: 'r3', appear: 4 },
+    { id: 'm34', from: 'r3', to: 'r4', appear: 4 },
+    { id: 'm45', from: 'r4', to: 'r5', appear: 4 },
+    { id: 'm56', from: 'r5', to: 'r6', appear: 4 },
+    { id: 'm67', from: 'r6', to: 'r7', appear: 4 },
+  ],
+  steps: [
+    { title: 'k sorted lists, one sorted result',
+      text: ['Three sorted lists: <code>1 → 5 → 9</code>, <code>2 → 6</code>, <code>3 → 4 → 8</code>. Link all their nodes into one sorted list.',
+        'Merging them one at a time re-walks the growing result for every list: O(k·N) for k lists and N nodes. The smallest node left is always one of the <b>k heads</b>.'],
+      focus: ['a0', 'a1', 'a2', 'b0', 'b1', 'c0', 'c1', 'c2', 'a01', 'a12', 'b01', 'c01', 'c12', 'naive'],
+      metrics: [{ label: 'One by one', value: 'O(k·N)', tone: 'bad' }, { label: 'Min-heap', value: 'O(N log k)', tone: 'good' }] },
+    { title: 'Put every head in a min-heap',
+      text: ['A <b>min-heap</b> hands back its smallest item in O(log size). Push the head of each list: 1, 2 and 3.',
+        'The heap never holds more than k = 3 nodes: one current head per list.'],
+      focus: ['a0', 'b0', 'c0', 'heap', 'ha', 'hb', 'hc'], states: { a0: 'pulse', b0: 'pulse', c0: 'pulse' },
+      flows: [{ edge: 'ha', label: '1', tone: 'info' }, { edge: 'hb', label: '2', tone: 'info' }, { edge: 'hc', label: '3', tone: 'info' }],
+      subs: { heap: 'heads: 1, 2, 3' }, code: ['init'] },
+    { title: 'Pop the smallest, push its next',
+      text: ['Pop 1 and append it after the dummy tail. 1 came from list 0, whose next node is 5: <b>push 5</b>.',
+        'The heap again holds one head per list: 2, 3, 5.'],
+      focus: ['a1', 'a2', 'b0', 'b1', 'c0', 'c1', 'c2', 'heap', 'ha', 'o0', 'r0'], states: { r0: 'good', a1: 'pulse' },
+      flows: [{ edge: 'o0', tone: 'good' }, { edge: 'ha', label: 'push 5', tone: 'info', delay: 1.0 }],
+      subs: { heap: 'heads: 2, 3, 5' }, code: ['loop', 'pop', 'push'] },
+    { title: 'Same move: 2, then 3',
+      text: ['Pop 2, push 6 (list 1). Pop 3, push 4 (list 2).',
+        'Each pop is the global <b>minimum</b> of what is left, because every list is sorted and its head is its smallest.'],
+      focus: ['a1', 'a2', 'b1', 'c1', 'c2', 'heap', 'hb', 'hc', 'o2', 'r0', 'r1', 'r2', 'm01', 'm12'], states: { r2: 'good', b1: 'pulse', c1: 'pulse' },
+      flows: [{ edge: 'o2', tone: 'good' }, { edge: 'hb', label: 'push 6', tone: 'info', delay: 0.8 }, { edge: 'hc', label: 'push 4', tone: 'info', delay: 1.2 }],
+      subs: { heap: 'heads: 4, 5, 6' }, code: ['pop', 'push'] },
+    { title: 'Repeat until the heap is empty',
+      text: ['Pop 4 (push 8), 5 (push 9), 6, 8, 9. Lists that run out push nothing, so the heap <b>shrinks</b> to empty.',
+        'Return <code>dummy.next</code>: <code>1 → 2 → 3 → 4 → 5 → 6 → 8 → 9</code>.'],
+      focus: ['heap', 'o7', 'r0', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'm01', 'm12', 'm23', 'm34', 'm45', 'm56', 'm67'],
+      states: { r0: 'good', r1: 'good', r2: 'good', r3: 'good', r4: 'good', r5: 'good', r6: 'good', r7: 'good' },
+      flows: [{ edge: 'o7', tone: 'good' }],
+      subs: { heap: 'empty' }, code: ['loop', 'ret'] },
+    { title: 'N pops, each O(log k)',
+      text: ['Every one of the N nodes is pushed once and popped once, and the heap holds at most k items: O(N log k) time, O(k) extra memory.',
+        'The heap is a <b>k-way merge</b>: the two-list merge, with a heap choosing among k heads.'],
+      states: { heap: 'good' },
+      metrics: [{ label: 'Time', value: 'O(N log k)', tone: 'good' }, { label: 'Space', value: 'O(k)', tone: 'info' }],
+      code: ['pop', 'push'], takeaway: 'Smallest of k sorted streams → a min-heap of their heads: pop one, push its successor.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def mergeKLists(self, lists: List[Optional[ListNode]]) -> Optional[ListNode]:
+        heap = [(h.val, i, h) for i, h in enumerate(lists) if h]   #@init
+        heapq.heapify(heap)                                          #@init
+        dummy = tail = ListNode()                                    #@init
+        while heap:                                                  #@loop
+            _, i, node = heapq.heappop(heap)                         #@pop
+            tail.next = node                                         #@pop
+            tail = node                                              #@pop
+            if node.next:                                            #@push
+                heapq.heappush(heap, (node.next.val, i, node.next))  #@push
+        return dummy.next                                            #@ret
+`,
+    ts: `
+function mergeKLists(lists: Array<ListNode | null>): ListNode | null {
+  const heap: ListNode[] = [];
+  const swap = (i: number, j: number) => { [heap[i], heap[j]] = [heap[j], heap[i]]; };
+  const push = (node: ListNode) => {
+    heap.push(node);
+    for (let i = heap.length - 1, p = (i - 1) >> 1; i > 0 && heap[p].val > heap[i].val; i = p, p = (i - 1) >> 1) swap(i, p);
+  };
+  const pop = (): ListNode => {
+    const top = heap[0], last = heap.pop()!;
+    if (heap.length) {
+      heap[0] = last;
+      for (let i = 0; ; ) {
+        let m = i;
+        for (const c of [2 * i + 1, 2 * i + 2]) if (c < heap.length && heap[c].val < heap[m].val) m = c;
+        if (m === i) break;
+        swap(i, m);
+        i = m;
+      }
+    }
+    return top;
+  };
+  for (const h of lists) if (h) push(h);    //@init
+  const dummy = new ListNode();             //@init
+  let tail = dummy;                         //@init
+  while (heap.length) {                     //@loop
+    const node = pop();                     //@pop
+    tail.next = node;                       //@pop
+    tail = node;                            //@pop
+    if (node.next) push(node.next);         //@push
+  }
+  return dummy.next;                        //@ret
+}
+`,
+    js: `
+var mergeKLists = function (lists) {
+  const heap = [];
+  const swap = (i, j) => { [heap[i], heap[j]] = [heap[j], heap[i]]; };
+  const push = (node) => {
+    heap.push(node);
+    for (let i = heap.length - 1, p = (i - 1) >> 1; i > 0 && heap[p].val > heap[i].val; i = p, p = (i - 1) >> 1) swap(i, p);
+  };
+  const pop = () => {
+    const top = heap[0], last = heap.pop();
+    if (heap.length) {
+      heap[0] = last;
+      for (let i = 0; ; ) {
+        let m = i;
+        for (const c of [2 * i + 1, 2 * i + 2]) if (c < heap.length && heap[c].val < heap[m].val) m = c;
+        if (m === i) break;
+        swap(i, m);
+        i = m;
+      }
+    }
+    return top;
+  };
+  for (const h of lists) if (h) push(h);    //@init
+  const dummy = new ListNode();             //@init
+  let tail = dummy;                         //@init
+  while (heap.length) {                     //@loop
+    const node = pop();                     //@pop
+    tail.next = node;                       //@pop
+    tail = node;                            //@pop
+    if (node.next) push(node.next);         //@push
+  }
+  return dummy.next;                        //@ret
+};
+`,
+    java: `
+class Solution {
+    public ListNode mergeKLists(ListNode[] lists) {
+        PriorityQueue<ListNode> heap = new PriorityQueue<>((a, b) -> Integer.compare(a.val, b.val));  //@init
+        for (ListNode h : lists) if (h != null) heap.add(h);   //@init
+        ListNode dummy = new ListNode(), tail = dummy;          //@init
+        while (!heap.isEmpty()) {                               //@loop
+            ListNode node = heap.poll();                        //@pop
+            tail.next = node;                                   //@pop
+            tail = node;                                        //@pop
+            if (node.next != null) heap.add(node.next);         //@push
+        }
+        return dummy.next;                                      //@ret
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'k = 4 lists; the heap holds the heads 7, 2, 9, 4. You pop 2, and its list continues with 3. What does the heap hold next?',
+      options: ['7, 9, 4', '3, 4, 7, 9', '2, 3, 4, 7, 9', '3, 4'],
+      answer: 1, why: 'Pop one head, push that same list\'s next node: the heap keeps exactly one current head per non-empty list.' },
+    { q: 'Why is this O(N log k) and not O(N log N)?',
+      options: ['Pops are O(1) because the lists are sorted', 'Because N is always smaller than k', 'The heap never holds more than k nodes, so each push and pop costs O(log k)', 'Heaps always cost log k'],
+      answer: 2, why: 'Heap operations cost log of the heap\'s size. Only one node per list is in the heap at a time, so the size is at most k.' },
+  ],
+  readMore: [{ title: 'Merge k Sorted Lists', url: 'https://leetcode.com/problems/merge-k-sorted-lists/' }],
+});
