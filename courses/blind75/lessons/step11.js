@@ -113,3 +113,125 @@ class Solution {
   ],
   readMore: [{ title: 'Climbing Stairs', url: 'https://leetcode.com/problems/climbing-stairs/' }],
 });
+
+window.LESSONS.push({
+  id: 'house-robber',
+  step: 11,
+  title: 'House Robber: rob this house, or keep the best so far',
+  summary: 'Most cash from a row of houses without taking two neighbours? Each house either adds to the best from two back or is skipped: O(n).',
+  height: 500,
+  groups: [
+    { id: 'g-n', label: 'nums: cash per house', x: 220, y: 30, w: 520, h: 110 },
+    { id: 'g-dp', label: 'dp[i]: best from houses 0..i', x: 220, y: 180, w: 520, h: 110, appear: 1 },
+  ],
+  nodes: [
+    { id: 'n0', label: '2', tag: '0', kind: 'cell', x: 280, y: 95, w: 60 },
+    { id: 'n1', label: '1', tag: '1', kind: 'cell', x: 380, y: 95, w: 60 },
+    { id: 'n2', label: '1', tag: '2', kind: 'cell', x: 480, y: 95, w: 60 },
+    { id: 'n3', label: '9', tag: '3', kind: 'cell', x: 580, y: 95, w: 60 },
+    { id: 'n4', label: '4', tag: '4', kind: 'cell', x: 680, y: 95, w: 60 },
+    { id: 'd0', label: '2', tag: '0', kind: 'cell', x: 280, y: 245, w: 60, appear: 1 },
+    { id: 'd1', label: '2', tag: '1', kind: 'cell', x: 380, y: 245, w: 60, appear: 1 },
+    { id: 'q2', label: '?', tag: '2', kind: 'cell', x: 480, y: 245, w: 60, appear: 1, hide: 2 },
+    { id: 'q3', label: '?', tag: '3', kind: 'cell', x: 580, y: 245, w: 60, appear: 1, hide: 3 },
+    { id: 'q4', label: '?', tag: '4', kind: 'cell', x: 680, y: 245, w: 60, appear: 1, hide: 4 },
+    { id: 'd2', label: '3', tag: '2', kind: 'cell', x: 480, y: 245, w: 60, appear: 2 },
+    { id: 'd3', label: '11', tag: '3', kind: 'cell', x: 580, y: 245, w: 60, appear: 3 },
+    { id: 'd4', label: '11', tag: '4', kind: 'cell', x: 680, y: 245, w: 60, appear: 4 },
+    { id: 'trap', label: 'Every other house?', sub: '2 + 1 + 4 = 7, or 1 + 9 = 10', kind: 'note', x: 480, y: 420, w: 260, hide: 1 },
+    { id: 'vars', label: 'prev, cur', sub: 'prev = 2, cur = 2', kind: 'data', icon: 'box', x: 230, y: 420, w: 200, appear: 1 },
+    { id: 'ans', label: 'answer', sub: '11 = 2 + 9', kind: 'metric', icon: 'check', x: 730, y: 420, w: 180, appear: 5 },
+  ],
+  edges: [
+    { id: 's2', from: 'd1', to: 'd2', bend: 60, appear: 2, hide: 3 },
+    { id: 'r2', from: 'd0', to: 'd2', bend: 120, appear: 2, hide: 3 },
+    { id: 's3', from: 'd2', to: 'd3', bend: 60, appear: 3, hide: 4 },
+    { id: 'r3', from: 'd1', to: 'd3', bend: 120, appear: 3, hide: 4 },
+    { id: 's4', from: 'd3', to: 'd4', bend: 60, appear: 4, hide: 5 },
+    { id: 'r4', from: 'd2', to: 'd4', bend: 120, appear: 4, hide: 5 },
+    { id: 'out', from: 'd4', to: 'ans', appear: 5 },
+  ],
+  steps: [
+    { title: 'The question: most cash, no two neighbours',
+      text: ['Houses hold <code>[2, 1, 1, 9, 4]</code>. Robbing two adjacent houses sets off the alarm. What is the most you can take?',
+        'Taking every other house gives 7 or 10, but the best is 11 (<code>2 + 9</code>): sometimes you skip two in a row. Trying all subsets is <b>2ⁿ</b>.'],
+      focus: ['g-n', 'n0', 'n1', 'n2', 'n3', 'n4', 'trap'], states: { trap: 'bad' },
+      metrics: [{ label: 'Every other', value: '10', tone: 'bad' }, { label: 'Best', value: '11', tone: 'good' }] },
+    { title: 'Rob it or skip it',
+      text: ['At house <code>i</code>: rob it and add the best from two back, or skip it and keep the best so far. <b>dp[i] = max(dp[i − 1], dp[i − 2] + nums[i])</b>.',
+        '<code>dp[0] = 2</code>. <code>dp[1] = max(2, 1) = 2</code>. Two variables <code>prev, cur</code> hold the last two cells.'],
+      focus: ['g-dp', 'd0', 'd1', 'q2', 'q3', 'q4', 'n0', 'n1', 'vars'], states: { d0: 'good', d1: 'good' },
+      code: ['init', 'loop', 'pick'] },
+    { title: 'House 2: robbing wins, barely',
+      text: ['Skip: <code>dp[1] = 2</code>. Rob: <code>dp[0] + 1 = 3</code>. Take the <b>max</b>: <code>dp[2] = 3</code> (houses 0 and 2).'],
+      focus: ['n2', 'd0', 'd1', 'd2', 's2', 'r2', 'vars'], states: { n2: 'pulse', d2: 'good' },
+      flows: [{ edge: 's2', label: 'skip: 2', tone: 'warn' }, { edge: 'r2', label: 'rob: 3', tone: 'good' }],
+      subs: { vars: 'prev = 2, cur = 3' }, code: 'pick' },
+    { title: 'House 3: the 9 reaches back two cells',
+      text: ['Skip: <code>dp[2] = 3</code>. Rob: <code>dp[1] + 9 = 11</code>. So <code>dp[3] = 11</code>.',
+        '<code>dp[1] = 2</code> came from house 0, so this is <code>2 + 9</code>: houses 1 and 2 both skipped. The table <b>remembers</b> that choice for you.'],
+      focus: ['n3', 'd1', 'd2', 'd3', 's3', 'r3', 'vars'], states: { n3: 'pulse', d3: 'good' },
+      flows: [{ edge: 's3', label: 'skip: 3', tone: 'warn' }, { edge: 'r3', label: 'rob: 11', tone: 'good' }],
+      subs: { vars: 'prev = 3, cur = 11' }, callout: { node: 'n3', text: 'rob: 2 + 9 = 11', below: false }, code: 'pick' },
+    { title: 'House 4: skipping wins',
+      text: ['Skip: <code>dp[3] = 11</code>. Rob: <code>dp[2] + 4 = 7</code>. Robbing house 4 would cost you the 9, so <b>skip</b>: <code>dp[4] = 11</code>.'],
+      focus: ['n4', 'd2', 'd3', 'd4', 's4', 'r4', 'vars'], states: { n4: 'pulse', d4: 'good' },
+      flows: [{ edge: 's4', label: 'skip: 11', tone: 'good' }, { edge: 'r4', label: 'rob: 7', tone: 'warn' }],
+      subs: { vars: 'prev = 11, cur = 11' }, code: 'pick' },
+    { title: 'The last cell is the answer',
+      text: ['Return <code>cur = 11</code>. Time O(n), one max per house. Space O(1): like Climbing Stairs, each cell reads only the <b>two before it</b>, so two variables replace the table.'],
+      focus: ['d4', 'ans', 'out', 'vars', 'n0', 'n3'], states: { ans: 'good', n0: 'good', n3: 'good' }, flows: [{ edge: 'out', tone: 'good' }],
+      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'good' }],
+      code: 'ret', takeaway: 'Take-or-skip choices → dp[i] = max(skip: dp[i − 1], take: dp[i − 2] + value).' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def rob(self, nums: List[int]) -> int:
+        prev, cur = 0, 0                             #@init
+        for x in nums:                               #@loop
+            prev, cur = cur, max(cur, prev + x)      #@pick
+        return cur                                   #@ret
+`,
+    ts: `
+function rob(nums: number[]): number {
+  let prev = 0, cur = 0;                             //@init
+  for (const x of nums) {                            //@loop
+    [prev, cur] = [cur, Math.max(cur, prev + x)];    //@pick
+  }
+  return cur;                                        //@ret
+}
+`,
+    js: `
+var rob = function (nums) {
+  let prev = 0, cur = 0;                             //@init
+  for (const x of nums) {                            //@loop
+    [prev, cur] = [cur, Math.max(cur, prev + x)];    //@pick
+  }
+  return cur;                                        //@ret
+};
+`,
+    java: `
+class Solution {
+    public int rob(int[] nums) {
+        int prev = 0, cur = 0;                       //@init
+        for (int x : nums) {                         //@loop
+            int next = Math.max(cur, prev + x);      //@pick
+            prev = cur;                              //@pick
+            cur = next;                              //@pick
+        }
+        return cur;                                  //@ret
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'Houses [5, 1, 1, 5]. What does the dp return?',
+      options: ['6', '10', '11', '7'],
+      answer: 1, why: 'dp = [5, 5, 6, 10]: rob houses 0 and 3. Skipping two in a row beats strict alternation (5 + 1 = 6).' },
+    { q: 'At house i, why is "rob" dp[i − 2] + nums[i] and not dp[i − 1] + nums[i]?',
+      options: ['dp[i − 1] might include house i − 1, a neighbour', 'dp[i − 1] is always smaller', 'To save memory', 'dp[i − 2] is always the maximum'],
+      answer: 0, why: 'Robbing house i forbids house i − 1, and dp[i − 2] is the best that surely leaves it out.' },
+  ],
+  readMore: [{ title: 'House Robber', url: 'https://leetcode.com/problems/house-robber/' }],
+});
