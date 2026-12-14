@@ -114,3 +114,132 @@ class Solution {
   ],
   readMore: [{ title: 'Merge Intervals', url: 'https://leetcode.com/problems/merge-intervals/' }],
 });
+
+window.LESSONS.push({
+  id: 'insert-interval',
+  step: 9,
+  title: 'Insert Interval: copy the left, absorb the middle, copy the right',
+  summary: 'Slot a new range into a sorted list of non-overlapping ranges in one pass, merging only the ones it touches.',
+  height: 520,
+  groups: [
+    { id: 'gin', label: 'intervals (sorted, no overlaps)', x: 30, y: 20, w: 900, h: 276 },
+    { id: 'gnew', label: 'newInterval', x: 30, y: 310, w: 900, h: 90 },
+    { id: 'gout', label: 'res', x: 30, y: 415, w: 900, h: 90, appear: 1 },
+  ],
+  nodes: [
+    { id: 'b1', label: '1–3', kind: 'cell', x: 164, y: 70, w: 98 },
+    { id: 'b2', label: '5–7', kind: 'cell', x: 372, y: 132, w: 98 },
+    { id: 'b3', label: '8–10', kind: 'cell', x: 528, y: 194, w: 98 },
+    { id: 'b4', label: '12–15', kind: 'cell', x: 762, y: 256, w: 150 },
+    { id: 'n0', label: '6–9', kind: 'cell', x: 450, y: 360, w: 150, hide: 2 },
+    { id: 'n1', label: '5–9', kind: 'cell', x: 424, y: 360, w: 202, appear: 2, hide: 3 },
+    { id: 'n2', label: '5–10', kind: 'cell', x: 450, y: 360, w: 254, appear: 3 },
+    { id: 'r1', label: '1–3', kind: 'cell', x: 164, y: 465, w: 98, appear: 1 },
+    { id: 'r2', label: '5–10', kind: 'cell', x: 450, y: 465, w: 254, appear: 4 },
+    { id: 'r3', label: '12–15', kind: 'cell', x: 762, y: 465, w: 150, appear: 4 },
+  ],
+  steps: [
+    { title: 'The question: slot [6,9] in',
+      text: ['<code>[[1,3],[5,7],[8,10],[12,15]]</code> is sorted and has no overlaps. Add <code>[6,9]</code> and return a list that is <b>still sorted and merged</b>: <code>[[1,3],[5,10],[12,15]]</code>.',
+        'You could append it, re-sort and run Merge Intervals, but the list is already sorted: one pass is enough.'],
+      focus: ['gin', 'gnew'], states: { n0: 'pulse' },
+      metrics: [{ label: 'Append + re-sort', value: 'O(n log n)', tone: 'bad' }, { label: 'One pass', value: 'O(n)', tone: 'good' }] },
+    { title: 'Left part: ends before 6',
+      text: ['<code>[1,3]</code> ends at 3, before the new one starts at 6. It cannot touch it, so copy it to <code>res</code> unchanged.',
+        'Phase one: copy every interval whose <b>end</b> is less than the new start.'],
+      focus: ['b1', 'n0', 'r1'], states: { b1: 'pulse', r1: 'good' }, code: 'before' },
+    { title: 'Middle part: absorb [5,7]',
+      text: ['<code>[5,7]</code> starts at 5, which is ≤ the new end 9: they overlap. <b>Absorb</b> it: the new interval becomes <code>[min(5,6), max(7,9)] = [5,9]</code>.',
+        'Nothing goes to <code>res</code> yet; the new interval may keep growing.'],
+      focus: ['b2', 'n1'], states: { b2: 'warn', n1: 'warn' },
+      callout: { node: 'b2', text: '5 ≤ 9 → overlap → [5, 9]', below: true }, code: 'overlap' },
+    { title: 'Absorb [8,10] too',
+      text: ['<code>[8,10]</code> starts at 8 ≤ 9, so it overlaps as well. The new interval grows to <code>[5,10]</code>.',
+        'Each absorbed interval can only push the end right, so the <b>end</b> check keeps working.'],
+      focus: ['b3', 'n2'], states: { b3: 'warn', n2: 'warn' }, code: 'overlap' },
+    { title: 'Right part: push, then copy the rest',
+      text: ['<code>[12,15]</code> starts at 12 &gt; 10: no overlap, and none after it can overlap either. Push the merged <code>[5,10]</code>, then copy the <b>rest</b> as is.',
+        '<code>res = [[1,3],[5,10],[12,15]]</code>.'],
+      focus: ['b4', 'n2', 'r2', 'r3'], states: { b4: 'pulse', n2: 'good', r2: 'good', r3: 'good' }, code: ['push', 'after'] },
+    { title: 'One pass, three phases',
+      text: ['Every interval is looked at once, so it is <code>O(n)</code>; the output list is <code>O(n)</code> space.',
+        'The three while loops map to the picture: left of the new range, <b>overlapping</b> it, right of it.'],
+      focus: ['gout'], states: { r1: 'good', r2: 'good', r3: 'good' },
+      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(n)', tone: 'good' }],
+      code: ['before', 'overlap', 'push', 'after'], takeaway: 'Already sorted? Split the scan into before, overlapping, after, and never sort again.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def insert(self, intervals: List[List[int]], newInterval: List[int]) -> List[List[int]]:
+        res, i, n = [], 0, len(intervals)
+        s, e = newInterval
+        while i < n and intervals[i][1] < s:          #@before
+            res.append(intervals[i])                  #@before
+            i += 1                                    #@before
+        while i < n and intervals[i][0] <= e:         #@overlap
+            s = min(s, intervals[i][0])               #@overlap
+            e = max(e, intervals[i][1])               #@overlap
+            i += 1                                    #@overlap
+        res.append([s, e])                            #@push
+        res.extend(intervals[i:])                     #@after
+        return res
+`,
+    ts: `
+function insert(intervals: number[][], newInterval: number[]): number[][] {
+  const res: number[][] = [], n = intervals.length;
+  let [s, e] = newInterval, i = 0;
+  while (i < n && intervals[i][1] < s) res.push(intervals[i++]);   //@before
+  while (i < n && intervals[i][0] <= e) {                          //@overlap
+    s = Math.min(s, intervals[i][0]);                              //@overlap
+    e = Math.max(e, intervals[i][1]);                              //@overlap
+    i++;                                                           //@overlap
+  }
+  res.push([s, e]);                                                //@push
+  while (i < n) res.push(intervals[i++]);                          //@after
+  return res;
+}
+`,
+    js: `
+var insert = function (intervals, newInterval) {
+  const res = [], n = intervals.length;
+  let [s, e] = newInterval, i = 0;
+  while (i < n && intervals[i][1] < s) res.push(intervals[i++]);   //@before
+  while (i < n && intervals[i][0] <= e) {                          //@overlap
+    s = Math.min(s, intervals[i][0]);                              //@overlap
+    e = Math.max(e, intervals[i][1]);                              //@overlap
+    i++;                                                           //@overlap
+  }
+  res.push([s, e]);                                                //@push
+  while (i < n) res.push(intervals[i++]);                          //@after
+  return res;
+};
+`,
+    java: `
+class Solution {
+    public int[][] insert(int[][] intervals, int[] newInterval) {
+        List<int[]> res = new ArrayList<>();
+        int s = newInterval[0], e = newInterval[1], i = 0, n = intervals.length;
+        while (i < n && intervals[i][1] < s) res.add(intervals[i++]);    //@before
+        while (i < n && intervals[i][0] <= e) {                          //@overlap
+            s = Math.min(s, intervals[i][0]);                            //@overlap
+            e = Math.max(e, intervals[i][1]);                            //@overlap
+            i++;                                                         //@overlap
+        }
+        res.add(new int[] { s, e });                                     //@push
+        while (i < n) res.add(intervals[i++]);                           //@after
+        return res.toArray(new int[0][]);
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'Insert [4,6] into [[2,4],[6,8]].',
+      options: ['[[2,4],[4,6],[6,8]]', '[[2,6],[6,8]]', '[[4,8]]', '[[2,8]]'],
+      answer: 3, why: '[2,4] ends at 4, which is not < 4, so it is absorbed; [6,8] starts at 6 ≤ 6, absorbed too. All three become [2,8].' },
+    { q: 'Why does the first loop test the old interval\'s end (< new start) rather than its start?',
+      options: ['Only its end proves it lies entirely to the left; one that starts earlier can still reach into the new range', 'Because the list is sorted by end', 'Comparing starts would be slower', 'It makes no difference'],
+      answer: 0, why: '[5,7] starts before 6 but still overlaps [6,9]. An interval is safe to copy only if it ends before the new one starts.' },
+  ],
+  readMore: [{ title: 'Insert Interval', url: 'https://leetcode.com/problems/insert-interval/' }],
+});
