@@ -113,3 +113,137 @@ class Solution {
   ],
   readMore: [{ title: 'Best Time to Buy and Sell Stock', url: 'https://leetcode.com/problems/best-time-to-buy-and-sell-stock/' }],
 });
+
+window.LESSONS.push({
+  id: 'longest-substring-without-repeating-characters',
+  step: 2,
+  title: 'Longest Substring Without Repeating Characters: jump left past the repeat',
+  summary: 'Find the longest stretch with no repeated character. A window plus a map of last positions does it in one pass.',
+  height: 420,
+  groups: [{ id: 'str', label: 's', x: 160, y: 40, w: 500, h: 120 }],
+  nodes: [
+    { id: 'c0', label: 'a', tag: '0', kind: 'cell', x: 210, y: 105, w: 60 },
+    { id: 'c1', label: 'b', tag: '1', kind: 'cell', x: 290, y: 105, w: 60 },
+    { id: 'c2', label: 'c', tag: '2', kind: 'cell', x: 370, y: 105, w: 60 },
+    { id: 'c3', label: 'b', tag: '3', kind: 'cell', x: 450, y: 105, w: 60 },
+    { id: 'c4', label: 'a', tag: '4', kind: 'cell', x: 530, y: 105, w: 60 },
+    { id: 'c5', label: 'd', tag: '5', kind: 'cell', x: 610, y: 105, w: 60 },
+    { id: 'naive', label: 'Brute force', sub: 'check every substring for repeats: O(n²) substrings, O(n) each', kind: 'note', x: 410, y: 305, w: 280, hide: 1 },
+    { id: 'last', label: 'last seen at', sub: '{ }', kind: 'data', icon: 'table', x: 200, y: 310, w: 240, appear: 1 },
+    { id: 'win', label: 'window', sub: 'left = 0', kind: 'note', x: 500, y: 310, w: 200, appear: 1 },
+    { id: 'best', label: 'best', sub: '0', kind: 'metric', icon: 'chart', x: 790, y: 310, w: 170, appear: 1 },
+  ],
+  edges: [
+    { id: 'm-w', from: 'last', to: 'win', appear: 1 },
+    { id: 'w-b', from: 'win', to: 'best', label: 'max', appear: 1 },
+  ],
+  steps: [
+    { title: 'The question: longest run with no repeats',
+      text: ['You get <code>s = "abcbad"</code>. Find the length of the longest <b>substring</b> (contiguous) in which no character appears twice.',
+        'Checking every substring is O(n²) substrings, each checked in up to O(n): far too slow for 50,000 characters.'],
+      focus: ['c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'naive'],
+      metrics: [{ label: 'Substrings, n = 6', value: '21' }, { label: 'Brute force', value: 'O(n³)', tone: 'bad' }] },
+    { title: 'Grow the window on the right',
+      text: ['Keep a window <code>[left, right]</code> with no repeats. Move <code>right</code> one step at a time and record where each character was <b>last seen</b>.',
+        '<code>a</code>, <code>b</code>, <code>c</code> are all new: window <code>"abc"</code>, length 3.'],
+      focus: ['c0', 'c1', 'c2', 'last', 'win', 'best', 'm-w', 'w-b'], states: { c0: 'good', c1: 'good', c2: 'good' },
+      flows: [{ edge: 'w-b', label: '3', tone: 'good' }],
+      subs: { last: '{a:0, b:1, c:2}', win: '"abc", left = 0', best: '3' }, code: ['init', 'loop', 'save', 'best'] },
+    { title: 'A repeat inside the window: jump left',
+      text: ['<code>right = 3</code> is <code>b</code>, last seen at 1, which is inside the window. Move <code>left</code> straight to <b>1 + 1 = 2</b>: no need to step one character at a time.',
+        'Window <code>"cb"</code>, length 2.'],
+      focus: ['c1', 'c2', 'c3', 'last', 'win', 'm-w'], states: { c1: 'bad', c2: 'good', c3: 'good', c0: 'warn' },
+      flows: [{ edge: 'm-w', label: 'b at 1', tone: 'bad' }],
+      callout: { node: 'win', text: 'last[b] = 1 ≥ left → left = 2', below: true },
+      subs: { last: '{a:0, b:3, c:2}', win: '"cb", left = 2' }, code: ['dup', 'save'] },
+    { title: 'An old position does not count',
+      text: ['<code>right = 4</code> is <code>a</code>, last seen at 0. But 0 is left of the window, so that <code>a</code> is already gone: it is a <b>stale entry</b>. <code>left</code> stays at 2.',
+        'Window <code>"cba"</code>, length 3.'],
+      focus: ['c2', 'c3', 'c4', 'last', 'win', 'm-w'], states: { c2: 'good', c3: 'good', c4: 'good', c0: 'warn' },
+      flows: [{ edge: 'm-w', label: 'a at 0', tone: 'warn' }],
+      callout: { node: 'win', text: 'last[a] = 0 < left → ignore', below: true },
+      subs: { last: '{a:4, b:3, c:2}', win: '"cba", left = 2' }, code: ['dup', 'save', 'best'] },
+    { title: 'd is new: best is 4',
+      text: ['<code>d</code> has never been seen, so the window grows to <code>"cbad"</code>. Length <code>5 − 2 + 1 = 4</code> beats 3: <b>best = 4</b>.',
+        'The string ends. Return 4.'],
+      focus: ['c2', 'c3', 'c4', 'c5', 'win', 'best', 'w-b'], states: { c2: 'good', c3: 'good', c4: 'good', c5: 'good', best: 'good' },
+      flows: [{ edge: 'w-b', label: '4', tone: 'good' }],
+      subs: { last: '{a:4, b:3, c:2, d:5}', win: '"cbad", left = 2', best: '4' }, code: ['best', 'end'] },
+    { title: 'Each index enters once',
+      text: ['<code>right</code> visits each character once and <code>left</code> only moves forward: O(n) time. The map holds at most one entry per distinct character: O(k) space.',
+        'This is the core <b>sliding window</b>: grow right, shrink left only when a rule breaks.'],
+      states: { best: 'good' },
+      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(k) distinct', tone: 'info' }],
+      code: ['loop'], takeaway: 'Longest stretch with no repeats → window + last-seen map; jump left past the old copy.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def lengthOfLongestSubstring(self, s: str) -> int:
+        last = {}                                    #@init
+        left = best = 0                              #@init
+        for right, ch in enumerate(s):               #@loop
+            if last.get(ch, -1) >= left:             #@dup
+                left = last[ch] + 1                  #@dup
+            last[ch] = right                         #@save
+            best = max(best, right - left + 1)       #@best
+        return best                                  #@end
+`,
+    ts: `
+function lengthOfLongestSubstring(s: string): number {
+  const last = new Map<string, number>();            //@init
+  let left = 0, best = 0;                            //@init
+  for (let right = 0; right < s.length; right++) {   //@loop
+    const ch = s[right];                             //@loop
+    if ((last.get(ch) ?? -1) >= left) {              //@dup
+      left = last.get(ch)! + 1;                      //@dup
+    }
+    last.set(ch, right);                             //@save
+    best = Math.max(best, right - left + 1);         //@best
+  }
+  return best;                                       //@end
+}
+`,
+    js: `
+var lengthOfLongestSubstring = function (s) {
+  const last = new Map();                            //@init
+  let left = 0, best = 0;                            //@init
+  for (let right = 0; right < s.length; right++) {   //@loop
+    const ch = s[right];                             //@loop
+    if ((last.get(ch) ?? -1) >= left) {              //@dup
+      left = last.get(ch) + 1;                       //@dup
+    }
+    last.set(ch, right);                             //@save
+    best = Math.max(best, right - left + 1);         //@best
+  }
+  return best;                                       //@end
+};
+`,
+    java: `
+class Solution {
+    public int lengthOfLongestSubstring(String s) {
+        Map<Character, Integer> last = new HashMap<>();      //@init
+        int left = 0, best = 0;                              //@init
+        for (int right = 0; right < s.length(); right++) {   //@loop
+            char ch = s.charAt(right);                       //@loop
+            if (last.getOrDefault(ch, -1) >= left) {         //@dup
+                left = last.get(ch) + 1;                     //@dup
+            }
+            last.put(ch, right);                             //@save
+            best = Math.max(best, right - left + 1);         //@best
+        }
+        return best;                                         //@end
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'In <code>"abba"</code>, at <code>right = 3</code> (the last <code>a</code>), <code>left</code> is 2. The map says <code>a</code> was last at 0. What happens?',
+      options: ['<code>left</code> jumps to 1', '<code>left</code> stays at 2, because 0 is outside the window', '<code>left</code> resets to 0', 'The answer becomes 4'],
+      answer: 1, why: 'Only a last position at or after <code>left</code> is a real repeat. Jumping back to 1 would let the window include <code>bb</code> again.' },
+    { q: 'Why is this O(n) even though <code>left</code> can move?',
+      options: ['<code>left</code> only ever moves forward, so both pointers make at most n moves in total', 'The map makes every step O(log n)', 'The window never holds more than 26 characters', 'It is actually O(n²) in the worst case'],
+      answer: 0, why: 'Neither pointer goes backwards, so the total work is bounded by 2n moves, each O(1) with a hash map.' },
+  ],
+  readMore: [{ title: 'Longest Substring Without Repeating Characters', url: 'https://leetcode.com/problems/longest-substring-without-repeating-characters/' }],
+});
