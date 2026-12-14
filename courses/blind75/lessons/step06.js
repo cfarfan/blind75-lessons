@@ -123,3 +123,114 @@ class Solution {
   ],
   readMore: [{ title: 'Invert Binary Tree', url: 'https://leetcode.com/problems/invert-binary-tree/' }],
 });
+
+window.LESSONS.push({
+  id: 'maximum-depth-of-binary-tree',
+  step: 6,
+  title: 'Maximum Depth of Binary Tree: one plus the deeper child',
+  summary: 'How many nodes sit on the longest path from the root down to a leaf? Each node asks its children and adds 1, in one O(n) pass.',
+  height: 440,
+  nodes: [
+    { id: 'n2', label: '2', kind: 'cell', x: 480, y: 70, w: 80 },
+    { id: 'n7', label: '7', kind: 'cell', x: 300, y: 180, w: 80 },
+    { id: 'n5', label: '5', kind: 'cell', x: 660, y: 180, w: 80 },
+    { id: 'n1', label: '1', kind: 'cell', x: 180, y: 290, w: 80 },
+    { id: 'n6', label: '6', kind: 'cell', x: 420, y: 290, w: 80 },
+    { id: 'n9', label: '9', kind: 'cell', x: 780, y: 290, w: 80 },
+    { id: 'n4', label: '4', kind: 'cell', x: 330, y: 390, w: 80 },
+    { id: 'rule', label: 'Depth', sub: 'nodes on the longest root-to-leaf path', kind: 'note', x: 800, y: 70, w: 230, hide: 1 },
+    { id: 'ans', label: 'answer', sub: '4', kind: 'metric', icon: 'check', x: 820, y: 70, w: 150, appear: 4 },
+  ],
+  edges: [
+    { id: 'e27', from: 'n2', to: 'n7' }, { id: 'e25', from: 'n2', to: 'n5' },
+    { id: 'e71', from: 'n7', to: 'n1' }, { id: 'e76', from: 'n7', to: 'n6' },
+    { id: 'e59', from: 'n5', to: 'n9' }, { id: 'e64', from: 'n6', to: 'n4' },
+    { id: 'out', from: 'n2', to: 'ans', appear: 4 },
+  ],
+  steps: [
+    { title: 'The question: how deep is the tree?',
+      text: ['Count the nodes on the longest path from the root down to a leaf. Here that path is <code>2 → 7 → 6 → 4</code>, so the answer is <code>4</code>.',
+        'Listing every path and measuring each one walks the top nodes again and again. A node only needs <b>one number</b> from each child.'],
+      focus: ['n2', 'n7', 'n6', 'n4', 'e27', 'e76', 'e64', 'rule'],
+      metrics: [{ label: 'Nodes', value: '7' }, { label: 'Root-to-leaf paths', value: '3', tone: 'warn' }] },
+    { title: 'Empty is 0, a leaf is 1',
+      text: ['The <b>base case</b>: an empty child has depth <code>0</code>. A leaf has two empty children, so it returns <code>1 + max(0, 0) = 1</code>.',
+        'Leaves <code>1</code>, <code>4</code> and <code>9</code> all report 1 to their parents.'],
+      focus: ['n1', 'n4', 'n9', 'e64'], states: { n1: 'pulse', n4: 'pulse', n9: 'pulse' },
+      subs: { n1: 'depth 1', n4: 'depth 1', n9: 'depth 1' },
+      flows: [{ edge: 'e64', label: '1', reverse: true, tone: 'info' }],
+      code: ['base', 'ret'] },
+    { title: 'Each parent takes the deeper side, plus itself',
+      text: ['Node <code>6</code> hears <code>1</code> from the left and <code>0</code> from the empty right: <code>1 + max(1, 0) = 2</code>.',
+        'Node <code>5</code> does the same with its one child <code>9</code>: depth <code>2</code>. Only the deeper side matters; the other is <b>discarded</b>.'],
+      focus: ['n6', 'n5', 'n4', 'n9', 'e64', 'e59'], states: { n6: 'good', n5: 'good' },
+      subs: { n6: 'depth 2', n5: 'depth 2' },
+      flows: [{ edge: 'e64', label: '1', reverse: true, tone: 'info' }, { edge: 'e59', label: '1', reverse: true, tone: 'info', delay: 0.5 }],
+      code: ['rec', 'ret'] },
+    { title: '7 compares 1 and 2',
+      text: ['Node <code>7</code> gets <code>1</code> from leaf <code>1</code> and <code>2</code> from <code>6</code>. It keeps the larger and adds itself: <code>1 + max(1, 2) = 3</code>.',
+        'Values only ever <b>flow up</b>: a node never needs to know how deep it sits.'],
+      focus: ['n7', 'n1', 'n6', 'e71', 'e76'], states: { n7: 'good' },
+      subs: { n7: 'depth 3' },
+      flows: [{ edge: 'e71', label: '1', reverse: true, tone: 'info' }, { edge: 'e76', label: '2', reverse: true, tone: 'good', delay: 0.5 }],
+      code: ['rec', 'ret'] },
+    { title: 'The root answers 4',
+      text: ['The root hears <code>3</code> from <code>7</code> and <code>2</code> from <code>5</code>: <code>1 + max(3, 2) = 4</code>. That is the <b>maximum depth</b>, and the path it followed is the one we spotted at the start.'],
+      focus: ['n2', 'n7', 'n5', 'e27', 'e25', 'ans', 'out'], states: { n2: 'good', ans: 'good' },
+      subs: { n2: 'depth 4' },
+      flows: [{ edge: 'e27', label: '3', reverse: true, tone: 'good' }, { edge: 'e25', label: '2', reverse: true, tone: 'info', delay: 0.4 }, { edge: 'out', tone: 'good', delay: 1.4 }],
+      code: ['ret'] },
+    { title: 'Every node once',
+      text: ['Each node is visited once and does O(1) work. The call stack holds one frame per level, so memory is the height <code>h</code>: about <code>log n</code> if balanced, <code>n</code> for a chain.',
+        'A BFS that counts levels gives the same answer with a queue.'],
+      states: { n2: 'good', n7: 'good', n6: 'good', n4: 'good', ans: 'good' },
+      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(h)', tone: 'info' }],
+      code: ['base', 'rec', 'ret'], takeaway: 'Bottom-up DFS: each node returns one number built from its children\'s numbers.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def maxDepth(self, root: Optional[TreeNode]) -> int:
+        if root is None:                     #@base
+            return 0                         #@base
+        left = self.maxDepth(root.left)      #@rec
+        right = self.maxDepth(root.right)    #@rec
+        return 1 + max(left, right)          #@ret
+`,
+    ts: `
+function maxDepth(root: TreeNode | null): number {
+  if (root === null) return 0;               //@base
+  const left = maxDepth(root.left);          //@rec
+  const right = maxDepth(root.right);        //@rec
+  return 1 + Math.max(left, right);          //@ret
+}
+`,
+    js: `
+var maxDepth = function (root) {
+  if (root === null) return 0;               //@base
+  const left = maxDepth(root.left);          //@rec
+  const right = maxDepth(root.right);        //@rec
+  return 1 + Math.max(left, right);          //@ret
+};
+`,
+    java: `
+class Solution {
+    public int maxDepth(TreeNode root) {
+        if (root == null) return 0;               //@base
+        int left = maxDepth(root.left);           //@rec
+        int right = maxDepth(root.right);         //@rec
+        return 1 + Math.max(left, right);         //@ret
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'A tree is a chain 1 → 2 → 3 → 4 → 5 (each node has only a right child). What does maxDepth return, and how many calls are on the stack at the deepest point (not counting empty children)?',
+      options: ['3 and 3', '5 and 5', '5 and 1', '1 and 5'],
+      answer: 1, why: 'Depth counts the nodes on the longest path: all 5. The stack holds one frame per level, so a chain is the O(n) worst case.' },
+    { q: 'You write return max(left, right) and forget the + 1. What does the function return?',
+      options: ['Always 0', 'The number of leaves', 'The depth minus 1', 'Always 1'],
+      answer: 0, why: 'Every value starts from the base case 0. If no node adds itself, max of zeros stays 0 all the way up.' },
+  ],
+  readMore: [{ title: 'Maximum Depth of Binary Tree', url: 'https://leetcode.com/problems/maximum-depth-of-binary-tree/' }],
+});
