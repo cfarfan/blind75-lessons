@@ -931,3 +931,138 @@ class Solution {
   ],
   readMore: [{ title: 'Longest Palindromic Substring', url: 'https://leetcode.com/problems/longest-palindromic-substring/' }],
 });
+
+window.LESSONS.push({
+  id: 'palindromic-substrings',
+  step: 12,
+  title: 'Palindromic Substrings: count every step of every expansion',
+  summary: 'How many substrings are palindromes? Expand from all 2n − 1 centers and add 1 for every matching step: O(n²) time, O(1) space.',
+  height: 470,
+  groups: [{ id: 'g-s', label: 's', x: 190, y: 40, w: 580, h: 120 }],
+  nodes: [
+    { id: 'c0', label: 'a', tag: '0', kind: 'cell', x: 240, y: 105, w: 60 },
+    { id: 'c1', label: 'b', tag: '1', kind: 'cell', x: 360, y: 105, w: 60 },
+    { id: 'c2', label: 'a', tag: '2', kind: 'cell', x: 480, y: 105, w: 60 },
+    { id: 'c3', label: 'a', tag: '3', kind: 'cell', x: 600, y: 105, w: 60 },
+    { id: 'c4', label: 'b', tag: '4', kind: 'cell', x: 720, y: 105, w: 60 },
+    { id: 'naive', label: 'Check every substring', sub: '15 substrings × up to 5 checks', kind: 'note', x: 480, y: 390, w: 260, hide: 1 },
+    { id: 'ctr', label: 'Center', sub: 'each letter (odd)', kind: 'note', x: 480, y: 390, w: 200, appear: 1, hide: 4 },
+    { id: 'count', label: 'count', sub: '5 · a b a a b', kind: 'data', icon: 'box', x: 180, y: 390, w: 220, appear: 1 },
+    { id: 'ans', label: 'answer', sub: '8 palindromes', kind: 'metric', icon: 'check', x: 790, y: 390, w: 170, appear: 4 },
+  ],
+  edges: [
+    { id: 'p02', from: 'c0', to: 'c2', bend: 110, both: true, appear: 2, hide: 3 },
+    { id: 'p23', from: 'c2', to: 'c3', bend: 80, both: true, appear: 3, hide: 4 },
+    { id: 'p14', from: 'c1', to: 'c4', bend: 160, both: true, appear: 3, hide: 4 },
+    { id: 'out', from: 'count', to: 'ans', appear: 4 },
+  ],
+  steps: [
+    { title: 'The question: how many palindromes hide in "abaab"?',
+      text: ['Count the substrings of <code>"abaab"</code> that read the same both ways. Equal text at different positions counts separately, so each single letter counts.',
+        'Testing all n(n + 1)/2 substrings one by one costs <b>O(n³)</b>.'],
+      focus: ['g-s', 'c0', 'c1', 'c2', 'c3', 'c4', 'naive'], states: { naive: 'bad' },
+      metrics: [{ label: 'Every substring', value: 'O(n³)', tone: 'bad' }] },
+    { title: 'Every letter is a center, and a palindrome',
+      text: ['Same idea as the longest palindrome: expand from each <b>center</b> while the ends match. But now every successful step is one more palindrome, so add 1 each time.',
+        'The first step from a letter center always matches (the letter itself): 5 already.'],
+      focus: ['c0', 'c1', 'c2', 'c3', 'c4', 'ctr', 'count'], states: { c0: 'good', c1: 'good', c2: 'good', c3: 'good', c4: 'good', count: 'good' },
+      code: ['centers', 'odd', 'expand', 'count'] },
+    { title: 'Center "b" grows once more',
+      text: ['From letter 1: after "b" itself, <code>s[0] = s[2] = a</code>, so <code>"aba"</code> counts too: 6.',
+        'Next, index −1 is off the string: stop. Centers at letters 2 and 3 stop right away (<code>b ≠ a</code>, <code>a ≠ b</code>): the <b>first mismatch</b> ends a center.'],
+      focus: ['c0', 'c1', 'c2', 'p02', 'ctr', 'count'], states: { c1: 'pulse', c0: 'good', c2: 'good', count: 'good' },
+      subs: { count: '6 · + aba', ctr: 'letter 1 (odd)' },
+      flows: [{ edge: 'p02', label: 'a = a', tone: 'good' }], code: ['expand', 'count'] },
+    { title: 'A gap center counts twice',
+      text: ['Gap 2|3: <code>a = a</code> → <code>"aa"</code> (7). Then <code>s[1] = s[4] = b</code> → <code>"baab"</code> (8). Then off the string.',
+        'One expansion found two palindromes, <b>nested</b> inside each other. The other gaps ("ab", "ba", "ab") fail at once.'],
+      focus: ['c1', 'c2', 'c3', 'c4', 'p23', 'p14', 'ctr', 'count'], states: { c2: 'pulse', c3: 'pulse', c1: 'good', c4: 'good', count: 'good' },
+      subs: { count: '8 · + aa, baab', ctr: 'gap 2|3 (even)' },
+      flows: [{ edge: 'p23', label: 'a = a', tone: 'good' }, { edge: 'p14', label: 'b = b', tone: 'good', delay: 0.8 }], code: ['even', 'expand', 'count'] },
+    { title: 'Total: 8, in O(n²)',
+      text: ['5 letters + "aba" + "aa" + "baab" = <code>8</code>. 2n − 1 centers, each expanding at most n/2 steps: O(n²) time, O(1) space.',
+        'Each step of an expansion is exactly one palindrome, so <b>counting steps</b> counts palindromes.'],
+      focus: ['count', 'ans', 'out'], states: { ans: 'good' }, flows: [{ edge: 'out', tone: 'good' }],
+      metrics: [{ label: 'Time', value: 'O(n²)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'good' }],
+      code: 'ret', takeaway: 'Expand around centers solves both palindrome problems: keep the longest, or add 1 per matching step.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def countSubstrings(self, s: str) -> int:
+        count = 0
+
+        def expand(l: int, r: int) -> None:
+            nonlocal count
+            while l >= 0 and r < len(s) and s[l] == s[r]:   #@expand
+                count += 1                                  #@count
+                l, r = l - 1, r + 1                         #@expand
+
+        for i in range(len(s)):                             #@centers
+            expand(i, i)                                    #@odd
+            expand(i, i + 1)                                #@even
+        return count                                        #@ret
+`,
+    ts: `
+function countSubstrings(s: string): number {
+  let count = 0;
+  const expand = (l: number, r: number): void => {
+    while (l >= 0 && r < s.length && s[l] === s[r]) {   //@expand
+      count++;                                          //@count
+      l--; r++;                                         //@expand
+    }
+  };
+  for (let i = 0; i < s.length; i++) {                  //@centers
+    expand(i, i);                                       //@odd
+    expand(i, i + 1);                                   //@even
+  }
+  return count;                                         //@ret
+}
+`,
+    js: `
+var countSubstrings = function (s) {
+  let count = 0;
+  const expand = (l, r) => {
+    while (l >= 0 && r < s.length && s[l] === s[r]) {   //@expand
+      count++;                                          //@count
+      l--; r++;                                         //@expand
+    }
+  };
+  for (let i = 0; i < s.length; i++) {                  //@centers
+    expand(i, i);                                       //@odd
+    expand(i, i + 1);                                   //@even
+  }
+  return count;                                         //@ret
+};
+`,
+    java: `
+class Solution {
+    private int count = 0;
+
+    public int countSubstrings(String s) {
+        for (int i = 0; i < s.length(); i++) {          //@centers
+            expand(s, i, i);                            //@odd
+            expand(s, i, i + 1);                        //@even
+        }
+        return count;                                   //@ret
+    }
+
+    private void expand(String s, int l, int r) {
+        while (l >= 0 && r < s.length() && s.charAt(l) == s.charAt(r)) {   //@expand
+            count++;                                    //@count
+            l--; r++;                                   //@expand
+        }
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'How many palindromic substrings does "aaa" have?',
+      options: ['3', '4', '6', '5'],
+      answer: 2, why: 'Three single a\'s, two "aa" (positions 0–1 and 1–2) and one "aaa". Positions count separately: 3 + 2 + 1 = 6.' },
+    { q: 'Expanding from one center finds "c", then "aca", then stops at a mismatch. How much does that center add to the count?',
+      options: ['1, only the longest', '2, one per matching step', '3, including the mismatch', '0, because it stopped'],
+      answer: 1, why: 'Every matching step is a distinct palindrome around that center: "c" and "aca". The mismatch ends the expansion and adds nothing.' },
+  ],
+  readMore: [{ title: 'Palindromic Substrings', url: 'https://leetcode.com/problems/palindromic-substrings/' }],
+});
