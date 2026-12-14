@@ -636,3 +636,162 @@ class Solution {
   ],
   readMore: [{ title: 'Course Schedule', url: 'https://leetcode.com/problems/course-schedule/' }],
 });
+
+window.LESSONS.push({
+  id: 'number-of-connected-components-in-an-undirected-graph',
+  step: 8,
+  title: 'Number of Connected Components: merge groups with union-find',
+  summary: 'Count the separate pieces of an undirected graph. Union-find starts with every node alone and subtracts one each time an edge joins two different groups.',
+  height: 440,
+  groups: [{ id: 'g', label: 'n = 6, edges', x: 40, y: 60, w: 600, h: 330 }],
+  nodes: [
+    { id: 'v0', label: '0', sub: ' ', kind: 'cell', x: 120, y: 140, w: 76 },
+    { id: 'v1', label: '1', sub: ' ', kind: 'cell', x: 300, y: 140, w: 76 },
+    { id: 'v2', label: '2', sub: ' ', kind: 'cell', x: 210, y: 310, w: 76 },
+    { id: 'v3', label: '3', sub: ' ', kind: 'cell', x: 430, y: 140, w: 76 },
+    { id: 'v4', label: '4', sub: ' ', kind: 'cell', x: 430, y: 310, w: 76 },
+    { id: 'v5', label: '5', sub: ' ', kind: 'cell', x: 570, y: 225, w: 76 },
+    { id: 'count', label: 'components', sub: 'count = 6', kind: 'metric', icon: 'sum', x: 810, y: 130, w: 220 },
+    { id: 'rule', label: 'union(a, b)', sub: 'different roots: link, count − 1; same root: skip', kind: 'note', x: 810, y: 300, w: 230, appear: 1 },
+  ],
+  edges: [
+    { id: 'e01', from: 'v0', to: 'v1', oneway: false },
+    { id: 'e12', from: 'v1', to: 'v2', oneway: false },
+    { id: 'e34', from: 'v3', to: 'v4', oneway: false },
+    { id: 'e20', from: 'v2', to: 'v0', oneway: false },
+  ],
+  steps: [
+    { title: 'The question: how many separate pieces?',
+      text: ['6 nodes, undirected edges <code>0–1</code>, <code>1–2</code>, <code>3–4</code>, <code>2–0</code>. A <b>connected component</b> is a group where every node can reach every other. How many are there?',
+        'Before reading any edge, each node is its own piece: 6. Each edge can only merge two pieces or change nothing.'],
+      focus: ['v0', 'v1', 'v2', 'v3', 'v4', 'v5', 'e01', 'e12', 'e34', 'e20', 'count'],
+      metrics: [{ label: 'Components', value: '?' }] },
+    { title: 'Every node starts as its own root',
+      text: ['<b>Union-find</b> stores one parent per node. A node whose parent is itself is a root, the name of its group. At the start every node is a root and <code>count = 6</code>.',
+        '<code>find(x)</code> follows parents up to the root.'],
+      focus: ['v0', 'v1', 'v2', 'v3', 'v4', 'v5', 'count', 'rule'],
+      subs: { v0: 'p: 0', v1: 'p: 1', v2: 'p: 2', v3: 'p: 3', v4: 'p: 4', v5: 'p: 5' }, code: ['init', 'find'] },
+    { title: 'Edge 0–1 joins two groups',
+      text: ['<code>find(0) = 0</code>, <code>find(1) = 1</code>: different roots, so these were two groups. Point 1\'s root at 0 and <b>subtract one</b>: <code>count = 5</code>.'],
+      focus: ['v0', 'v1', 'e01', 'count', 'rule'], states: { v0: 'good', v1: 'good' },
+      flows: [{ edge: 'e01', label: 'union', reverse: true }],
+      subs: { v1: 'p: 0', count: 'count = 5' }, code: ['union', 'merge'] },
+    { title: 'Merge 1–2, then 3–4',
+      text: ['<code>find(1)</code> climbs to root 0; <code>find(2) = 2</code>. Different, so 2 now points at 0: <code>count = 4</code>. Then 3–4: 4 points at 3, <code>count = 3</code>.',
+        'Each group is a small tree named by its <b>root</b>.'],
+      focus: ['v1', 'v2', 'v3', 'v4', 'e12', 'e34', 'count'], states: { v0: 'good', v1: 'good', v2: 'good', v3: 'warn', v4: 'warn' },
+      flows: [{ edge: 'e12', label: 'union', reverse: true }, { edge: 'e34', label: 'union', reverse: true, delay: 0.9 }],
+      subs: { v2: 'p: 0', v4: 'p: 3', count: 'count = 3' }, code: ['find', 'merge'] },
+    { title: 'Edge 2–0 is inside one group',
+      text: ['<code>find(2) = 0</code> and <code>find(0) = 0</code>: the <b>same root</b>, so this edge closes a loop and merges nothing. Skip it.',
+        'No edges left. Node 5 never joined anyone. The answer is <code>count = 3</code>.'],
+      focus: ['v2', 'v0', 'e20', 'v5', 'count'], states: { v0: 'good', v1: 'good', v2: 'good', v3: 'warn', v4: 'warn', v5: 'pulse', count: 'good' },
+      flows: [{ edge: 'e20', tone: 'info' }],
+      callout: { node: 'v2', text: 'find(2) = find(0) = 0 → skip', below: true },
+      metrics: [{ label: 'Components', value: '3', tone: 'good' }], code: ['union', 'end'] },
+    { title: 'A few parent hops per edge',
+      text: ['Each edge costs two <code>find</code> calls. <b>Path halving</b> (pointing a node at its grandparent while climbing) keeps the trees flat, so a find costs O(log V) amortized, and nearly O(1) if you also link the smaller tree under the bigger one.',
+        'Space is the parent array: O(V).'],
+      metrics: [{ label: 'Time', value: 'O(V + E·log V)', tone: 'good' }, { label: 'Space', value: 'O(V)', tone: 'info' }],
+      code: ['find'], takeaway: 'Counting groups as edges arrive: union-find, count − 1 on every real merge.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def countComponents(self, n: int, edges: List[List[int]]) -> int:
+        parent = list(range(n))                     #@init
+        count = n                                   #@init
+
+        def find(x: int) -> int:
+            while parent[x] != x:                   #@find
+                parent[x] = parent[parent[x]]       #@find
+                x = parent[x]                       #@find
+            return x                                #@find
+
+        for a, b in edges:
+            ra, rb = find(a), find(b)               #@union
+            if ra != rb:                            #@merge
+                parent[rb] = ra                     #@merge
+                count -= 1                          #@merge
+        return count                                #@end
+`,
+    ts: `
+function countComponents(n: number, edges: number[][]): number {
+  const parent = Array.from({ length: n }, (_, i) => i);   //@init
+  let count = n;                                           //@init
+  const find = (x: number): number => {
+    while (parent[x] !== x) {                              //@find
+      parent[x] = parent[parent[x]];                       //@find
+      x = parent[x];                                       //@find
+    }
+    return x;                                              //@find
+  };
+  for (const [a, b] of edges) {
+    const ra = find(a), rb = find(b);                      //@union
+    if (ra !== rb) {                                       //@merge
+      parent[rb] = ra;                                     //@merge
+      count--;                                             //@merge
+    }
+  }
+  return count;                                            //@end
+}
+`,
+    js: `
+var countComponents = function (n, edges) {
+  const parent = Array.from({ length: n }, (_, i) => i);   //@init
+  let count = n;                                           //@init
+  const find = (x) => {
+    while (parent[x] !== x) {                              //@find
+      parent[x] = parent[parent[x]];                       //@find
+      x = parent[x];                                       //@find
+    }
+    return x;                                              //@find
+  };
+  for (const [a, b] of edges) {
+    const ra = find(a), rb = find(b);                      //@union
+    if (ra !== rb) {                                       //@merge
+      parent[rb] = ra;                                     //@merge
+      count--;                                             //@merge
+    }
+  }
+  return count;                                            //@end
+};
+`,
+    java: `
+class Solution {
+    private int[] parent;
+
+    public int countComponents(int n, int[][] edges) {
+        parent = new int[n];                                //@init
+        for (int i = 0; i < n; i++) parent[i] = i;          //@init
+        int count = n;                                      //@init
+        for (int[] e : edges) {
+            int ra = find(e[0]), rb = find(e[1]);           //@union
+            if (ra != rb) {                                 //@merge
+                parent[rb] = ra;                            //@merge
+                count--;                                    //@merge
+            }
+        }
+        return count;                                       //@end
+    }
+
+    private int find(int x) {
+        while (parent[x] != x) {                            //@find
+            parent[x] = parent[parent[x]];                  //@find
+            x = parent[x];                                  //@find
+        }
+        return x;                                           //@find
+    }
+}
+`,
+  },
+  quiz: [
+    { q: '<code>n = 5</code>, edges <code>[[0, 1], [2, 3], [1, 0]]</code>. What does the function return?',
+      options: ['2', '3', '4', '5'],
+      answer: 1, why: 'Start at 5. 0–1 merges (4), 2–3 merges (3), and 1–0 finds the same root, so it is skipped. Groups: {0,1}, {2,3}, {4}.' },
+    { q: 'A graph has 10 nodes and 4 edges, and no edge ever lands inside an existing group. How many components?',
+      options: ['4', '10', '14', '6'],
+      answer: 3, why: 'Every merging edge removes exactly one component: 10 − 4 = 6. Redundant edges would remove nothing.' },
+  ],
+  readMore: [{ title: 'Number of Connected Components in an Undirected Graph', url: 'https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/' }],
+});
