@@ -116,4 +116,104 @@ class Solution {
   readMore: [{ title: 'Number of 1 Bits', url: 'https://leetcode.com/problems/number-of-1-bits/' }],
 });
 
+const BIN = ['0', '1', '10', '11', '100', '101', '110', '111'], DP = [0, 1, 1, 2, 1, 2, 2, 3];
+const dpAppear = i => (i < 2 ? 1 : i < 4 ? 2 : 3);
+window.LESSONS.push({
+  id: 'counting-bits',
+  step: 10,
+  title: 'Counting Bits: reuse the answer for i >> 1',
+  summary: 'Count the 1 bits of every number from 0 to n. Each answer is a smaller answer you already have, plus one bit.',
+  height: 500,
+  groups: [{ id: 'gdp', label: 'dp', x: 230, y: 245, w: 560, h: 155, appear: 1 }],
+  nodes: [
+    { id: 'li', label: 'i', sub: 'in binary', kind: 'note', x: 120, y: 120, w: 150 },
+    ...BIN.map((b, i) => ({ id: 'b' + i, label: b, tag: String(i), kind: 'cell', x: BX + i * BS, y: 120, w: 56 })),
+    { id: 'ld', label: 'dp[i]', sub: '1 bits in i', kind: 'note', x: 120, y: 305, w: 150, appear: 1 },
+    ...DP.map((d, i) => ({ id: 'd' + i, label: String(d), kind: 'cell', x: BX + i * BS, y: 305, w: 56, appear: dpAppear(i) })),
+    { id: 'rule', label: 'dp[i] = dp[i >> 1] + (i & 1)', sub: 'drop the last bit, add it back', kind: 'note', x: 510, y: 450, w: 300, appear: 2 },
+  ],
+  edges: [
+    { id: 'e12', from: 'd1', to: 'd2', label: '+0', bend: 60, appear: 2, hide: 3 },
+    { id: 'e13', from: 'd1', to: 'd3', label: '+1', bend: 80, appear: 2, hide: 3 },
+    { id: 'e36', from: 'd3', to: 'd6', label: '+0', bend: 90, appear: 3 },
+    { id: 'e37', from: 'd3', to: 'd7', label: '+1', bend: 110, appear: 3 },
+  ],
+  steps: [
+    { title: 'The question: bit counts for 0..n',
+      text: ['You get <code>n = 7</code>. Return a list whose entry <code>i</code> is the number of 1 bits in <code>i</code>, for every <code>i</code> from 0 to 7: <code>[0, 1, 1, 2, 1, 2, 2, 3]</code>.',
+        'Counting each number from scratch costs up to <b>32 checks per number</b>. Can each answer come from an earlier one?'],
+      focus: [...row('b'), 'li'],
+      metrics: [{ label: 'From scratch', value: 'O(n log n)', tone: 'warn' }, { label: 'Goal', value: 'O(n)', tone: 'good' }] },
+    { title: 'Start with dp[0] = 0',
+      text: ['Make a <b>dp</b> list of size <code>n + 1</code>. <code>0</code> has no 1 bits, so <code>dp[0] = 0</code>.',
+        '<code>1</code> is just one 1 bit: <code>dp[1] = 1</code>.'],
+      focus: ['ld', 'd0', 'd1', 'b0', 'b1'], states: { d0: 'good', d1: 'good' }, code: ['init', 'loop', 'rec'] },
+    { title: 'Shift right: a smaller number you already solved',
+      text: ['<code>i >> 1</code> drops the last bit: <code>3 = 11</code> becomes <code>1</code>. The bits that are left are already counted in <code>dp[1]</code>.',
+        'Add back the dropped bit, <b>i & 1</b>: <code>dp[2] = dp[1] + 0 = 1</code>, <code>dp[3] = dp[1] + 1 = 2</code>.'],
+      focus: ['d1', 'd2', 'd3', 'b2', 'b3', 'e12', 'e13', 'rule'], states: { d1: 'pulse', d2: 'good', d3: 'good' },
+      flows: [{ edge: 'e12', tone: 'info' }, { edge: 'e13', tone: 'info', delay: 0.8 }], code: 'rec' },
+    { title: 'Every entry looks back to its half',
+      text: ['The same rule fills the rest, left to right. <code>6 = 110</code>: drop the last 0, look up <code>dp[3] = 2</code>, add 0. <code>7 = 111</code>: <code>dp[3] + 1 = 3</code>.',
+        'The half <code>i >> 1</code> is always smaller than <code>i</code>, so its answer is <b>already filled</b>.'],
+      focus: ['d3', 'd6', 'd7', 'b6', 'b7', 'e36', 'e37', 'rule'], states: { d3: 'pulse', d6: 'good', d7: 'good' },
+      flows: [{ edge: 'e36', tone: 'info' }, { edge: 'e37', tone: 'info', delay: 0.8 }],
+      callout: { node: 'd7', text: 'dp[7] = dp[3] + 1 = 3', below: false }, code: ['loop', 'rec'] },
+    { title: 'One O(1) step per number',
+      text: ['Each entry is one shift, one AND and one lookup, so the whole list takes O(n) time. The output list is the only memory.',
+        'This is <b>dynamic programming on bits</b>: the answer for <code>i</code> is built from the answer for a smaller number.'],
+      states: Object.fromEntries(row('d').map(k => [k, 'good'])),
+      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(1) besides output', tone: 'info' }],
+      code: ['init', 'loop', 'rec', 'ret'], takeaway: '<code>dp[i] = dp[i >> 1] + (i & 1)</code>: a number has its half\'s 1 bits, plus its last bit.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def countBits(self, n: int) -> List[int]:
+        dp = [0] * (n + 1)                   #@init
+        for i in range(1, n + 1):            #@loop
+            dp[i] = dp[i >> 1] + (i & 1)     #@rec
+        return dp                            #@ret
+`,
+    ts: `
+function countBits(n: number): number[] {
+  const dp: number[] = new Array(n + 1).fill(0);  //@init
+  for (let i = 1; i <= n; i++) {                  //@loop
+    dp[i] = dp[i >> 1] + (i & 1);                 //@rec
+  }
+  return dp;                                      //@ret
+}
+`,
+    js: `
+var countBits = function (n) {
+  const dp = new Array(n + 1).fill(0);   //@init
+  for (let i = 1; i <= n; i++) {         //@loop
+    dp[i] = dp[i >> 1] + (i & 1);        //@rec
+  }
+  return dp;                             //@ret
+};
+`,
+    java: `
+class Solution {
+    public int[] countBits(int n) {
+        int[] dp = new int[n + 1];             //@init
+        for (int i = 1; i <= n; i++) {         //@loop
+            dp[i] = dp[i >> 1] + (i & 1);      //@rec
+        }
+        return dp;                             //@ret
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'dp[5] = 2. What is dp[10]? (10 is 1010 in binary.)',
+      options: ['3', '2', '1', '4'],
+      answer: 1, why: '10 >> 1 = 5, and the dropped bit (10 & 1) is 0. So dp[10] = dp[5] + 0 = 2: doubling a number never adds a 1 bit.' },
+    { q: 'Why can the loop fill dp left to right?',
+      options: ['Because dp[i] only depends on dp[i − 1]', 'Because bit counts never decrease', 'Because i >> 1 is always smaller than i, so that entry is already filled', 'Because n is at most 32'],
+      answer: 2, why: 'For i ≥ 1, i >> 1 < i. A recurrence that only reads smaller indices can be filled in increasing order.' },
+  ],
+  readMore: [{ title: 'Counting Bits', url: 'https://leetcode.com/problems/counting-bits/' }],
+});
+
 })();
