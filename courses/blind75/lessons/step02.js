@@ -386,3 +386,165 @@ class Solution {
   ],
   readMore: [{ title: 'Longest Repeating Character Replacement', url: 'https://leetcode.com/problems/longest-repeating-character-replacement/' }],
 });
+
+window.LESSONS.push({
+  id: 'minimum-window-substring',
+  step: 2,
+  title: 'Minimum Window Substring: grow until it fits, shrink until it breaks',
+  summary: 'Find the shortest part of s that contains every letter of t. Grow the window to cover t, then squeeze it from the left: O(n).',
+  height: 420,
+  groups: [{ id: 'str', label: 's   (t = "ABC")', x: 130, y: 40, w: 580, h: 120 }],
+  nodes: [
+    { id: 'c0', label: 'B', tag: '0', kind: 'cell', x: 180, y: 105, w: 60 },
+    { id: 'c1', label: 'X', tag: '1', kind: 'cell', x: 260, y: 105, w: 60 },
+    { id: 'c2', label: 'A', tag: '2', kind: 'cell', x: 340, y: 105, w: 60 },
+    { id: 'c3', label: 'Y', tag: '3', kind: 'cell', x: 420, y: 105, w: 60 },
+    { id: 'c4', label: 'C', tag: '4', kind: 'cell', x: 500, y: 105, w: 60 },
+    { id: 'c5', label: 'A', tag: '5', kind: 'cell', x: 580, y: 105, w: 60 },
+    { id: 'c6', label: 'B', tag: '6', kind: 'cell', x: 660, y: 105, w: 60 },
+    { id: 'naive', label: 'Brute force', sub: 'test every substring for A, B and C: O(n²) windows', kind: 'note', x: 420, y: 305, w: 280, hide: 1 },
+    { id: 'need', label: 'still needed', sub: 'A, B, C · missing 3', kind: 'data', icon: 'table', x: 190, y: 310, w: 230, appear: 1 },
+    { id: 'win', label: 'window', sub: 'left = 0', kind: 'note', x: 490, y: 310, w: 200, appear: 1 },
+    { id: 'best', label: 'shortest', sub: 'none yet', kind: 'metric', icon: 'chart', x: 800, y: 310, w: 180, appear: 1 },
+  ],
+  edges: [
+    { id: 'n-w', from: 'need', to: 'win', appear: 1 },
+    { id: 'w-b', from: 'win', to: 'best', appear: 1 },
+  ],
+  steps: [
+    { title: 'The question: the shortest part that has it all',
+      text: ['You get <code>s = "BXAYCAB"</code> and <code>t = "ABC"</code>. Return the shortest <b>substring</b> of s that contains every letter of t (with repeats, if t has any).',
+        'Testing every substring is O(n²) windows, each checked again: too slow for 100,000 letters.'],
+      focus: ['c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'naive'],
+      metrics: [{ label: 'Substrings, n = 7', value: '28' }, { label: 'Brute force', value: 'O(n²) or worse', tone: 'bad' }] },
+    { title: 'Grow right until t is covered',
+      text: ['Count what t needs and how many letters are still <b>missing</b>. Move <code>right</code>; each needed letter lowers <code>missing</code>.',
+        'B, then A, then C at index 4: missing hits 0. <code>"BXAYC"</code> (length 5) is the first valid window.'],
+      focus: ['c0', 'c1', 'c2', 'c3', 'c4', 'need', 'win', 'best', 'n-w', 'w-b'], states: { c0: 'good', c2: 'good', c4: 'good' },
+      flows: [{ edge: 'n-w', label: 'missing 0', tone: 'info' }, { edge: 'w-b', label: '5', tone: 'good', delay: 0.8 }],
+      subs: { need: 'nothing · missing 0', win: '"BXAYC", 0..4', best: '"BXAYC" (5)' }, code: ['init', 'grow', 'valid', 'record'] },
+    { title: 'Shrink left until it breaks',
+      text: ['A valid window might still be too long, so <b>shrink</b> from the left. Dropping <code>B</code> at index 0 loses a needed letter: missing goes back to 1.',
+        'Stop shrinking; <code>left</code> is now 1.'],
+      focus: ['c0', 'need', 'win', 'n-w'], states: { c0: 'bad' },
+      flows: [{ edge: 'n-w', label: 'need B', tone: 'bad' }],
+      subs: { need: 'B · missing 1', win: '"XAYC", left = 1' }, code: ['shrink'] },
+    { title: 'Grow again: covered at index 6',
+      text: ['Index 5 is an extra A: nice to have, but it does not change <code>missing</code>. Index 6 is B: missing is 0 again.',
+        'Window <code>"XAYCAB"</code> is valid but longer than 5, so the <b>shortest</b> stays <code>"BXAYC"</code> for now.'],
+      focus: ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'need', 'win', 'n-w'], states: { c5: 'good', c6: 'good', c2: 'good', c4: 'good' },
+      flows: [{ edge: 'n-w', label: 'missing 0', tone: 'info' }],
+      subs: { need: 'nothing · missing 0', win: '"XAYCAB", 1..6' }, code: ['grow', 'valid'] },
+    { title: 'Squeeze down to "CAB"',
+      text: ['Shrink: drop X, drop A (index 5 still has one), drop Y. Each step is still valid and shorter: <code>"CAB"</code> has length 3, the new <b>shortest</b>.',
+        'Dropping C would break it, so the loop ends. Return <code>"CAB"</code>.'],
+      focus: ['c4', 'c5', 'c6', 'win', 'best', 'w-b'], states: { c1: 'bad', c2: 'bad', c3: 'bad', c4: 'good', c5: 'good', c6: 'good', best: 'good' },
+      flows: [{ edge: 'w-b', label: '3', tone: 'good' }],
+      subs: { win: '"CAB", 4..6', best: '"CAB" (3)' }, code: ['record', 'shrink', 'end'] },
+    { title: 'Two pointers, each moving forward',
+      text: ['<code>right</code> visits each letter once, <code>left</code> at most once: O(|s| + |t|) time. The counts hold one entry per distinct letter: O(k) space.',
+        'For "shortest window that satisfies X": <b>grow to satisfy, shrink to minimize</b>, record inside the shrink loop.'],
+      states: { best: 'good' },
+      metrics: [{ label: 'Time', value: 'O(|s| + |t|)', tone: 'good' }, { label: 'Space', value: 'O(k)', tone: 'info' }],
+      code: ['grow', 'valid', 'shrink'], takeaway: 'Shortest valid window → expand right until valid, then shrink left while still valid.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def minWindow(self, s: str, t: str) -> str:
+        need = Counter(t)                                  #@init
+        missing = len(t)                                   #@init
+        left = start = 0                                   #@init
+        best = float('inf')                                #@init
+        for right, ch in enumerate(s):                     #@grow
+            if need[ch] > 0:                               #@grow
+                missing -= 1                               #@grow
+            need[ch] -= 1                                  #@grow
+            while missing == 0:                            #@valid
+                if right - left + 1 < best:                #@record
+                    best, start = right - left + 1, left   #@record
+                need[s[left]] += 1                         #@shrink
+                if need[s[left]] > 0:                      #@shrink
+                    missing += 1                           #@shrink
+                left += 1                                  #@shrink
+        return "" if best == float('inf') else s[start:start + best] #@end
+`,
+    ts: `
+function minWindow(s: string, t: string): string {
+  const need = new Map<string, number>();                //@init
+  for (const c of t) need.set(c, (need.get(c) ?? 0) + 1); //@init
+  let missing = t.length, left = 0, start = 0, best = Infinity; //@init
+  for (let right = 0; right < s.length; right++) {       //@grow
+    const ch = s[right];                                 //@grow
+    if ((need.get(ch) ?? 0) > 0) missing--;              //@grow
+    need.set(ch, (need.get(ch) ?? 0) - 1);               //@grow
+    while (missing === 0) {                              //@valid
+      if (right - left + 1 < best) {                     //@record
+        best = right - left + 1;                         //@record
+        start = left;                                    //@record
+      }
+      const out = s[left];                               //@shrink
+      need.set(out, need.get(out)! + 1);                 //@shrink
+      if (need.get(out)! > 0) missing++;                 //@shrink
+      left++;                                            //@shrink
+    }
+  }
+  return best === Infinity ? "" : s.slice(start, start + best); //@end
+}
+`,
+    js: `
+var minWindow = function (s, t) {
+  const need = new Map();                                //@init
+  for (const c of t) need.set(c, (need.get(c) ?? 0) + 1); //@init
+  let missing = t.length, left = 0, start = 0, best = Infinity; //@init
+  for (let right = 0; right < s.length; right++) {       //@grow
+    const ch = s[right];                                 //@grow
+    if ((need.get(ch) ?? 0) > 0) missing--;              //@grow
+    need.set(ch, (need.get(ch) ?? 0) - 1);               //@grow
+    while (missing === 0) {                              //@valid
+      if (right - left + 1 < best) {                     //@record
+        best = right - left + 1;                         //@record
+        start = left;                                    //@record
+      }
+      const out = s[left];                               //@shrink
+      need.set(out, need.get(out) + 1);                  //@shrink
+      if (need.get(out) > 0) missing++;                  //@shrink
+      left++;                                            //@shrink
+    }
+  }
+  return best === Infinity ? "" : s.slice(start, start + best); //@end
+};
+`,
+    java: `
+class Solution {
+    public String minWindow(String s, String t) {
+        int[] need = new int[128];                                   //@init
+        for (char c : t.toCharArray()) need[c]++;                    //@init
+        int missing = t.length(), left = 0, start = 0;               //@init
+        int best = Integer.MAX_VALUE;                                //@init
+        for (int right = 0; right < s.length(); right++) {           //@grow
+            if (need[s.charAt(right)]-- > 0) missing--;              //@grow
+            while (missing == 0) {                                   //@valid
+                if (right - left + 1 < best) {                       //@record
+                    best = right - left + 1;                         //@record
+                    start = left;                                    //@record
+                }
+                if (++need[s.charAt(left)] > 0) missing++;           //@shrink
+                left++;                                              //@shrink
+            }
+        }
+        return best == Integer.MAX_VALUE ? "" : s.substring(start, start + best); //@end
+    }
+}
+`,
+  },
+  quiz: [
+    { q: '<code>s = "AXBA"</code>, <code>t = "AB"</code>. The first valid window is <code>"AXB"</code>. What does shrinking from the left do next?',
+      options: ['Drops A and stops: B alone misses an A, so grow again', 'Keeps shrinking to <code>"B"</code>', 'Nothing: a valid window is never shrunk', 'Restarts from index 1 with an empty window'],
+      answer: 0, why: 'Shrinking stops as soon as a needed letter leaves. Growing to the last A then makes <code>"BA"</code>, the answer.' },
+    { q: 't = <code>"AAB"</code>. Is <code>"AB"</code> a valid window?',
+      options: ['Yes, it contains both letters', 'Yes, because order does not matter', 'No: t needs two A\'s, so missing is still 1', 'Only if s has no other A'],
+      answer: 2, why: 'The counts matter, not just the set of letters: each copy in t must be matched by a copy in the window.' },
+  ],
+  readMore: [{ title: 'Minimum Window Substring', url: 'https://leetcode.com/problems/minimum-window-substring/' }],
+});
