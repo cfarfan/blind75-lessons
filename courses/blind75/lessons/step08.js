@@ -952,3 +952,189 @@ class Solution {
   ],
   readMore: [{ title: 'Graph Valid Tree', url: 'https://leetcode.com/problems/graph-valid-tree/' }],
 });
+
+window.LESSONS.push({
+  id: 'alien-dictionary',
+  step: 8,
+  title: 'Alien Dictionary: letter edges from neighbouring words',
+  summary: 'Recover an unknown alphabet from a sorted word list. Each pair of neighbouring words gives at most one "this letter comes first" edge, and a topological sort of those edges is the alphabet.',
+  height: 460,
+  groups: [
+    { id: 'gw', label: 'sorted words', x: 40, y: 50, w: 220, h: 380 },
+    { id: 'gl', label: 'letter graph', x: 320, y: 50, w: 360, h: 380 },
+  ],
+  nodes: [
+    { id: 'w0', label: 'cab', sub: ' ', kind: 'cell', x: 150, y: 115, w: 130 },
+    { id: 'w1', label: 'cdb', sub: ' ', kind: 'cell', x: 150, y: 205, w: 130 },
+    { id: 'w2', label: 'ad', sub: ' ', kind: 'cell', x: 150, y: 295, w: 130 },
+    { id: 'w3', label: 'ab', sub: ' ', kind: 'cell', x: 150, y: 385, w: 130 },
+    { id: 'c', label: 'c', sub: ' ', kind: 'cell', x: 410, y: 140, w: 70 },
+    { id: 'a', label: 'a', sub: ' ', kind: 'cell', x: 590, y: 140, w: 70 },
+    { id: 'd', label: 'd', sub: ' ', kind: 'cell', x: 590, y: 340, w: 70 },
+    { id: 'b', label: 'b', sub: ' ', kind: 'cell', x: 410, y: 340, w: 70 },
+    { id: 'order', label: 'alphabet', sub: '""', kind: 'metric', icon: 'list', x: 830, y: 140, w: 220 },
+    { id: 'bad', label: 'return ""', sub: '"abc" before "ab", or a cycle such as a → d → a', kind: 'note', x: 830, y: 330, w: 220, appear: 4 },
+  ],
+  edges: [
+    { id: 'ad', from: 'a', to: 'd', appear: 1 },
+    { id: 'ca', from: 'c', to: 'a', appear: 2 },
+    { id: 'db', from: 'd', to: 'b', appear: 2 },
+  ],
+  steps: [
+    { title: 'The question: what is the alien alphabet?',
+      text: ['An alien language uses the letters a, b, c, d, in an unknown order. You get its words already sorted: <code>cab</code>, <code>cdb</code>, <code>ad</code>, <code>ab</code>. Return one valid letter order, or <code>""</code> if none fits.',
+        'Trying every order of up to 26 letters is hopeless.'],
+      focus: ['w0', 'w1', 'w2', 'w3', 'c', 'a', 'd', 'b'],
+      metrics: [{ label: 'Try every order', value: '26!', tone: 'bad' }] },
+    { title: 'Neighbouring words: the first difference decides',
+      text: ['Compare <code>cab</code> and <code>cdb</code> letter by letter. They agree on <code>c</code>, then differ: <code>a</code> vs <code>d</code>. Since <code>cab</code> comes first, <b>a comes before d</b>: an edge a → d.',
+        'Letters after the first difference tell you nothing, so stop there.'],
+      focus: ['w0', 'w1', 'a', 'd', 'ad'], states: { w0: 'pulse', w1: 'pulse' },
+      flows: [{ edge: 'ad', label: 'a < d' }],
+      subs: { w1: 'a before d' }, code: ['init', 'diff', 'edge'] },
+    { title: 'One edge per neighbouring pair',
+      text: ['<code>cdb</code> vs <code>ad</code> differ at once: c → a. <code>ad</code> vs <code>ab</code> differ at the second letter: d → b.',
+        'Only <b>adjacent words</b> are compared: <code>cab</code> vs <code>ab</code> would add nothing the chain does not already say.'],
+      focus: ['w1', 'w2', 'w3', 'c', 'a', 'd', 'b', 'ca', 'db'], states: { w2: 'pulse', w3: 'pulse' },
+      flows: [{ edge: 'ca', label: 'c < a' }, { edge: 'db', label: 'd < b', delay: 0.9 }],
+      subs: { w2: 'c before a', w3: 'd before b' }, code: ['diff', 'edge'] },
+    { title: 'Topological sort gives the alphabet',
+      text: ['Now it is Course Schedule again. Only <code>c</code> has in-degree 0, so it goes first; taking it frees <code>a</code>, then <code>d</code>, then <code>b</code>.',
+        'The order letters leave the queue, a <b>topological order</b>, is the answer: <code>"cadb"</code>.'],
+      focus: ['c', 'a', 'd', 'b', 'ca', 'ad', 'db', 'order'],
+      states: { c: 'good', a: 'good', d: 'good', b: 'good', order: 'good' },
+      flows: [{ edge: 'ca', tone: 'good' }, { edge: 'ad', tone: 'good', delay: 0.6 }, { edge: 'db', tone: 'good', delay: 1.2 }],
+      subs: { c: 'in: 0', a: 'in: 1', d: 'in: 1', b: 'in: 1', order: '"cadb"' },
+      metrics: [{ label: 'Alphabet', value: 'cadb', tone: 'good' }], code: ['seed', 'take', 'relax'] },
+    { title: 'Two inputs have no valid alphabet',
+      text: ['If <code>abc</code> comes before <code>ab</code>, the words never differ, yet the longer one is first. No alphabet sorts them that way: the <b>prefix trap</b>, return <code>""</code> at once.',
+        'If the edges form a cycle, some letters never reach in-degree 0 and the order comes out short: also <code>""</code>.'],
+      focus: ['bad', 'order'], states: { bad: 'bad' },
+      callout: { node: 'bad', text: 'len(order) < letters → ""', below: true },
+      code: ['prefix', 'cycle'] },
+    { title: 'Read every letter once, sort a tiny graph',
+      text: ['Comparing neighbours reads each character at most twice: O(C) for C characters in total. The graph has at most 26 letters and 26 × 26 edges, so the sort is O(1) on top.',
+        'Space is the graph: O(1) for a fixed alphabet. The pattern is <b>build edges, then topological sort</b>.'],
+      metrics: [{ label: 'Time', value: 'O(C)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'info' }],
+      code: ['diff', 'take'], takeaway: 'Ordering hidden in sorted data: one edge per neighbouring pair, then topological sort.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def alienOrder(self, words: List[str]) -> str:
+        after = {ch: set() for w in words for ch in w}          #@init
+        indeg = {ch: 0 for ch in after}                         #@init
+        for w1, w2 in zip(words, words[1:]):
+            for a, b in zip(w1, w2):                            #@diff
+                if a != b:                                      #@diff
+                    if b not in after[a]:                       #@edge
+                        after[a].add(b)                         #@edge
+                        indeg[b] += 1                           #@edge
+                    break                                       #@diff
+            else:
+                if len(w1) > len(w2):                           #@prefix
+                    return ""                                   #@prefix
+        queue = deque(ch for ch in indeg if indeg[ch] == 0)     #@seed
+        order = []
+        while queue:
+            ch = queue.popleft()                                #@take
+            order.append(ch)                                    #@take
+            for nxt in after[ch]:                               #@relax
+                indeg[nxt] -= 1                                 #@relax
+                if indeg[nxt] == 0:                             #@relax
+                    queue.append(nxt)                           #@relax
+        return "".join(order) if len(order) == len(indeg) else ""   #@cycle
+`,
+    ts: `
+function alienOrder(words: string[]): string {
+  const after = new Map<string, Set<string>>(), indeg = new Map<string, number>();
+  for (const w of words)                                               //@init
+    for (const ch of w) if (!after.has(ch)) { after.set(ch, new Set()); indeg.set(ch, 0); }  //@init
+  for (let i = 0; i + 1 < words.length; i++) {
+    const w1 = words[i], w2 = words[i + 1];
+    let j = 0;
+    while (j < w1.length && j < w2.length && w1[j] === w2[j]) j++;     //@diff
+    if (j < w1.length && j < w2.length) {
+      const set = after.get(w1[j])!;                                   //@edge
+      if (!set.has(w2[j])) { set.add(w2[j]); indeg.set(w2[j], indeg.get(w2[j])! + 1); }  //@edge
+    } else if (w1.length > w2.length) return '';                       //@prefix
+  }
+  const queue = [...indeg.keys()].filter(ch => indeg.get(ch) === 0);   //@seed
+  for (let i = 0; i < queue.length; i++) {
+    const ch = queue[i];                                               //@take
+    for (const nxt of after.get(ch)!) {                                //@relax
+      indeg.set(nxt, indeg.get(nxt)! - 1);                             //@relax
+      if (indeg.get(nxt) === 0) queue.push(nxt);                       //@relax
+    }
+  }
+  return queue.length === indeg.size ? queue.join('') : '';            //@cycle
+}
+`,
+    js: `
+var alienOrder = function (words) {
+  const after = new Map(), indeg = new Map();
+  for (const w of words)                                               //@init
+    for (const ch of w) if (!after.has(ch)) { after.set(ch, new Set()); indeg.set(ch, 0); }  //@init
+  for (let i = 0; i + 1 < words.length; i++) {
+    const w1 = words[i], w2 = words[i + 1];
+    let j = 0;
+    while (j < w1.length && j < w2.length && w1[j] === w2[j]) j++;     //@diff
+    if (j < w1.length && j < w2.length) {
+      const set = after.get(w1[j]);                                    //@edge
+      if (!set.has(w2[j])) { set.add(w2[j]); indeg.set(w2[j], indeg.get(w2[j]) + 1); }  //@edge
+    } else if (w1.length > w2.length) return '';                       //@prefix
+  }
+  const queue = [...indeg.keys()].filter(ch => indeg.get(ch) === 0);   //@seed
+  for (let i = 0; i < queue.length; i++) {
+    const ch = queue[i];                                               //@take
+    for (const nxt of after.get(ch)) {                                 //@relax
+      indeg.set(nxt, indeg.get(nxt) - 1);                              //@relax
+      if (indeg.get(nxt) === 0) queue.push(nxt);                       //@relax
+    }
+  }
+  return queue.length === indeg.size ? queue.join('') : '';            //@cycle
+};
+`,
+    java: `
+class Solution {
+    public String alienOrder(String[] words) {
+        Map<Character, Set<Character>> after = new HashMap<>();
+        Map<Character, Integer> indeg = new HashMap<>();
+        for (String w : words)                                          //@init
+            for (char ch : w.toCharArray()) {                           //@init
+                after.putIfAbsent(ch, new HashSet<>());                 //@init
+                indeg.putIfAbsent(ch, 0);                               //@init
+            }
+        for (int i = 0; i + 1 < words.length; i++) {
+            String w1 = words[i], w2 = words[i + 1];
+            int j = 0;
+            while (j < w1.length() && j < w2.length() && w1.charAt(j) == w2.charAt(j)) j++;   //@diff
+            if (j < w1.length() && j < w2.length()) {
+                if (after.get(w1.charAt(j)).add(w2.charAt(j)))         //@edge
+                    indeg.merge(w2.charAt(j), 1, Integer::sum);         //@edge
+            } else if (w1.length() > w2.length()) return "";            //@prefix
+        }
+        Deque<Character> queue = new ArrayDeque<>();
+        for (char ch : indeg.keySet()) if (indeg.get(ch) == 0) queue.add(ch);   //@seed
+        StringBuilder order = new StringBuilder();
+        while (!queue.isEmpty()) {
+            char ch = queue.poll();                                     //@take
+            order.append(ch);                                           //@take
+            for (char nxt : after.get(ch))                              //@relax
+                if (indeg.merge(nxt, -1, Integer::sum) == 0) queue.add(nxt);   //@relax
+        }
+        return order.length() == indeg.size() ? order.toString() : "";   //@cycle
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'Sorted words <code>ba</code>, <code>bc</code>, <code>ac</code>. Which edges do you get?',
+      options: ['b → a and a → c', 'a → c and b → a', 'b → c and a → c', 'a → c only'],
+      answer: 1, why: '<code>ba</code> vs <code>bc</code> first differ at a vs c: a → c. <code>bc</code> vs <code>ac</code> differ at once: b → a. Only the first difference of each neighbouring pair counts. Alphabet: "bac".' },
+    { q: 'Words <code>xy</code>, <code>x</code>. What should <code>alienOrder</code> return?',
+      options: ['"xy"', '"yx"', '""', '"x"'],
+      answer: 2, why: '<code>x</code> is a prefix of <code>xy</code>, so it must come first in any alphabet. A longer word listed before its own prefix means the input is invalid.' },
+  ],
+  readMore: [{ title: 'Alien Dictionary', url: 'https://leetcode.com/problems/alien-dictionary/' }],
+});
