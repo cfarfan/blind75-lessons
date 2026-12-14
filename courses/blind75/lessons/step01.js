@@ -280,3 +280,181 @@ class Solution {
   ],
   readMore: [{ title: 'Valid Parentheses', url: 'https://leetcode.com/problems/valid-parentheses/' }],
 });
+
+window.LESSONS.push({
+  id: '3sum',
+  step: 1,
+  title: '3Sum: fix one number, squeeze the other two',
+  summary: 'Find every distinct triple that sums to zero. Sorting, then two pointers per fixed number, turns O(n³) into O(n²).',
+  height: 460,
+  groups: [
+    { id: 'orig', label: 'nums', x: 110, y: 40, w: 450, h: 120, hide: 1 },
+    { id: 'srt', label: 'nums, sorted', x: 110, y: 40, w: 450, h: 120, appear: 1 },
+  ],
+  nodes: [
+    { id: 'o0', label: '2', tag: '0', kind: 'cell', x: 160, y: 105, w: 56, hide: 1 },
+    { id: 'o1', label: '-1', tag: '1', kind: 'cell', x: 230, y: 105, w: 56, hide: 1 },
+    { id: 'o2', label: '0', tag: '2', kind: 'cell', x: 300, y: 105, w: 56, hide: 1 },
+    { id: 'o3', label: '-2', tag: '3', kind: 'cell', x: 370, y: 105, w: 56, hide: 1 },
+    { id: 'o4', label: '-1', tag: '4', kind: 'cell', x: 440, y: 105, w: 56, hide: 1 },
+    { id: 'o5', label: '1', tag: '5', kind: 'cell', x: 510, y: 105, w: 56, hide: 1 },
+    { id: 'c0', label: '-2', tag: '0', kind: 'cell', x: 160, y: 105, w: 56, appear: 1 },
+    { id: 'c1', label: '-1', tag: '1', kind: 'cell', x: 230, y: 105, w: 56, appear: 1 },
+    { id: 'c2', label: '-1', tag: '2', kind: 'cell', x: 300, y: 105, w: 56, appear: 1 },
+    { id: 'c3', label: '0', tag: '3', kind: 'cell', x: 370, y: 105, w: 56, appear: 1 },
+    { id: 'c4', label: '1', tag: '4', kind: 'cell', x: 440, y: 105, w: 56, appear: 1 },
+    { id: 'c5', label: '2', tag: '5', kind: 'cell', x: 510, y: 105, w: 56, appear: 1 },
+    { id: 'naive', label: 'Brute force', sub: 'try every triple (i, j, k), then remove repeated answers', kind: 'note', x: 790, y: 105, w: 240, hide: 1 },
+    { id: 'i', label: 'i', sub: 'i = 0 → -2', kind: 'cell', x: 160, y: 260, w: 120, appear: 1 },
+    { id: 'l', label: 'l', sub: 'l = 1 → -1', kind: 'cell', x: 335, y: 260, w: 120, appear: 1 },
+    { id: 'r', label: 'r', sub: 'r = 5 → 2', kind: 'cell', x: 510, y: 260, w: 120, appear: 1 },
+    { id: 'sum', label: 'sum', sub: '-2 + -1 + 2 = -1 → l++', kind: 'note', x: 335, y: 395, w: 260, appear: 1 },
+    { id: 'res', label: 'result', sub: '[ ]', kind: 'data', icon: 'table', x: 790, y: 260, w: 250, appear: 1 },
+  ],
+  edges: [
+    { id: 'i-s', from: 'i', to: 'sum', appear: 1 },
+    { id: 'l-s', from: 'l', to: 'sum', appear: 1 },
+    { id: 'r-s', from: 'r', to: 'sum', appear: 1 },
+    { id: 'hit', from: 'sum', to: 'res', appear: 2 },
+  ],
+  steps: [
+    { title: 'The question: which triples sum to 0?',
+      text: ['You get <code>nums = [2, -1, 0, -2, -1, 1]</code>. Return every triple of values that adds up to 0, with <b>no repeated triple</b> in the answer.',
+        'Trying every triple is O(n³): 20 triples here, but about 4.5 billion for 3,000 numbers.'],
+      focus: ['o0', 'o1', 'o2', 'o3', 'o4', 'o5', 'naive'],
+      metrics: [{ label: 'Triples, n = 6', value: '20' }, { label: 'Triples, n = 3,000', value: '≈ 4.5 × 10⁹', tone: 'bad' }] },
+    { title: 'Sort, fix one, squeeze two',
+      text: ['Sort first. Fix <code>i</code>; now you need a pair to the right summing to <code>-nums[i]</code>. Start <code>l</code> just after <code>i</code>, <code>r</code> at the end.',
+        'Because the array is <b>sorted</b>: sum too small → move <code>l</code> right; too big → move <code>r</code> left.'],
+      focus: ['c0', 'c1', 'c5', 'i', 'l', 'r', 'sum', 'i-s', 'l-s', 'r-s'], states: { c0: 'pulse', c1: 'pulse', c5: 'pulse' },
+      flows: [{ edge: 'i-s', label: '-2', tone: 'info' }, { edge: 'l-s', label: '-1', tone: 'info', delay: 0 }, { edge: 'r-s', label: '2', tone: 'info', delay: 0 }],
+      code: ['sort', 'fix', 'ptrs', 'sum', 'move'] },
+    { title: 'First hit: [-2, 0, 2]',
+      text: ['<code>l</code> steps right twice: index 2 gives -1 again, index 3 gives 0. Now <code>-2 + 0 + 2 = 0</code>: a <b>hit</b>. Record it and move both pointers inward.',
+        '<code>l</code> and <code>r</code> cross, so <code>i = 0</code> is done.'],
+      focus: ['c0', 'c3', 'c5', 'l', 'sum', 'res', 'hit'], states: { c0: 'good', c3: 'good', c5: 'good' },
+      flows: [{ edge: 'hit', label: '[-2,0,2]', tone: 'good' }],
+      subs: { l: 'l = 3 → 0', sum: '-2 + 0 + 2 = 0 ✓', res: '[-2,0,2]' }, code: ['found'] },
+    { title: 'i = 1: two hits in one sweep',
+      text: ['Fix <code>-1</code> at index 1; the pair must sum to 1. <code>-1 + 2</code> works, then after moving both inward, <code>0 + 1</code> works too.',
+        'One pass of <code>l</code> and <code>r</code> finds <b>every pair</b> for this <code>i</code>, not just the first.'],
+      focus: ['c1', 'c2', 'c3', 'c4', 'c5', 'i', 'l', 'r', 'sum', 'res', 'hit'], states: { c1: 'good', c2: 'good', c3: 'good', c4: 'good', c5: 'good' },
+      flows: [{ edge: 'hit', label: '[-1,-1,2]', tone: 'good' }, { edge: 'hit', label: '[-1,0,1]', tone: 'good', delay: 1 }],
+      subs: { i: 'i = 1 → -1', l: 'l = 2, then 3', r: 'r = 5, then 4', sum: '-1 + -1 + 2 = 0, -1 + 0 + 1 = 0', res: '[-2,0,2] [-1,-1,2] [-1,0,1]' },
+      code: ['fix', 'sum', 'found'] },
+    { title: 'Skip a repeated i',
+      text: ['Index 2 holds -1 again. Fixing it would find the same triples, so <b>skip duplicates</b>: if <code>nums[i] == nums[i-1]</code>, continue. After a hit, <code>l</code> skips repeats too.',
+        'Last, <code>i = 3</code> (0): <code>0 + 1 + 2 = 3</code> is too big, <code>r</code> steps left, and the pointers meet.'],
+      focus: ['c1', 'c2', 'c3', 'c4', 'c5', 'i', 'l', 'r', 'sum'], states: { c2: 'warn', c1: 'warn' },
+      callout: { node: 'i', text: 'nums[2] == nums[1] → skip', below: true },
+      subs: { i: 'i = 2 skip, i = 3', l: 'l = 4', r: 'r = 5 → 4', sum: '0 + 1 + 2 = 3 → r--' }, code: ['dup', 'skipl'] },
+    { title: 'n sweeps of O(n): O(n²)',
+      text: ['Sorting costs O(n log n). Each fixed <code>i</code> runs one O(n) two-pointer sweep, so the total is O(n²). Apart from the output, memory is O(1) (or the sort\'s own space).',
+        'This is <b>Two Sum on a sorted array</b>, run once per number.'],
+      states: { res: 'good' },
+      metrics: [{ label: 'Time', value: 'O(n²)', tone: 'good' }, { label: 'Space', value: 'O(1) extra', tone: 'good' }],
+      code: ['sort', 'end'], takeaway: 'k-sum → sort, fix k−2 numbers, two pointers for the last pair; skip equal neighbours.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def threeSum(self, nums: List[int]) -> List[List[int]]:
+        nums.sort()                                         #@sort
+        res = []
+        for i in range(len(nums) - 2):                      #@fix
+            if i > 0 and nums[i] == nums[i - 1]:            #@dup
+                continue                                    #@dup
+            l, r = i + 1, len(nums) - 1                     #@ptrs
+            while l < r:                                    #@ptrs
+                s = nums[i] + nums[l] + nums[r]             #@sum
+                if s < 0:                                   #@move
+                    l += 1                                  #@move
+                elif s > 0:                                 #@move
+                    r -= 1                                  #@move
+                else:
+                    res.append([nums[i], nums[l], nums[r]]) #@found
+                    l += 1                                  #@found
+                    r -= 1                                  #@found
+                    while l < r and nums[l] == nums[l - 1]: #@skipl
+                        l += 1                              #@skipl
+        return res                                          #@end
+`,
+    ts: `
+function threeSum(nums: number[]): number[][] {
+  nums.sort((a, b) => a - b);                         //@sort
+  const res: number[][] = [];
+  for (let i = 0; i < nums.length - 2; i++) {         //@fix
+    if (i > 0 && nums[i] === nums[i - 1]) continue;   //@dup
+    let l = i + 1, r = nums.length - 1;               //@ptrs
+    while (l < r) {                                   //@ptrs
+      const s = nums[i] + nums[l] + nums[r];          //@sum
+      if (s < 0) l++;                                 //@move
+      else if (s > 0) r--;                            //@move
+      else {
+        res.push([nums[i], nums[l], nums[r]]);        //@found
+        l++;                                          //@found
+        r--;                                          //@found
+        while (l < r && nums[l] === nums[l - 1]) l++; //@skipl
+      }
+    }
+  }
+  return res;                                         //@end
+}
+`,
+    js: `
+var threeSum = function (nums) {
+  nums.sort((a, b) => a - b);                         //@sort
+  const res = [];
+  for (let i = 0; i < nums.length - 2; i++) {         //@fix
+    if (i > 0 && nums[i] === nums[i - 1]) continue;   //@dup
+    let l = i + 1, r = nums.length - 1;               //@ptrs
+    while (l < r) {                                   //@ptrs
+      const s = nums[i] + nums[l] + nums[r];          //@sum
+      if (s < 0) l++;                                 //@move
+      else if (s > 0) r--;                            //@move
+      else {
+        res.push([nums[i], nums[l], nums[r]]);        //@found
+        l++;                                          //@found
+        r--;                                          //@found
+        while (l < r && nums[l] === nums[l - 1]) l++; //@skipl
+      }
+    }
+  }
+  return res;                                         //@end
+};
+`,
+    java: `
+class Solution {
+    public List<List<Integer>> threeSum(int[] nums) {
+        Arrays.sort(nums);                                       //@sort
+        List<List<Integer>> res = new ArrayList<>();
+        for (int i = 0; i < nums.length - 2; i++) {              //@fix
+            if (i > 0 && nums[i] == nums[i - 1]) continue;       //@dup
+            int l = i + 1, r = nums.length - 1;                  //@ptrs
+            while (l < r) {                                      //@ptrs
+                int s = nums[i] + nums[l] + nums[r];             //@sum
+                if (s < 0) l++;                                  //@move
+                else if (s > 0) r--;                             //@move
+                else {
+                    res.add(Arrays.asList(nums[i], nums[l], nums[r])); //@found
+                    l++;                                         //@found
+                    r--;                                         //@found
+                    while (l < r && nums[l] == nums[l - 1]) l++; //@skipl
+                }
+            }
+        }
+        return res;                                              //@end
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'Sorted <code>[-4, -1, 1, 3, 5]</code>, <code>i</code> on -4, <code>l</code> on -1, <code>r</code> on 5: <code>-4 + -1 + 5 = 0</code>. What happens next?',
+      options: ['Stop: one triple per array is enough', 'Record it, then move both <code>l</code> and <code>r</code> inward', 'Record it, then move only <code>l</code> right', 'Record it, then move on to the next <code>i</code>'],
+      answer: 1, why: 'More pairs for the same <code>i</code> can sit further in: here <code>-4 + 1 + 3 = 0</code> is found next. Keep squeezing until the pointers meet.' },
+    { q: 'Sorted <code>[-3, -3, 1, 2]</code>. Why does the code skip <code>i = 1</code>?',
+      options: ['Because -3 is negative', 'Because <code>l</code> would start out of range', 'Because it is the same value as <code>i = 0</code>, so it would produce the same triples', 'It does not; it checks every <code>i</code>'],
+      answer: 2, why: 'The answer must not repeat a triple. An equal fixed value only re-finds triples already found with the earlier copy.' },
+  ],
+  readMore: [{ title: '3Sum', url: 'https://leetcode.com/problems/3sum/' }],
+});
