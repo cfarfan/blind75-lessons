@@ -458,3 +458,123 @@ class Solution {
   ],
   readMore: [{ title: '3Sum', url: 'https://leetcode.com/problems/3sum/' }],
 });
+
+window.LESSONS.push({
+  id: 'container-with-most-water',
+  step: 1,
+  title: 'Container With Most Water: always move the shorter wall',
+  summary: 'Pick two walls that hold the most water. Start wide and move the shorter wall inward: O(n) instead of trying every pair.',
+  height: 480,
+  groups: [{ id: 'hg', label: 'height', x: 110, y: 150, w: 500, h: 220 }],
+  nodes: [
+    { id: 'b0', label: '3', tag: '0', kind: 'cell', x: 160, y: 302, w: 60, h: 76 },
+    { id: 'b1', label: '7', tag: '1', kind: 'cell', x: 240, y: 258, w: 60, h: 164 },
+    { id: 'b2', label: '2', tag: '2', kind: 'cell', x: 320, y: 313, w: 60, h: 54 },
+    { id: 'b3', label: '6', tag: '3', kind: 'cell', x: 400, y: 269, w: 60, h: 142 },
+    { id: 'b4', label: '4', tag: '4', kind: 'cell', x: 480, y: 291, w: 60, h: 98 },
+    { id: 'b5', label: '5', tag: '5', kind: 'cell', x: 560, y: 280, w: 60, h: 120 },
+    { id: 'naive', label: 'Brute force', sub: 'try every pair of walls: 15 pairs for 6 walls', kind: 'note', x: 800, y: 130, w: 230, hide: 1 },
+    { id: 'l', label: 'l', sub: 'index 0', kind: 'cell', x: 250, y: 430, w: 120, appear: 1 },
+    { id: 'r', label: 'r', sub: 'index 5', kind: 'cell', x: 470, y: 430, w: 120, appear: 1 },
+    { id: 'area', label: 'area', sub: 'min(3, 5) × 5 = 15', kind: 'note', x: 800, y: 130, w: 230, appear: 1 },
+    { id: 'best', label: 'best', sub: '15', kind: 'metric', icon: 'chart', x: 800, y: 360, w: 180, appear: 1 },
+  ],
+  edges: [
+    { id: 'a-b', from: 'area', to: 'best', label: 'max', appear: 1 },
+  ],
+  steps: [
+    { title: 'The question: which two walls hold the most?',
+      text: ['You get wall heights <code>[3, 7, 2, 6, 4, 5]</code>. Two walls hold water up to the <b>shorter wall</b>, across the distance between them. Find the biggest area.',
+        'Trying every pair is O(n²): 15 pairs here, about 5 billion for 100,000 walls.'],
+      focus: ['b0', 'b1', 'b2', 'b3', 'b4', 'b5', 'naive'],
+      metrics: [{ label: 'Pairs, n = 6', value: '15' }, { label: 'Pairs, n = 100,000', value: '≈ 5 × 10⁹', tone: 'bad' }] },
+    { title: 'Start with the widest container',
+      text: ['Put <code>l</code> on the first wall and <code>r</code> on the last. Width 5, height <code>min(3, 5) = 3</code>: area <b>15</b>. Remember it as the best so far.'],
+      focus: ['b0', 'b5', 'l', 'r', 'area', 'best', 'a-b'], states: { b0: 'pulse', b5: 'pulse' },
+      flows: [{ edge: 'a-b', label: '15', tone: 'info' }], code: ['init', 'loop', 'area'] },
+    { title: 'Move the shorter wall, never the taller',
+      text: ['Wall 0 (height 3) is the limit. Any container that keeps it is narrower and still capped at 3, so it can never beat 15: <b>drop the shorter wall</b>.',
+        '<code>l</code> moves to 1: <code>min(7, 5) × 4 = 20</code>. New best.'],
+      focus: ['b0', 'b1', 'b5', 'l', 'r', 'area', 'best', 'a-b'], states: { b0: 'bad', b1: 'pulse', b5: 'pulse', best: 'good' },
+      flows: [{ edge: 'a-b', label: '20', tone: 'good' }],
+      subs: { l: 'index 0 → 1', area: 'min(7, 5) × 4 = 20', best: '20' }, code: ['move', 'area'] },
+    { title: 'Now r is shorter, so r moves',
+      text: ['5 &lt; 7, so <code>r</code> steps left: <code>min(7, 4) × 3 = 12</code>, then <code>min(7, 6) × 2 = 12</code>, then <code>min(7, 2) × 1 = 2</code>. None beats 20.',
+        'When <code>l</code> and <code>r</code> meet, every pair that <b>could</b> win has been seen.'],
+      focus: ['b1', 'b2', 'b3', 'b4', 'b5', 'l', 'r', 'area', 'best'], states: { b0: 'bad', b5: 'bad', b4: 'bad', b3: 'bad', b1: 'good', best: 'good' },
+      callout: { node: 'area', text: '12, 12, 2: all below 20', below: true },
+      subs: { r: 'index 5 → 2', area: 'min(7, 2) × 1 = 2' }, code: ['loop', 'move'] },
+    { title: 'One pass: O(n)',
+      text: ['Each step moves one pointer inward, so there are at most n − 1 steps: O(n) time, O(1) memory. The answer is <code>20</code>, walls 1 and 5.',
+        'The trick is a <b>safe discard</b>: each move throws away only pairs that provably cannot win.'],
+      states: { b1: 'good', b5: 'good', best: 'good' },
+      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'good' }],
+      code: ['end'], takeaway: 'Two pointers work when each move can safely rule out a whole group of pairs.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def maxArea(self, height: List[int]) -> int:
+        l, r = 0, len(height) - 1                          #@init
+        best = 0                                           #@init
+        while l < r:                                       #@loop
+            area = min(height[l], height[r]) * (r - l)     #@area
+            best = max(best, area)                         #@area
+            if height[l] < height[r]:                      #@move
+                l += 1                                     #@move
+            else:
+                r -= 1                                     #@move
+        return best                                        #@end
+`,
+    ts: `
+function maxArea(height: number[]): number {
+  let l = 0, r = height.length - 1;                        //@init
+  let best = 0;                                            //@init
+  while (l < r) {                                          //@loop
+    const area = Math.min(height[l], height[r]) * (r - l); //@area
+    best = Math.max(best, area);                           //@area
+    if (height[l] < height[r]) l++;                        //@move
+    else r--;                                              //@move
+  }
+  return best;                                             //@end
+}
+`,
+    js: `
+var maxArea = function (height) {
+  let l = 0, r = height.length - 1;                        //@init
+  let best = 0;                                            //@init
+  while (l < r) {                                          //@loop
+    const area = Math.min(height[l], height[r]) * (r - l); //@area
+    best = Math.max(best, area);                           //@area
+    if (height[l] < height[r]) l++;                        //@move
+    else r--;                                              //@move
+  }
+  return best;                                             //@end
+};
+`,
+    java: `
+class Solution {
+    public int maxArea(int[] height) {
+        int l = 0, r = height.length - 1;                           //@init
+        int best = 0;                                               //@init
+        while (l < r) {                                             //@loop
+            int area = Math.min(height[l], height[r]) * (r - l);    //@area
+            best = Math.max(best, area);                            //@area
+            if (height[l] < height[r]) l++;                         //@move
+            else r--;                                               //@move
+        }
+        return best;                                                //@end
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'Heights <code>[2, 9, 4, 8]</code>: <code>l</code> on 2, <code>r</code> on 8, area <code>2 × 3 = 6</code>. Which pointer moves next?',
+      options: ['<code>r</code>, because 8 is at the end', 'Both, to save a step', '<code>l</code>, because 2 is the shorter wall', 'Neither: the first area is always the best'],
+      answer: 2, why: 'The shorter wall caps the water. Keeping it while the width shrinks can only lose, so the shorter side is the one to give up.' },
+    { q: 'Why is it safe to never test the pair (wall 0, wall 4) in the lesson\'s example?',
+      options: ['Wall 0 has height 3, so any pair using it holds at most 3 × width, and 3 × 5 = 15 was already the widest one', 'Wall 4 is shorter than wall 5', 'Pairs with an even index are skipped', 'It is not safe; the algorithm can miss the answer'],
+      answer: 0, why: 'Every pair that keeps the shorter wall is narrower and no taller than the one just measured, so discarding them loses nothing.' },
+  ],
+  readMore: [{ title: 'Container With Most Water', url: 'https://leetcode.com/problems/container-with-most-water/' }],
+});
