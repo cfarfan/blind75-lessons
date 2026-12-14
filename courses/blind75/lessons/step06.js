@@ -349,3 +349,147 @@ class Solution {
   ],
   readMore: [{ title: 'Same Tree', url: 'https://leetcode.com/problems/same-tree/' }],
 });
+
+window.LESSONS.push({
+  id: 'subtree-of-another-tree',
+  step: 6,
+  title: 'Subtree of Another Tree: run Same Tree at every node',
+  summary: 'Does the big tree contain an exact copy of the small one, down to the leaves? Try Same Tree from each node until one call says yes.',
+  height: 530,
+  groups: [
+    { id: 'groot', label: 'root', x: 40, y: 20, w: 600, h: 400 },
+    { id: 'gsub', label: 'subRoot', x: 680, y: 20, w: 240, h: 260 },
+  ],
+  nodes: [
+    { id: 'r3', label: '3', kind: 'cell', x: 290, y: 80, w: 60 },
+    { id: 'a4', label: '4', kind: 'cell', x: 180, y: 180, w: 60 },
+    { id: 'b5', label: '5', kind: 'cell', x: 400, y: 180, w: 60 },
+    { id: 'a1', label: '1', kind: 'cell', x: 110, y: 280, w: 60 },
+    { id: 'a6', label: '6', kind: 'cell', x: 250, y: 280, w: 60 },
+    { id: 'b4', label: '4', kind: 'cell', x: 510, y: 280, w: 60 },
+    { id: 'b1', label: '1', kind: 'cell', x: 440, y: 375, w: 60 },
+    { id: 'b2', label: '2', kind: 'cell', x: 580, y: 375, w: 60 },
+    { id: 's4', label: '4', kind: 'cell', x: 800, y: 100, w: 60 },
+    { id: 's1', label: '1', kind: 'cell', x: 740, y: 210, w: 60 },
+    { id: 's2', label: '2', kind: 'cell', x: 860, y: 210, w: 60 },
+    { id: 'chk', label: 'same tree?', sub: 'same(3, 4) → false', kind: 'data', icon: 'layers', x: 800, y: 360, w: 240, appear: 1 },
+    { id: 'ans', label: 'answer', sub: 'true', kind: 'metric', icon: 'check', x: 800, y: 470, w: 160, appear: 4 },
+  ],
+  edges: [
+    { id: 'r-a4', from: 'r3', to: 'a4' }, { id: 'r-b5', from: 'r3', to: 'b5' },
+    { id: 'a4-a1', from: 'a4', to: 'a1' }, { id: 'a4-a6', from: 'a4', to: 'a6' },
+    { id: 'b5-b4', from: 'b5', to: 'b4' },
+    { id: 'b4-b1', from: 'b4', to: 'b1' }, { id: 'b4-b2', from: 'b4', to: 'b2' },
+    { id: 's4-s1', from: 's4', to: 's1' }, { id: 's4-s2', from: 's4', to: 's2' },
+    { id: 'out', from: 'chk', to: 'ans', appear: 4 },
+  ],
+  steps: [
+    { title: 'The question: is subRoot inside root?',
+      text: ['Return <code>true</code> if some node of <code>root</code>, together with <b>all</b> of its descendants, is an exact copy of <code>subRoot</code>.',
+        'The trap: <code>root</code> has two nodes holding <code>4</code>. Finding a matching value is not enough; the whole shape below it must match too.'],
+      focus: ['groot', 'gsub', 'a4', 'b4', 's4'], states: { a4: 'warn', b4: 'warn' },
+      metrics: [{ label: 'Nodes in root', value: '8' }, { label: 'Nodes holding 4', value: '2', tone: 'warn' }] },
+    { title: 'At each node, ask Same Tree',
+      text: ['Walk <code>root</code> from the top. At every node, run the <b>Same Tree</b> check against <code>subRoot</code>.',
+        'At <code>3</code> it fails on the first comparison: <code>3 ≠ 4</code>. Cheap.'],
+      focus: ['r3', 's4', 'chk'], states: { r3: 'bad', s4: 'pulse' },
+      code: ['check', 'same'] },
+    { title: 'A false match: 4 looks right, then 6 ≠ 2',
+      text: ['Next is the left <code>4</code>. The roots agree and the left children <code>1 = 1</code> agree too.',
+        'But the right children differ, <code>6</code> against <code>2</code>, so this call returns false. A <b>false match</b>: same value on top, different tree below.'],
+      focus: ['a4', 'a1', 'a6', 'a4-a1', 'a4-a6', 's4', 's1', 's2', 's4-s1', 's4-s2', 'chk'],
+      states: { a4: 'warn', a1: 'good', s1: 'good', a6: 'bad', s2: 'bad' },
+      subs: { chk: 'same(4, 4) → false' },
+      callout: { node: 'a6', text: '6 ≠ 2: not a copy', below: true }, code: ['same'] },
+    { title: 'Keep searching: left, then right',
+      text: ['A failed check is not the end. The search moves on with <code>isSubtree(left) or isSubtree(right)</code>.',
+        'Nodes <code>1</code>, <code>6</code> and <code>5</code> all fail at once because their values are not <code>4</code>. The <b>outer walk</b> continues to the right side.'],
+      focus: ['a1', 'a6', 'b5', 'r-b5', 'chk'], states: { a1: 'bad', a6: 'bad', b5: 'bad' },
+      subs: { chk: 'same(5, 4) → false' },
+      flows: [{ edge: 'r-b5', label: 'try right', tone: 'info' }],
+      code: ['rec'] },
+    { title: 'The second 4 is a real copy',
+      text: ['At the right <code>4</code>, every pair matches: <code>4 = 4</code>, <code>1 = 1</code>, <code>2 = 2</code>, and all their children are empty on both sides.',
+        'Same Tree returns true, and the <code>or</code> carries <b>true</b> up to the root without visiting anything else.'],
+      focus: ['b4', 'b1', 'b2', 'b4-b1', 'b4-b2', 'b5-b4', 'r-b5', 's4', 's1', 's2', 'chk', 'ans', 'out'],
+      states: { b4: 'good', b1: 'good', b2: 'good', s4: 'good', s1: 'good', s2: 'good', ans: 'good' },
+      subs: { chk: 'same(4, 4) → true' },
+      flows: [{ edge: 'b5-b4', label: 'true', reverse: true, tone: 'good' }, { edge: 'r-b5', label: 'true', reverse: true, tone: 'good', delay: 0.6 }, { edge: 'out', tone: 'good', delay: 1.2 }],
+      code: ['check', 'same'] },
+    { title: 'Up to m checks at each of n nodes',
+      text: ['The outer walk visits up to <code>n</code> nodes of <code>root</code>; each Same Tree check costs up to <code>m</code>, the size of <code>subRoot</code>. Most checks stop at the first pair.',
+        'The call stack holds one walk plus one check, so space is the height.'],
+      states: { b4: 'good', b1: 'good', b2: 'good', ans: 'good' },
+      metrics: [{ label: 'Time', value: 'O(n · m)', tone: 'warn' }, { label: 'Space', value: 'O(h)', tone: 'info' }],
+      code: ['base', 'check', 'rec', 'same'], takeaway: 'A matching value is only a candidate: confirm it with a full Same Tree check, else keep walking.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def isSubtree(self, root: Optional[TreeNode], subRoot: Optional[TreeNode]) -> bool:
+        if root is None:                                   #@base
+            return False                                   #@base
+        if self.same(root, subRoot):                       #@check
+            return True                                    #@check
+        return (self.isSubtree(root.left, subRoot) or      #@rec
+                self.isSubtree(root.right, subRoot))       #@rec
+
+    def same(self, a: Optional[TreeNode], b: Optional[TreeNode]) -> bool:
+        if a is None and b is None:                        #@same
+            return True                                    #@same
+        if a is None or b is None or a.val != b.val:       #@same
+            return False                                   #@same
+        return self.same(a.left, b.left) and self.same(a.right, b.right) #@same
+`,
+    ts: `
+function isSubtree(root: TreeNode | null, subRoot: TreeNode | null): boolean {
+  if (root === null) return false;                                  //@base
+  if (same(root, subRoot)) return true;                             //@check
+  return isSubtree(root.left, subRoot) || isSubtree(root.right, subRoot); //@rec
+}
+
+function same(a: TreeNode | null, b: TreeNode | null): boolean {
+  if (a === null && b === null) return true;                        //@same
+  if (a === null || b === null || a.val !== b.val) return false;    //@same
+  return same(a.left, b.left) && same(a.right, b.right);            //@same
+}
+`,
+    js: `
+var isSubtree = function (root, subRoot) {
+  if (root === null) return false;                                  //@base
+  if (same(root, subRoot)) return true;                             //@check
+  return isSubtree(root.left, subRoot) || isSubtree(root.right, subRoot); //@rec
+};
+
+function same(a, b) {
+  if (a === null && b === null) return true;                        //@same
+  if (a === null || b === null || a.val !== b.val) return false;    //@same
+  return same(a.left, b.left) && same(a.right, b.right);            //@same
+}
+`,
+    java: `
+class Solution {
+    public boolean isSubtree(TreeNode root, TreeNode subRoot) {
+        if (root == null) return false;                                 //@base
+        if (same(root, subRoot)) return true;                           //@check
+        return isSubtree(root.left, subRoot) || isSubtree(root.right, subRoot); //@rec
+    }
+
+    private boolean same(TreeNode a, TreeNode b) {
+        if (a == null && b == null) return true;                        //@same
+        if (a == null || b == null || a.val != b.val) return false;     //@same
+        return same(a.left, b.left) && same(a.right, b.right);          //@same
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'root is 1 with a left child 2, and that 2 has a left child 3. subRoot is a single node 2. Is subRoot a subtree of root?',
+      options: ['Yes: root contains a 2', 'Yes: every value of subRoot appears in root', 'No: the 2 in root has a child 3, and a subtree must include all descendants', 'No: subRoot must be at least 2 nodes'],
+      answer: 2, why: 'A subtree is a node plus everything below it. Same(2 with child 3, lone 2) fails on the pair (3, empty).' },
+    { q: 'root has 1,000 nodes and subRoot has 10. What bounds the worst-case number of node comparisons?',
+      options: ['About 1,010 (n + m)', 'About 10,000 (n × m)', 'About 1,000,000 (n²)', 'About 10 (m)'],
+      answer: 1, why: 'Each of the n starting nodes may run a Same Tree check that walks up to m pairs before failing.' },
+  ],
+  readMore: [{ title: 'Subtree of Another Tree', url: 'https://leetcode.com/problems/subtree-of-another-tree/' }],
+});
