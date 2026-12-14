@@ -438,3 +438,130 @@ class Solution {
   ],
   readMore: [{ title: 'Meeting Rooms (Premium)', url: 'https://leetcode.com/problems/meeting-rooms/' }],
 });
+
+window.LESSONS.push({
+  id: 'meeting-rooms-ii',
+  step: 9,
+  title: 'Meeting Rooms II: count starts against the earliest end',
+  summary: 'How many rooms do the meetings need? Walk the sorted start times; each start either reuses a room freed by the earliest end or opens a new one.',
+  height: 530,
+  groups: [{ id: 'gin', label: 'meetings', x: 30, y: 15, w: 900, h: 345 }],
+  nodes: [
+    { id: 'b1', label: '0–5', kind: 'cell', x: 292, y: 70, w: 419 },
+    { id: 'b2', label: '1–3', kind: 'cell', x: 250, y: 132, w: 164 },
+    { id: 'b3', label: '2–6', kind: 'cell', x: 420, y: 194, w: 334 },
+    { id: 'b4', label: '4–8', kind: 'cell', x: 590, y: 256, w: 334 },
+    { id: 'b5', label: '7–9', kind: 'cell', x: 760, y: 318, w: 164 },
+    { id: 'sl', label: 'starts', kind: 'cell', x: 95, y: 410, w: 100, tag: '', appear: 1 },
+    { id: 's0', label: '0', tag: '0', kind: 'cell', x: 200, y: 410, w: 56, appear: 1 },
+    { id: 's1', label: '1', tag: '1', kind: 'cell', x: 270, y: 410, w: 56, appear: 1 },
+    { id: 's2', label: '2', tag: '2', kind: 'cell', x: 340, y: 410, w: 56, appear: 1 },
+    { id: 's3', label: '4', tag: '3', kind: 'cell', x: 410, y: 410, w: 56, appear: 1 },
+    { id: 's4', label: '7', tag: '4', kind: 'cell', x: 480, y: 410, w: 56, appear: 1 },
+    { id: 'el', label: 'ends', kind: 'cell', x: 95, y: 485, w: 100, tag: '', appear: 1 },
+    { id: 'e0', label: '3', tag: '0', kind: 'cell', x: 200, y: 485, w: 56, appear: 1 },
+    { id: 'e1', label: '5', tag: '1', kind: 'cell', x: 270, y: 485, w: 56, appear: 1 },
+    { id: 'e2', label: '6', tag: '2', kind: 'cell', x: 340, y: 485, w: 56, appear: 1 },
+    { id: 'e3', label: '8', tag: '3', kind: 'cell', x: 410, y: 485, w: 56, appear: 1 },
+    { id: 'e4', label: '9', tag: '4', kind: 'cell', x: 480, y: 485, w: 56, appear: 1 },
+    { id: 'rooms', label: 'rooms', sub: '0 rooms, j = 0', kind: 'metric', icon: 'building', x: 760, y: 447, w: 220, appear: 1 },
+  ],
+  steps: [
+    { title: 'The question: how many rooms?',
+      text: ['Meetings <code>[[0,5],[1,3],[2,6],[4,8],[7,9]]</code>. What is the fewest rooms so no two meetings share one at the same time? Between 2 and 3, three run at once, so the answer is <b>3</b>.',
+        'Checking every moment or every pair gets slow fast.'],
+      focus: ['gin'],
+      metrics: [{ label: 'Every pair', value: 'O(n²)', tone: 'bad' }, { label: 'Sort + scan', value: 'O(n log n)', tone: 'good' }] },
+    { title: 'Split starts and ends, sort both',
+      text: ['Which meeting ends does not matter, only <em>when</em> a room frees up. So sort the start times and the end times <b>separately</b>.',
+        'Pointer <code>j</code> marks the earliest end not yet used to free a room.'],
+      focus: ['sl', 's0', 's1', 's2', 's3', 's4', 'el', 'e0', 'e1', 'e2', 'e3', 'e4', 'rooms'], states: { e0: 'pulse' }, code: 'split' },
+    { title: 'Starts 0, 1, 2 come before the first end',
+      text: ['Each of <code>0</code>, <code>1</code>, <code>2</code> is &lt; <code>ends[0] = 3</code>: no room has freed up yet, so each one needs a <b>new room</b>.',
+        '<code>rooms = 3</code>.'],
+      focus: ['s0', 's1', 's2', 'e0', 'b1', 'b2', 'b3', 'rooms'], states: { s0: 'warn', s1: 'warn', s2: 'warn', e0: 'pulse', b1: 'warn', b2: 'warn', b3: 'warn' },
+      subs: { rooms: '3 rooms, j = 0' }, code: 'new' },
+    { title: 'Start 4 ≥ end 3: reuse a room',
+      text: ['Start <code>4</code> is not before <code>ends[0] = 3</code>: a meeting (<code>[1,3]</code>) has finished, so the new one takes its room. <b>Reuse</b> it: <code>j</code> moves to 1, <code>rooms</code> stays 3.'],
+      focus: ['s3', 'e0', 'e1', 'b2', 'b4', 'rooms'], states: { s3: 'good', e0: 'good', e1: 'pulse', b2: 'good', b4: 'good' },
+      subs: { rooms: '3 rooms, j = 1' }, callout: { node: 'rooms', text: '4 ≥ 3 → takes the room [1,3] left', below: true }, code: 'reuse' },
+    { title: 'Start 7 ≥ end 5: reuse again',
+      text: ['Start <code>7</code> is not before <code>ends[1] = 5</code>: <code>[0,5]</code> is over, so <code>[7,9]</code> takes its room. <code>j</code> moves to 2.',
+        'All starts are done: the <b>peak</b> was 3 rooms.'],
+      focus: ['s4', 'e1', 'b1', 'b5', 'rooms'], states: { s4: 'good', e1: 'good', b1: 'good', b5: 'good', rooms: 'good' },
+      subs: { rooms: '3 rooms, j = 2' }, code: ['reuse', 'ret'] },
+    { title: 'Two sorts, one scan',
+      text: ['Sorting both lists is <code>O(n log n)</code>; the scan is <code>O(n)</code>. A <b>min-heap</b> of end times does the same job: pop the smallest end when it is ≤ the next start, push the new end, return the heap size.'],
+      focus: ['rooms', 'gin'], states: { rooms: 'good' },
+      metrics: [{ label: 'Time', value: 'O(n log n)', tone: 'good' }, { label: 'Space', value: 'O(n)', tone: 'good' }],
+      code: ['split', 'ret'], takeaway: 'Peak overlap = rooms needed. Sweep the start times and let the earliest end free a room.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def minMeetingRooms(self, intervals: List[List[int]]) -> int:
+        starts = sorted(s for s, _ in intervals)      #@split
+        ends = sorted(e for _, e in intervals)        #@split
+        rooms = j = 0
+        for s in starts:
+            if s < ends[j]:                           #@new
+                rooms += 1                            #@new
+            else:                                     #@reuse
+                j += 1                                #@reuse
+        return rooms                                  #@ret
+`,
+    ts: `
+function minMeetingRooms(intervals: number[][]): number {
+  const starts = intervals.map(x => x[0]).sort((a, b) => a - b);   //@split
+  const ends = intervals.map(x => x[1]).sort((a, b) => a - b);     //@split
+  let rooms = 0, j = 0;
+  for (const s of starts) {
+    if (s < ends[j]) rooms++;                                      //@new
+    else j++;                                                      //@reuse
+  }
+  return rooms;                                                    //@ret
+}
+`,
+    js: `
+var minMeetingRooms = function (intervals) {
+  const starts = intervals.map(x => x[0]).sort((a, b) => a - b);   //@split
+  const ends = intervals.map(x => x[1]).sort((a, b) => a - b);     //@split
+  let rooms = 0, j = 0;
+  for (const s of starts) {
+    if (s < ends[j]) rooms++;                                      //@new
+    else j++;                                                      //@reuse
+  }
+  return rooms;                                                    //@ret
+};
+`,
+    java: `
+class Solution {
+    public int minMeetingRooms(int[][] intervals) {
+        int n = intervals.length;
+        int[] starts = new int[n], ends = new int[n];
+        for (int i = 0; i < n; i++) {                       //@split
+            starts[i] = intervals[i][0];                    //@split
+            ends[i] = intervals[i][1];                      //@split
+        }
+        Arrays.sort(starts);                                //@split
+        Arrays.sort(ends);                                  //@split
+        int rooms = 0, j = 0;
+        for (int s : starts) {
+            if (s < ends[j]) rooms++;                       //@new
+            else j++;                                       //@reuse
+        }
+        return rooms;                                       //@ret
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'How many rooms for [[1,4],[4,6],[6,8]]?',
+      options: ['3', '2', '1', '0'],
+      answer: 2, why: 'Each meeting starts exactly when the previous one ends: 4 is not < 4, so the room is reused every time.' },
+    { q: 'Why is it safe to sort the start and end times separately, losing which end belongs to which meeting?',
+      options: ['Because the input is already sorted', 'Only the count of running meetings matters: any room freed by any meeting can host the next start', 'Because every meeting has the same length', 'It is not safe; it only works by luck'],
+      answer: 1, why: 'Rooms are interchangeable. At each start you only need to know whether some meeting has ended, and the earliest unused end answers that.' },
+  ],
+  readMore: [{ title: 'Meeting Rooms II (Premium)', url: 'https://leetcode.com/problems/meeting-rooms-ii/' }],
+});
