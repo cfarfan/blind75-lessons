@@ -348,3 +348,93 @@ class Solution {
   ],
   readMore: [{ title: 'Non-overlapping Intervals', url: 'https://leetcode.com/problems/non-overlapping-intervals/' }],
 });
+
+window.LESSONS.push({
+  id: 'meeting-rooms',
+  step: 9,
+  title: 'Meeting Rooms: after sorting, only neighbours can clash',
+  summary: 'Can one person attend every meeting? Sort by start time and compare each meeting with the one just before it.',
+  height: 440,
+  groups: [{ id: 'gin', label: 'meetings, sorted by start', x: 30, y: 20, w: 900, h: 276 }],
+  nodes: [
+    { id: 'b1', label: '1–3', kind: 'cell', x: 210, y: 70, w: 144 },
+    { id: 'b2', label: '4–7', kind: 'cell', x: 472, y: 132, w: 219 },
+    { id: 'b3', label: '6–8', kind: 'cell', x: 585, y: 194, w: 144 },
+    { id: 'b4', label: '9–10', kind: 'cell', x: 772, y: 256, w: 69 },
+    { id: 'prev', label: 'previous end', sub: '–', kind: 'data', icon: 'clock', x: 300, y: 380, w: 240, appear: 1 },
+    { id: 'naive', label: 'Compare every pair?', sub: 'n² / 2 checks', kind: 'note', x: 700, y: 380, w: 240, hide: 1 },
+    { id: 'rule', label: 'Clash rule', sub: 'start < previous end → false', kind: 'note', x: 700, y: 380, w: 240, appear: 2 },
+  ],
+  steps: [
+    { title: 'The question: can you attend them all?',
+      text: ['Meetings <code>[[9,10],[1,3],[4,7],[6,8]]</code>. One person, no double booking: is there any <b>overlap</b>? Here, yes: <code>[4,7]</code> and <code>[6,8]</code>.',
+        'Comparing every pair finds it, but costs <code>O(n²)</code>.'],
+      focus: ['gin', 'naive'],
+      metrics: [{ label: 'Every pair', value: 'O(n²)', tone: 'bad' }, { label: 'Sort first', value: 'O(n log n)', tone: 'good' }] },
+    { title: 'Sort by start',
+      text: ['<b>Sort by start</b>. If any two meetings overlap, then some meeting overlaps the one right before it in this order, so checking neighbours is enough.',
+        'Start with <code>[1,3]</code>: the previous end is 3.'],
+      focus: ['gin', 'prev'], states: { b1: 'pulse' }, subs: { prev: '3' }, code: 'sort' },
+    { title: '[4,7]: starts at 4 ≥ 3, fine',
+      text: ['<code>[4,7]</code> starts after the last meeting ended at 3. <b>No clash</b>, so move on; the previous end becomes 7.'],
+      focus: ['b1', 'b2', 'prev', 'rule'], states: { b1: 'good', b2: 'good' }, subs: { prev: '7' }, code: 'check' },
+    { title: '[6,8]: starts at 6 < 7, clash',
+      text: ['<code>[6,8]</code> starts at 6, while <code>[4,7]</code> runs until 7. That is a <b>clash</b>: return <code>false</code> right away; <code>[9,10]</code> is never looked at.'],
+      focus: ['b2', 'b3', 'prev', 'rule'], states: { b1: 'good', b2: 'bad', b3: 'bad' },
+      callout: { node: 'prev', text: '6 < 7 → overlap → return false', below: true }, code: ['check', 'clash'] },
+    { title: 'Sort, then one pass',
+      text: ['Sorting is <code>O(n log n)</code>; the scan is <code>O(n)</code> and needs no extra memory. If the scan finishes, return <code>true</code>.'],
+      focus: ['gin'], states: { b1: 'good', b2: 'bad', b3: 'bad' },
+      metrics: [{ label: 'Time', value: 'O(n log n)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'good' }],
+      code: ['sort', 'ok'], takeaway: 'Sorted by start, an overlap anywhere shows up between neighbours. Check adjacent pairs only.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def canAttendMeetings(self, intervals: List[List[int]]) -> bool:
+        intervals.sort()                                     #@sort
+        for i in range(1, len(intervals)):                   #@check
+            if intervals[i][0] < intervals[i - 1][1]:        #@check
+                return False                                 #@clash
+        return True                                          #@ok
+`,
+    ts: `
+function canAttendMeetings(intervals: number[][]): boolean {
+  intervals.sort((a, b) => a[0] - b[0]);                     //@sort
+  for (let i = 1; i < intervals.length; i++)                 //@check
+    if (intervals[i][0] < intervals[i - 1][1])               //@check
+      return false;                                          //@clash
+  return true;                                               //@ok
+}
+`,
+    js: `
+var canAttendMeetings = function (intervals) {
+  intervals.sort((a, b) => a[0] - b[0]);                     //@sort
+  for (let i = 1; i < intervals.length; i++)                 //@check
+    if (intervals[i][0] < intervals[i - 1][1])               //@check
+      return false;                                          //@clash
+  return true;                                               //@ok
+};
+`,
+    java: `
+class Solution {
+    public boolean canAttendMeetings(int[][] intervals) {
+        Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]));   //@sort
+        for (int i = 1; i < intervals.length; i++)                       //@check
+            if (intervals[i][0] < intervals[i - 1][1])                   //@check
+                return false;                                            //@clash
+        return true;                                                     //@ok
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'Meetings [[5,9],[1,5]]. Can one person attend both?',
+      options: ['No: both use minute 5', 'Yes: one ends exactly when the other starts', 'Only if they are given in sorted order', 'No: [5,9] comes first in the input'],
+      answer: 1, why: 'After sorting, 5 < 5 is false, so there is no clash. Ending at 5 and starting at 5 is back-to-back, not overlapping.' },
+    { q: 'Sorted meetings [1,10], [2,3], [4,5]. Checking neighbours, which pair reports the clash?',
+      options: ['[2,3] and [4,5]', 'None: they never clash', '[1,10] and [4,5] only', '[1,10] and [2,3]'],
+      answer: 3, why: 'The first adjacent check already fails: 2 < 10. A long meeting always clashes with its next neighbour if it clashes with anything later.' },
+  ],
+  readMore: [{ title: 'Meeting Rooms (Premium)', url: 'https://leetcode.com/problems/meeting-rooms/' }],
+});
