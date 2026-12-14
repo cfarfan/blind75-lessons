@@ -315,4 +315,106 @@ class Solution {
   readMore: [{ title: 'Missing Number', url: 'https://leetcode.com/problems/missing-number/' }],
 });
 
+const rAppear = i => (i === 0 ? 1 : i < 3 ? 2 : 3);
+window.LESSONS.push({
+  id: 'reverse-bits',
+  step: 10,
+  title: 'Reverse Bits: pop from n\'s end, push onto res\'s end',
+  summary: 'Mirror the bits of a 32-bit number. Take n\'s last bit, append it to res, shift, and repeat 32 times.',
+  height: 470,
+  nodes: [
+    { id: 'ln', label: 'n', sub: '= 45', kind: 'note', x: 120, y: 110, w: 150 },
+    ...bits('a', 45, 110),
+    { id: 'lr', label: 'res', sub: '= 0', kind: 'note', x: 120, y: 340, w: 150, appear: 1 },
+    ...bits('r', 180, 340).map((c, i) => ({ ...c, appear: rAppear(i) })),
+    { id: 'rule', label: 'each turn', sub: 'res = (res << 1) | (n & 1); n >>= 1', kind: 'note', x: 500, y: 430, w: 380, appear: 1 },
+  ],
+  edges: [
+    { id: 'm0', from: 'a7', to: 'r0', appear: 1, hide: 2 },
+    { id: 'm1', from: 'a6', to: 'r1', appear: 2, hide: 3 },
+    { id: 'm2', from: 'a5', to: 'r2', appear: 2, hide: 3 },
+    ...[3, 4, 5, 6, 7].map(i => ({ id: 'm' + i, from: 'a' + (7 - i), to: 'r' + i, appear: 3, hide: 4 })),
+  ],
+  steps: [
+    { title: 'The question: mirror the bits',
+      text: ['Reverse the bits of a 32-bit unsigned number: bit 0 swaps with bit 31, bit 1 with bit 30, and so on. To keep it readable we draw only 8 bits: <code>45 = 00101101</code> must become <code>10110100</code>.',
+        'You could build a string and reverse it, but <b>shifts</b> do it with no extra memory.'],
+      focus: [...row('a'), 'ln'],
+      metrics: [{ label: 'Bits', value: '32 (8 drawn)' }, { label: 'Loop turns', value: '32', tone: 'info' }] },
+    { title: 'Take n\'s last bit, append it to res',
+      text: ['<code>n & 1</code> reads the last bit of <code>n</code>: here 1. <code>res << 1</code> makes room at the end of <code>res</code>, and <code>|</code> drops the bit in.',
+        'That first bit will be pushed left on every later turn, so it ends up at the <b>front</b>.'],
+      focus: ['a7', 'r0', 'm0', 'lr', 'rule'], states: { a7: 'pulse', r0: 'good' }, subs: { lr: '= 1' },
+      flows: [{ edge: 'm0', label: 'n & 1', tone: 'info' }], code: ['init', 'loop', 'take'] },
+    { title: 'Shift n right, repeat',
+      text: ['<code>n >>= 1</code> drops the bit you just used, so the next one is now last. Two more turns read 0, then 1: <code>res</code> grows to <code>101</code>.',
+        'Bits leave <code>n</code> from the right and enter <code>res</code> from the right: a <b>stack</b> of bits, so the order flips.'],
+      focus: ['a6', 'a5', 'r1', 'r2', 'm1', 'm2', 'lr', 'rule'], states: { a6: 'pulse', a5: 'pulse', r1: 'good', r2: 'good' }, subs: { lr: '= 101' },
+      flows: [{ edge: 'm1', tone: 'info' }, { edge: 'm2', tone: 'info', delay: 0.8 }], code: ['shift', 'take'] },
+    { title: 'After all turns, the mirror is done',
+      text: ['Five more turns read <code>1, 0, 1, 0, 0</code>: the rest of <code>n</code>, right to left. Now <code>res = 10110100 = 180</code>, the mirror of <code>00101101</code>.',
+        'With all 32 bits, the loop must run exactly <b>32 times</b>, even when <code>n</code> becomes 0 early: the shifts move the bits into place.'],
+      focus: [...row('r'), ...[3, 4, 5, 6, 7].map(i => 'm' + i), 'lr'], states: Object.fromEntries(row('r').map(k => [k, 'good'])), subs: { lr: '= 180' },
+      flows: [3, 4, 5, 6, 7].map((i, k) => ({ edge: 'm' + i, tone: 'info', delay: k * 0.3 })), code: ['loop', 'ret'] },
+    { title: '32 turns, no extra memory',
+      text: ['Time is O(32) = O(1) and memory is O(1). In Java and JavaScript use the unsigned shift <code>>>></code> so the sign bit does not copy itself in.',
+        'Pattern: <b>read with n & 1, write with res << 1 | bit</b>. It reverses digits the same way: <code>res * 10 + n % 10</code>.'],
+      states: Object.fromEntries(row('r').map(k => [k, 'good'])),
+      metrics: [{ label: 'Time', value: 'O(1) (32 turns)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'info' }],
+      code: ['init', 'loop', 'take', 'shift', 'ret'], takeaway: 'Pop the low bit of n, push it onto the low end of res: the order reverses itself.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def reverseBits(self, n: int) -> int:
+        res = 0                            #@init
+        for _ in range(32):                #@loop
+            res = (res << 1) | (n & 1)     #@take
+            n >>= 1                        #@shift
+        return res                         #@ret
+`,
+    ts: `
+function reverseBits(n: number): number {
+  let res = 0;                        //@init
+  for (let i = 0; i < 32; i++) {      //@loop
+    res = (res << 1) | (n & 1);       //@take
+    n >>>= 1;                         //@shift
+  }
+  return res >>> 0;                   //@ret
+}
+`,
+    js: `
+var reverseBits = function (n) {
+  let res = 0;                        //@init
+  for (let i = 0; i < 32; i++) {      //@loop
+    res = (res << 1) | (n & 1);       //@take
+    n >>>= 1;                         //@shift
+  }
+  return res >>> 0;                   //@ret
+};
+`,
+    java: `
+public class Solution {
+    public int reverseBits(int n) {
+        int res = 0;                        //@init
+        for (int i = 0; i < 32; i++) {      //@loop
+            res = (res << 1) | (n & 1);     //@take
+            n >>>= 1;                       //@shift
+        }
+        return res;                         //@ret
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'Reverse the 4-bit number 0011 with the same loop (4 turns). What is res?',
+      options: ['0011', '1001', '1100', '0110'],
+      answer: 2, why: 'The turns read 1, 1, 0, 0 from the right of n and append each to res: 1, 11, 110, 1100. The low bits of n become the high bits of res.' },
+    { q: 'n becomes 0 after 6 turns. Why not stop the loop there?',
+      options: ['The remaining turns still shift res left, moving its bits to their mirrored positions', 'It would be fine to stop; the answer is the same', 'n can become non-zero again', 'Python needs 32 turns to avoid overflow'],
+      answer: 0, why: 'Each turn also shifts res left. Stop early and res\'s bits sit too far right, as if the number had only 6 bits instead of 32.' },
+  ],
+  readMore: [{ title: 'Reverse Bits', url: 'https://leetcode.com/problems/reverse-bits/' }],
+});
+
 })();
