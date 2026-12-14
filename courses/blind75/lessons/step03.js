@@ -118,3 +118,172 @@ class Solution {
   ],
   readMore: [{ title: 'Find Minimum in Rotated Sorted Array', url: 'https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/' }],
 });
+
+window.LESSONS.push({
+  id: 'search-in-rotated-sorted-array',
+  step: 3,
+  title: 'Search in Rotated Sorted Array: one half is always sorted',
+  summary: 'Find a target in a rotated sorted array in O(log n): at every middle, one half is sorted, and a range check on that half tells you which side to keep.',
+  height: 420,
+  groups: [{ id: 'arr', label: 'nums', x: 136, y: 50, w: 688, h: 120 }],
+  nodes: [
+    { id: 'c0', label: '6', tag: '0', kind: 'cell', x: 186, y: 115, w: 60 },
+    { id: 'c1', label: '7', tag: '1', kind: 'cell', x: 270, y: 115, w: 60 },
+    { id: 'c2', label: '8', tag: '2', kind: 'cell', x: 354, y: 115, w: 60 },
+    { id: 'c3', label: '1', tag: '3', kind: 'cell', x: 438, y: 115, w: 60 },
+    { id: 'c4', label: '2', tag: '4', kind: 'cell', x: 522, y: 115, w: 60 },
+    { id: 'c5', label: '3', tag: '5', kind: 'cell', x: 606, y: 115, w: 60 },
+    { id: 'c6', label: '4', tag: '6', kind: 'cell', x: 690, y: 115, w: 60 },
+    { id: 'c7', label: '5', tag: '7', kind: 'cell', x: 774, y: 115, w: 60 },
+    { id: 'tgt', label: 'target', sub: '8', kind: 'note', x: 160, y: 320, w: 140 },
+    { id: 'ptr', label: 'pointers', sub: 'l = 0, r = 7', kind: 'note', x: 420, y: 320, w: 230 },
+    { id: 'scan', label: 'Linear scan', sub: 'check all 8 values one by one', kind: 'note', x: 750, y: 320, w: 220, hide: 1 },
+    { id: 'ans', label: 'answer', sub: 'index 2', kind: 'metric', icon: 'check', x: 750, y: 320, w: 180, appear: 4 },
+  ],
+  edges: [],
+  steps: [
+    { title: 'Find 8 in a rotated array',
+      text: ['<code>nums = [6, 7, 8, 1, 2, 3, 4, 5]</code> is a sorted array that was rotated. Return the index of <code>target = 8</code>, or -1 if it is missing.',
+        'A scan is O(n). Plain binary search fails because the order breaks at the <b>rotation point</b>. You need O(log n) anyway.'],
+      focus: ['c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'tgt', 'scan'],
+      metrics: [{ label: 'Scan, n = 10⁶', value: '1,000,000 looks', tone: 'bad' }, { label: 'Goal', value: 'O(log n)', tone: 'good' }] },
+    { title: 'At the middle, find the sorted half',
+      text: ['<code>l = 0</code>, <code>r = 7</code>, <code>m = 3</code>: value 1, not 8.',
+        'Is the left half sorted? <code>nums[l] = 6</code> > 1, so no: the break is on the left. Then the <b>right half</b> <code>1..5</code> must be sorted.'],
+      focus: ['c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'tgt', 'ptr'], states: { c3: 'pulse', c0: 'warn' },
+      subs: { ptr: 'l = 0, r = 7 → m = 3' }, callout: { node: 'c3', text: '6 > 1 → right half 1..5 is sorted', below: true },
+      code: ['init', 'loop', 'mid', 'check', 'lsorted', 'rsorted'] },
+    { title: 'Is 8 inside the sorted half?',
+      text: ['A sorted half is easy to test: 8 would have to lie between 1 and 5. It does not, so the <b>range check</b> rules out the whole right side.',
+        'Keep the other half: <code>r = m - 1 = 2</code>.'],
+      focus: ['c0', 'c1', 'c2', 'tgt', 'ptr'], states: { c3: 'bad', c7: 'bad' },
+      subs: { ptr: 'l = 0, r = 2' }, callout: { node: 'c3', text: '8 not in (1, 5] → r = 2', below: true },
+      code: ['rin', 'rout'] },
+    { title: 'Same move: now the left half is sorted',
+      text: ['<code>m = 1</code>: value 7. <code>nums[l] = 6</code> ≤ 7, so the <b>left half</b> <code>6..7</code> is sorted.',
+        '8 is not between 6 and 7, so drop it: <code>l = m + 1 = 2</code>.'],
+      focus: ['c0', 'c1', 'c2', 'tgt', 'ptr'], states: { c1: 'pulse', c0: 'warn' },
+      subs: { ptr: 'l = 0, r = 2 → m = 1' }, callout: { node: 'c1', text: '8 not in [6, 7) → l = 2', below: true },
+      code: ['mid', 'lsorted', 'lin', 'lout'] },
+    { title: 'Found it',
+      text: ['<code>l = r = 2</code>, so <code>m = 2</code>: value 8, the target. <b>Return</b> index 2.',
+        'If the range had become empty (<code>l > r</code>), the answer would be -1.'],
+      focus: ['c2', 'tgt', 'ptr', 'ans'], states: { c2: 'good', ans: 'good' },
+      subs: { ptr: 'l = r = m = 2' }, callout: { node: 'c2', text: 'nums[2] == 8', below: true },
+      code: ['mid', 'check', 'hit'] },
+    { title: 'Still halving, still O(log n)',
+      text: ['Three looks for 8 values: each look kept one half. Time is O(log n), memory O(1).',
+        'The rotation never hurts, because cutting a rotated array in two always leaves at least one <b>sorted half</b>, and that half can be range-checked.'],
+      states: { c2: 'good', ans: 'good' },
+      metrics: [{ label: 'Time', value: 'O(log n)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'good' }],
+      code: ['lsorted', 'rsorted'], takeaway: 'Find the sorted half, test whether the target fits in it, and keep that half or the other one.' },
+  ],
+  code: {
+    py: `
+class Solution:
+    def search(self, nums: List[int], target: int) -> int:
+        l, r = 0, len(nums) - 1                  #@init
+        while l <= r:                            #@loop
+            m = (l + r) // 2                     #@mid
+            if nums[m] == target:                #@check
+                return m                         #@hit
+            if nums[l] <= nums[m]:               #@lsorted
+                if nums[l] <= target < nums[m]:  #@lin
+                    r = m - 1
+                else:
+                    l = m + 1                    #@lout
+            else:                                #@rsorted
+                if nums[m] < target <= nums[r]:  #@rin
+                    l = m + 1
+                else:
+                    r = m - 1                    #@rout
+        return -1
+`,
+    ts: `
+function search(nums: number[], target: number): number {
+  let l = 0, r = nums.length - 1;                    //@init
+  while (l <= r) {                                   //@loop
+    const m = (l + r) >> 1;                          //@mid
+    if (nums[m] === target) {                        //@check
+      return m;                                      //@hit
+    }
+    if (nums[l] <= nums[m]) {                        //@lsorted
+      if (nums[l] <= target && target < nums[m]) {  //@lin
+        r = m - 1;
+      } else {
+        l = m + 1;                                   //@lout
+      }
+    } else {                                         //@rsorted
+      if (nums[m] < target && target <= nums[r]) {   //@rin
+        l = m + 1;
+      } else {
+        r = m - 1;                                   //@rout
+      }
+    }
+  }
+  return -1;
+}
+`,
+    js: `
+var search = function (nums, target) {
+  let l = 0, r = nums.length - 1;                    //@init
+  while (l <= r) {                                   //@loop
+    const m = (l + r) >> 1;                          //@mid
+    if (nums[m] === target) {                        //@check
+      return m;                                      //@hit
+    }
+    if (nums[l] <= nums[m]) {                        //@lsorted
+      if (nums[l] <= target && target < nums[m]) {  //@lin
+        r = m - 1;
+      } else {
+        l = m + 1;                                   //@lout
+      }
+    } else {                                         //@rsorted
+      if (nums[m] < target && target <= nums[r]) {   //@rin
+        l = m + 1;
+      } else {
+        r = m - 1;                                   //@rout
+      }
+    }
+  }
+  return -1;
+};
+`,
+    java: `
+class Solution {
+    public int search(int[] nums, int target) {
+        int l = 0, r = nums.length - 1;                   //@init
+        while (l <= r) {                                  //@loop
+            int m = (l + r) / 2;                          //@mid
+            if (nums[m] == target) {                      //@check
+                return m;                                 //@hit
+            }
+            if (nums[l] <= nums[m]) {                     //@lsorted
+                if (nums[l] <= target && target < nums[m]) {  //@lin
+                    r = m - 1;
+                } else {
+                    l = m + 1;                            //@lout
+                }
+            } else {                                      //@rsorted
+                if (nums[m] < target && target <= nums[r]) {  //@rin
+                    l = m + 1;
+                } else {
+                    r = m - 1;                            //@rout
+                }
+            }
+        }
+        return -1;
+    }
+}
+`,
+  },
+  quiz: [
+    { q: 'nums = [7, 9, 1, 3, 5], target = 9. With l = 0, r = 4, m = 2 (value 1), what is the next move?',
+      options: ['The left half is sorted, so search it', 'The right half 1..5 is sorted and 9 is not in it, so r = 1', 'The right half is sorted and 9 is in it, so l = 3', 'Neither half is sorted, so scan'],
+      answer: 1, why: 'nums[l] = 7 > 1, so the right half is the sorted one. 9 is outside 1..5, so the target can only be on the left.' },
+    { q: 'nums = [3, 1], target = 1. First l = m = 0. Why is the test nums[l] <= nums[m] and not nums[l] < nums[m]?',
+      options: ['It makes no difference here', 'With <, the loop would never end', 'With <, the code would treat [3] as unsorted, wrongly rule out 1 on the right and return -1', 'With <=, index 1 would be skipped'],
+      answer: 2, why: 'When l == m the left half is one value, which is sorted. Using < sends it to the else branch, whose range check (3, 1] is empty, so 1 is never found.' },
+  ],
+  readMore: [{ title: 'Search in Rotated Sorted Array', url: 'https://leetcode.com/problems/search-in-rotated-sorted-array/' }],
+});
