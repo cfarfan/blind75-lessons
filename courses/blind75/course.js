@@ -9,8 +9,6 @@ window.COURSE = {
   id: 'blind75',
   stepFiles: 13,                                  // lessons/step00.js .. step12.js
   translations: [],                               // folders in i18n/; other languages fall back to English text
-  // landing page
-  badge: 'B75',                                   // the word on the block in the hero picture
-  art: [['list', 'art.input'], ['bulb', 'art.pattern'], ['code', 'art.code'], ['check', 'art.answer']], // [icon, label key]
+  color: '#7cc8ff',                               // the course's color: course home stripe, sidebar mark, its card on the hub
   stepIcons: ['table', 'split', 'filter', 'search', 'queue', 'layers', 'network', 'key', 'route', 'clock', 'chip', 'steps', 'memory'],
 };
