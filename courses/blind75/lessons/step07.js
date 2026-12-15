@@ -804,10 +804,10 @@ class WordDictionary {
 `,
   },
   quiz: [
-    { q: 'Same trie (bed, mad, may). What does <code>search("m..")</code> return, and which end node does it reach first?',
+    { q: 'Same trie (bed, mad, may). What does search("m..") return, and which end node does it reach first?',
       options: ['true, at d of "mad"', 'false: two dots in a row are not allowed', 'true, at d of "bed"', 'false: "m.." matches two words'],
       answer: 0, why: 'm is fixed, then each dot tries the children in turn: a, then d (end flag set). The first success returns true at once.' },
-    { q: 'Same trie. Why does <code>search("ma")</code> return false?',
+    { q: 'Same trie. Why does search("ma") return false?',
       options: ['m has no child a', 'The search needs a dot', 'The walk reaches a, but a has no end flag', 'Searches must be three letters long'],
       answer: 2, why: 'Running out of letters only counts if a word ends at that node. "ma" is a prefix here, not a stored word.' },
   ],
