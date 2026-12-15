@@ -1236,7 +1236,7 @@ class MedianFinder {
     { q: 'After adding 1, 9, 4 the heaps are low = {1, 4} and high = {9}. You add 6. Where does each number end up?',
       options: ['low = {1, 4}, high = {6, 9}', 'low = {1, 4, 6}, high = {9}', 'low = {1}, high = {4, 6, 9}', 'low = {4, 6}, high = {1, 9}'],
       answer: 0, why: '6 enters low, low\'s max (6) moves up, and the sizes are 2 and 2, so nothing comes back. Median = (4 + 6) / 2 = 5.' },
-    { q: 'Why must <code>low</code> be a max-heap and not a min-heap?',
+    { q: 'Why must low be a max-heap and not a min-heap?',
       options: ['Max-heaps are faster to build', 'So the smallest number is easy to remove', 'Python only has max-heaps', 'The middle of the smaller half is its largest value, so you need its max on top'],
       answer: 3, why: 'The median sits where the two halves meet: the biggest of the small half and the smallest of the big half. Each heap keeps exactly that value on top.' },
   ],
