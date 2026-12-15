@@ -63,7 +63,7 @@ window.ROADMAP = {
    "title": "Two Pointers & Stack",
    "phase": "Arrays & strings",
    "intro": [
-    "Two indexes walking toward each other (or one chasing the other) check pairs without trying every pair. It works when the data is **sorted** or **symmetric**, so each move safely rules out a whole group of candidates.",
+    "Two indexes walking toward each other (or one chasing the other) check pairs without trying every pair. It works when each move can safely rule out a whole group of candidates: the data is **sorted** or **symmetric**, or, as in Container With Most Water, the shorter wall caps every pair it is part of.",
     "A **stack** remembers what is still open, last in first out: the natural shape for brackets and nesting.",
     "• Sorted array + \"find a pair\" → two pointers from both ends.",
     "• Matching open/close pairs → stack."
