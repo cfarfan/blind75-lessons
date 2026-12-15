@@ -211,7 +211,7 @@ class Solution {
       answer: 1, why: '10 >> 1 = 5, and the dropped bit (10 & 1) is 0. So dp[10] = dp[5] + 0 = 2: doubling a number never adds a 1 bit.' },
     { q: 'Why can the loop fill dp left to right?',
       options: ['Because dp[i] only depends on dp[i − 1]', 'Because bit counts never decrease', 'Because i >> 1 is always smaller than i, so that entry is already filled', 'Because n is at most 32'],
-      answer: 2, why: 'For i ≥ 1, i >> 1 < i. A recurrence that only reads smaller indices can be filled in increasing order.' },
+      answer: 2, why: 'For i ≥ 1, i >> 1 < i. A recurrence that only reads smaller indexes can be filled in increasing order.' },
   ],
   readMore: [{ title: 'Counting Bits', url: 'https://leetcode.com/problems/counting-bits/' }],
 });
@@ -221,7 +221,7 @@ window.LESSONS.push({
   id: 'missing-number',
   step: 10,
   title: 'Missing Number: XOR makes every pair cancel',
-  summary: 'One number from 0 to n is missing. XOR all indices and all values together: every pair cancels and only the missing one is left.',
+  summary: 'One number from 0 to n is missing. XOR all indexes and all values together: every pair cancels and only the missing one is left.',
   height: 480,
   groups: [
     { id: 'gi', label: 'every number 0..n', x: 190, y: 60, w: 480, h: 100 },

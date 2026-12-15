@@ -716,7 +716,7 @@ window.LESSONS.push({
       text: ['Each node is created once, and the map turns "where is the root in inorder?" into <b>one lookup</b>. Time O(n); the map and the call stack take O(n) space.'],
       states: { t6: 'good', t2: 'good', t8: 'good', t1: 'good', t4: 'good' },
       metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(n)', tone: 'info' }],
-      code: ['map', 'base', 'root', 'split', 'rec'], takeaway: 'Preorder gives the next root; its inorder position splits left from right. Map values to indices first.' },
+      code: ['map', 'base', 'root', 'split', 'rec'], takeaway: 'Preorder gives the next root; its inorder position splits left from right. Map values to indexes first.' },
   ],
   code: {
     py: `

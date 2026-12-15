@@ -274,7 +274,7 @@ window.LESSONS.push({
   ],
   steps: [
     { title: 'The question: which two add up to 12?',
-      text: ['You get <code>nums = [7, 2, 9, 5, 1]</code> and <code>target = 12</code>. Return the two indices whose values sum to 12. Exactly one pair works.',
+      text: ['You get <code>nums = [7, 2, 9, 5, 1]</code> and <code>target = 12</code>. Return the two indexes whose values sum to 12. Exactly one pair works.',
         'Trying every pair is <b>O(n²)</b>: 10 sums here, about 5 billion for 100,000 numbers.'],
       focus: ['c0', 'c1', 'c2', 'c3', 'c4', 'tgt', 'pairs'],
       metrics: [{ label: 'Pairs, n = 5', value: '10' }, { label: 'Pairs, n = 100,000', value: '≈ 5 × 10⁹', tone: 'bad' }] },
@@ -362,7 +362,7 @@ class Solution {
       answer: 1, why: 'At 1 (index 2) the partner 8 is not stored yet; at 8 (index 3) the partner 1 is. You return before storing 8, so the map holds 4, 6 and 1.' },
     { q: 'nums = [6, 3], target = 12. Why must you check the map before storing 6?',
       options: ['Otherwise 6 would find itself and return [0, 0]', 'Storing first is slower', 'Maps cannot hold the value 6', 'It makes no difference'],
-      answer: 0, why: 'Each index may be used once. Checking first means the map only holds earlier indices, never the current one.' },
+      answer: 0, why: 'Each index may be used once. Checking first means the map only holds earlier indexes, never the current one.' },
   ],
   readMore: [{ title: 'Two Sum', url: 'https://leetcode.com/problems/two-sum/' }],
 });
