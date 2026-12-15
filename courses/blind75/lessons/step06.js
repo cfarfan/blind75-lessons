@@ -861,7 +861,7 @@ window.LESSONS.push({
       callout: { node: 'best', text: 'root: 5 - 4 + 13 = 14 < 16', below: true }, code: ['path', 'ret'] },
     { title: 'One pass, two roles per node',
       text: ['Each node is visited once with O(1) work, so time is O(n). The stack is the tree height.',
-        'Start <code>best</code> at minus infinity, not 0: a tree of only negative values still has a best path, its largest single node.'],
+        'Start <code>best</code> at <b>minus infinity</b>, not 0: a tree of only negative values still has a best path, its largest single node.'],
       states: { n6: 'good', n7: 'good', n3: 'good', best: 'good' },
       metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(h)', tone: 'info' }],
       code: ['init', 'base', 'clamp', 'path', 'up', 'ret'], takeaway: 'Return to the parent what it can extend (one branch); record at the node what it can complete (both).' },
