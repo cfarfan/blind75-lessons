@@ -353,7 +353,7 @@ window.LESSONS.push({
         'This is <b>Two Sum on a sorted array</b>, run once per number.'],
       states: { res: 'good' },
       metrics: [{ label: 'Time', value: 'O(n²)', tone: 'good' }, { label: 'Space', value: 'O(1) extra', tone: 'good' }],
-      code: ['sort', 'end'], takeaway: 'k-sum → sort, fix k−2 numbers, two pointers for the last pair; skip equal neighbours.' },
+      code: ['sort', 'end'], takeaway: 'k-sum → sort, fix k−2 numbers, two pointers for the last pair; skip equal neighbors.' },
   ],
   code: {
     py: `
