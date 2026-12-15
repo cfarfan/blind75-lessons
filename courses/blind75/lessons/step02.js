@@ -51,7 +51,7 @@ window.LESSONS.push({
       subs: { low: '1', gain: '7 − 1 = 6', best: '6' }, code: ['sell', 'end'] },
     { title: 'One pass, two numbers',
       text: ['Each day costs O(1): one <code>min</code>, one <code>max</code>. Time O(n), memory O(1).',
-        'It is a window whose left edge jumps to each <b>new minimum</b>: the same "carry the best so far" idea behind Kadane\'s maximum subarray.'],
+        'It is a window whose left edge jumps to each <b>new minimum</b>: the same "carry the best so far" idea behind Kadane\'s algorithm for Maximum Subarray, coming in step 11.'],
       states: { best: 'good' },
       metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'good' }],
       code: ['loop'], takeaway: 'Best pair with i < j → carry the best left side so far while you walk j.' },
