@@ -12,7 +12,8 @@ window.ROADMAP = {
     "Most interview problems start with one question: have I seen this value before? A **hash map** or **hash set** answers it in O(1), which turns many O(n²) double loops into a single pass.",
     "• Reach for a set when you only need \"seen or not\", a map when you need where or how many.",
     "• Counting characters or values in a map is the trick behind anagrams, top-k and grouping.",
-    "• Sorting first is the other classic move: O(n log n), but often simpler."
+    "• Sorting first is the other classic move: O(n log n), but often simpler.",
+    "• The Python solutions rely on LeetCode's automatic imports (`List`, `deque`, `heapq`…); add them to run the code elsewhere."
    ],
    "links": [
     {
