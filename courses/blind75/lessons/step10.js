@@ -255,7 +255,7 @@ window.LESSONS.push({
       callout: { node: 'n2', text: '5 ^ 5 = 0', below: true }, code: ['loop', 'xor'] },
     { title: 'Only the missing number is left',
       text: ['<code>2</code> appears in the range but not in <code>nums</code>, so it is XORed only once. Nothing cancels it: <b>res = 2</b>.',
-        'You never needed to know where the gap was; the cancelling found it.'],
+        'You never needed to know where the gap was; the canceling found it.'],
       focus: ['i2', 'left', 'res'], states: { i2: 'warn', res: 'good' }, subs: { res: '= 2' },
       flows: [{ edge: 'left', label: '2', tone: 'good' }], code: 'ret' },
     { title: 'One pass, one variable',
