@@ -64,7 +64,7 @@ window.LESSONS.push({
       flows: [{ edge: 'r-c8', label: '8 goes left', reverse: true, tone: 'good' }, { edge: 'r-c3', label: '3 goes right', reverse: true, tone: 'good', delay: 0.6 }],
       code: ['swap', 'ret'] },
     { title: 'One visit per node',
-      text: ['Each node is called once and does O(1) work: two calls, one swap. The call stack is as deep as the tree is tall: <code>h</code>, which is <code>log n</code> when balanced and <code>n</code> for a chain.'],
+      text: ['Each node is called once and does O(1) work: two calls, one swap. The <b>call stack</b> is as deep as the tree is tall: <code>h</code>, which is <code>log n</code> when balanced and <code>n</code> for a chain.'],
       states: { r: 'good', c8: 'good', c3: 'good', c9: 'good', c7: 'good', c4: 'good', c1: 'good' },
       metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(h)', tone: 'info' }],
       code: ['base', 'rec', 'swap', 'ret'], takeaway: 'Tree DFS: solve both children, combine at the node, return it to the parent.' },
