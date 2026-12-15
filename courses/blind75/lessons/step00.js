@@ -807,7 +807,7 @@ window.LESSONS.push({
     { id: 'a2', label: '24', tag: '2', kind: 'cell', x: 530, y: 490, w: 60, appear: 3 },
     { id: 'a3', label: '6', tag: '3', kind: 'cell', x: 630, y: 490, w: 60, appear: 3 },
     { id: 'naive', label: 'Trap', sub: 'total ÷ nums[i] is banned, and fails on a 0', kind: 'note', x: 840, y: 230, w: 200, hide: 1 },
-    { id: 'pre', label: 'pre', sub: '1 → 2 → 6 → 24', kind: 'note', x: 840, y: 100, w: 180, appear: 1 },
+    { id: 'pre', label: 'pre', sub: '1 → 2 → 6 → 6 → 24', kind: 'note', x: 840, y: 100, w: 180, appear: 1 },
     { id: 'suf', label: 'suf', sub: '1 → 4 → 4 → 12 → 24', kind: 'note', x: 840, y: 360, w: 180, appear: 2 },
   ],
   edges: [
