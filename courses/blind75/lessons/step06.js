@@ -299,7 +299,7 @@ window.LESSONS.push({
       flows: [{ edge: 'p42', label: 'false', reverse: true, tone: 'bad' }, { edge: 'q42', label: 'false', reverse: true, tone: 'bad' }, { edge: 'out', tone: 'bad', delay: 1.2 }],
       code: ['rec'] },
     { title: 'At most one visit per pair',
-      text: ['Each pair of nodes is checked once, and the walk stops at the first difference. Time is O(n) for trees of n nodes; the call stack is the height <code>h</code>.'],
+      text: ['Each pair of nodes is checked once, and the walk stops at the <b>first difference</b>. Time is O(n) for trees of n nodes; the call stack is the height <code>h</code>.'],
       states: { ans: 'bad' },
       metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(h)', tone: 'info' }],
       code: ['both', 'diff', 'rec'], takeaway: 'Two trees at once: recurse on pairs; both empty is true, one empty or unequal values is false.' },
