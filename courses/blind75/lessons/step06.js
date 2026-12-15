@@ -420,7 +420,7 @@ window.LESSONS.push({
       text: ['The outer walk visits up to <code>n</code> nodes of <code>root</code>; each Same Tree check costs up to <code>m</code>, the size of <code>subRoot</code>. Most checks stop at the first pair.',
         'The call stack holds <b>one walk plus one check</b>, so space is the height.'],
       states: { b4: 'good', b1: 'good', b2: 'good', ans: 'good' },
-      metrics: [{ label: 'Time', value: 'O(n · m)', tone: 'warn' }, { label: 'Space', value: 'O(h)', tone: 'info' }],
+      metrics: [{ label: 'Time', value: 'O(n × m)', tone: 'warn' }, { label: 'Space', value: 'O(h)', tone: 'info' }],
       code: ['base', 'check', 'rec', 'same'], takeaway: 'A matching value is only a candidate: confirm it with a full Same Tree check, else keep walking.' },
   ],
   code: {

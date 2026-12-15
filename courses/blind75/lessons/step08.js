@@ -63,7 +63,7 @@ window.LESSONS.push({
     { title: 'Each cell is touched a constant number of times',
       text: ['The scan visits every cell once, and each land cell is sunk once and checked by at most 4 neighbors. Time is O(rows × cols).',
         'The DFS call stack can be as deep as the biggest island: O(rows × cols) in the worst case. A <b>BFS queue</b> works the same way.'],
-      metrics: [{ label: 'Time', value: 'O(m·n)', tone: 'good' }, { label: 'Space', value: 'O(m·n)', tone: 'info' }],
+      metrics: [{ label: 'Time', value: 'O(m × n)', tone: 'good' }, { label: 'Space', value: 'O(m × n)', tone: 'info' }],
       code: ['loop', 'sink'], takeaway: 'Count a group once, then erase it with DFS so you never count it again.' },
   ],
   code: {
@@ -338,9 +338,9 @@ window.LESSONS.push({
   steps: [
     { title: 'The question: where can rain reach both oceans?',
       text: ['Each cell holds a height. Water flows to a neighbor that is <b>lower or equal</b>. The Pacific touches the top and left edges (P), the Atlantic the bottom and right (A). Which cells can drain into both?',
-        'Pouring water from every cell repeats a whole search per cell: O((m·n)²).'],
+        'Pouring water from every cell repeats a whole search per cell: O((m × n)²).'],
       focus: ['a0', 'a1', 'a2', 'b0', 'b1', 'b2', 'c0', 'c1', 'c2'],
-      metrics: [{ label: 'Search per cell', value: 'O((m·n)²)', tone: 'bad' }] },
+      metrics: [{ label: 'Search per cell', value: 'O((m × n)²)', tone: 'bad' }] },
     { title: 'Reverse it: climb up from the Pacific',
       text: ['Turn the flow around. Start at every P cell and walk to neighbors that are <b>higher or equal</b>: if water can run down that path, you can climb up it.',
         '<code>1 → 5</code>, <code>2 → 6</code>, <code>3 → 4</code> climb. <code>2 → 1</code> on the bottom row goes down, so it stops.'],
@@ -362,9 +362,9 @@ window.LESSONS.push({
       states: { a2: 'good', b0: 'good', b1: 'good', b2: 'good', c0: 'good', res: 'good' },
       subs: { res: '(0,2) (1,0) (1,1) (1,2) (2,0)' }, metrics: [{ label: 'Answer', value: '5 cells', tone: 'good' }], code: ['both'] },
     { title: 'Two floods, each cell visited at most twice',
-      text: ['Each search marks a cell once, so the two searches together touch every cell at most twice. Time is O(m·n), and the two visited grids take O(m·n) space.',
+      text: ['Each search marks a cell once, so the two searches together touch every cell at most twice. Time is O(m × n), and the two visited grids take O(m × n) space.',
         'Asking "who can reach X?" is often easier backwards: start a <b>multi-source search</b> from X.'],
-      metrics: [{ label: 'Time', value: 'O(m·n)', tone: 'good' }, { label: 'Space', value: 'O(m·n)', tone: 'info' }],
+      metrics: [{ label: 'Time', value: 'O(m × n)', tone: 'good' }, { label: 'Space', value: 'O(m × n)', tone: 'info' }],
       code: ['pac', 'atl'], takeaway: 'Many sources, one target? Search backwards from the target, once.' },
   ],
   code: {
@@ -479,7 +479,7 @@ class Solution {
       answer: 0, why: 'In a 2 × 2 grid the two 1s each touch a P edge and an A edge, and the 5s can drain down into either 1. Every cell reaches both oceans.' },
     { q: 'Why climb up from the oceans instead of letting water run down from each cell?',
       options: ['Climbing up visits fewer neighbors per cell', 'Two searches cover every cell, instead of one search per cell', 'Water running down can loop forever', 'Otherwise the heights must be sorted first'],
-      answer: 1, why: 'There are only two targets but m·n starting cells. Searching backwards from the two targets shares all the work: O(m·n) in total.' },
+      answer: 1, why: 'There are only two targets but m × n starting cells. Searching backwards from the two targets shares all the work: O(m × n) in total.' },
   ],
   readMore: [{ title: 'Pacific Atlantic Water Flow', url: 'https://leetcode.com/problems/pacific-atlantic-water-flow/' }],
 });
@@ -692,7 +692,7 @@ window.LESSONS.push({
     { title: 'A few parent hops per edge',
       text: ['Each edge costs two <code>find</code> calls. <b>Path halving</b> (pointing a node at its grandparent while climbing) keeps the trees flat, so a find costs O(log V) amortized, and nearly O(1) if you also link the smaller tree under the bigger one.',
         'Space is the parent array: O(V).'],
-      metrics: [{ label: 'Time', value: 'O(V + E·log V)', tone: 'good' }, { label: 'Space', value: 'O(V)', tone: 'info' }],
+      metrics: [{ label: 'Time', value: 'O(V + E log V)', tone: 'good' }, { label: 'Space', value: 'O(V)', tone: 'info' }],
       code: ['find'], takeaway: 'Counting groups as edges arrive: union-find, count − 1 on every real merge.' },
   ],
   code: {
@@ -852,9 +852,9 @@ window.LESSONS.push({
       subs: { v3: 'p: 0', v4: 'p: 0', groups: '1 root' },
       metrics: [{ label: 'Valid tree?', value: 'true', tone: 'good' }], code: ['merge', 'end'] },
     { title: 'One pass over the edges',
-      text: ['The count check is O(1). Then each edge costs two <code>find</code> calls on flat trees, so the pass is about O(n·log n) with path halving, nearly linear in practice.',
+      text: ['The count check is O(1). Then each edge costs two <code>find</code> calls on flat trees, so the pass is about O(n log n) with path halving, nearly linear in practice.',
         'The parent array is O(n). A <b>DFS</b> that counts visited nodes works too.'],
-      metrics: [{ label: 'Time', value: 'O(n·log n)', tone: 'good' }, { label: 'Space', value: 'O(n)', tone: 'info' }],
+      metrics: [{ label: 'Time', value: 'O(n log n)', tone: 'good' }, { label: 'Space', value: 'O(n)', tone: 'info' }],
       code: ['count', 'cycle'], takeaway: 'Tree = n − 1 edges + no cycle. Union-find flags the cycle the moment two ends share a root.' },
   ],
   code: {

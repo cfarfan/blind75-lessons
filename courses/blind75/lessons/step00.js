@@ -418,10 +418,10 @@ window.LESSONS.push({
       focus: ['c4', 'kA', 'kD', 'kC', 'e4'], states: { kA: 'good', kD: 'good', kC: 'good' },
       flows: [{ edge: 'e4', label: '"act"', tone: 'info' }], code: ['add', 'ret'] },
     { title: 'Cost: sorting each word',
-      text: ['For <code>n</code> words of length up to <code>k</code>, each key costs O(k log k), so time is <b>O(n · k log k)</b>. The map stores every word once: O(n · k).',
-        'A key of 26 letter counts (like <code>"1#0#1#…"</code>) avoids the sort and gives O(n · k).'],
+      text: ['For <code>n</code> words of length up to <code>k</code>, each key costs O(k log k), so time is <b>O(n × k log k)</b>. The map stores every word once: O(n × k).',
+        'A key of 26 letter counts (like <code>"1#0#1#…"</code>) avoids the sort and gives O(n × k).'],
       states: { kA: 'good', kD: 'good', kC: 'good' },
-      metrics: [{ label: 'Time', value: 'O(n · k log k)', tone: 'good' }, { label: 'Space', value: 'O(n · k)', tone: 'info' }],
+      metrics: [{ label: 'Time', value: 'O(n × k log k)', tone: 'good' }, { label: 'Space', value: 'O(n × k)', tone: 'info' }],
       takeaway: 'To group things that are "the same", map each to a canonical key and bucket by it.' },
   ],
   code: {
