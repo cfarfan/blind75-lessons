@@ -540,7 +540,7 @@ class Solution {
   },
   quiz: [
     { q: '<code>s = "AXBA"</code>, <code>t = "AB"</code>. The first valid window is <code>"AXB"</code>. What does shrinking from the left do next?',
-      options: ['Drops A and stops: B alone misses an A, so grow again', 'Keeps shrinking to <code>"B"</code>', 'Nothing: a valid window is never shrunk', 'Restarts from index 1 with an empty window'],
+      options: ['Drops A and stops: <code>"XB"</code> misses an A, so grow again', 'Keeps shrinking to <code>"B"</code>', 'Nothing: a valid window is never shrunk', 'Restarts from index 1 with an empty window'],
       answer: 0, why: 'Shrinking stops as soon as a needed letter leaves. Growing to the last A then makes <code>"BA"</code>, the answer.' },
     { q: 't = <code>"AAB"</code>. Is <code>"AB"</code> a valid window?',
       options: ['Yes, it contains both letters', 'Yes, because order does not matter', 'No: t needs two A\'s, so missing is still 1', 'Only if s has no other A'],
