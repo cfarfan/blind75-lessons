@@ -162,9 +162,9 @@ window.LESSONS.push({
   steps: [
     { title: 'Two sorted lists, one sorted result',
       text: ['<code>list1 = 1 → 4 → 6</code> and <code>list2 = 2 → 3 → 7</code> are sorted. Link their nodes into one sorted list and return its head.',
-        'Copying every value, sorting and building new nodes costs O(N log N) for N nodes, plus new memory. Both lists are <b>already sorted</b>, so the smallest remaining value is always one of the two heads.'],
+        'Copying every value, sorting and building new nodes costs O((n + m) log(n + m)) for lists of n and m nodes, plus new memory. Both lists are <b>already sorted</b>, so the smallest remaining value is always one of the two heads.'],
       focus: ['a0', 'a1', 'a2', 'b0', 'b1', 'b2', 'a01', 'a12', 'b01', 'b12', 'g1', 'g2'],
-      metrics: [{ label: 'Copy + sort', value: 'O(N log N)', tone: 'bad' }, { label: 'Merge', value: 'O(N)', tone: 'good' }] },
+      metrics: [{ label: 'Copy + sort', value: 'O((n + m) log(n + m))', tone: 'bad' }, { label: 'Merge', value: 'O(n + m)', tone: 'good' }] },
     { title: 'Start from a dummy, take the smaller head',
       text: ['Make a <b>dummy</b> node and a <code>tail</code> pointer on it. The first append is then like every other one.',
         'Compare heads: 1 vs 2. Take 1: <code>tail.next = list1</code>, move <code>list1</code> to 4, move <code>tail</code> to 1.'],
