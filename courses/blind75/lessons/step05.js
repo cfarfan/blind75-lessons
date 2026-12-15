@@ -495,7 +495,7 @@ window.LESSONS.push({
       flows: [{ edge: 'd1', label: 'E ≠ A', tone: 'bad' }],
       subs: { path: 'C' }, code: ['start', 'mark', 'prune'] },
     { title: 'Up to A, then right to T',
-      text: ['Up is <code>A</code>: it matches <code>word[1]</code>, so mark it and recurse. From there, right is <code>T</code>, which matches <code>word[2]</code>. Mark it too.',
+      text: ['Up is <code>A</code>: it matches <code>word[1]</code>, so mark it and <b>recurse</b>. From there, right is <code>T</code>, which matches <code>word[2]</code>. Mark it too.',
         'The path is now <code>C A T</code>, and each of its cells reads <code>#</code> on the board.'],
       focus: ['c11', 'c01', 'c02', 'p1', 'p2', 'path'], states: { c11: 'warn', c01: 'warn', c02: 'warn' },
       flows: [{ edge: 'p1', label: 'A' }, { edge: 'p2', label: 'T', delay: 0.8 }],
