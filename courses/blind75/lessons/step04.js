@@ -595,7 +595,7 @@ window.LESSONS.push({
       focus: ['n0', 'n1', 'n2', 'n3', 'n4', 'n5', 'f01', 'f12', 'f23', 'f34', 'f45', 'naive'],
       metrics: [{ label: 'Array copy', value: 'O(n) memory', tone: 'bad' }, { label: 'Goal', value: 'O(1) memory', tone: 'good' }] },
     { title: '1. Find the middle with slow and fast',
-      text: ['<code>slow</code> starts on 10 and moves 1; <code>fast</code> starts on 20 and moves 2. When fast has no next, slow is the <b>end of the first half</b>.',
+      text: ['<code>slow</code> starts on 10 and moves 1; <code>fast</code> starts on 20 and moves 2. When fast cannot take two more steps, slow is the <b>end of the first half</b>.',
         'slow: 10 → 20 → 30. fast: 20 → 40 → 60. Stop: slow is on 30.'],
       focus: ['n0', 'n1', 'n2', 'n3', 'n4', 'n5', 'f01', 'f12', 'f23', 'f34', 'f45'], states: { n2: 'pulse', n5: 'warn' },
       flows: [{ edge: 'f01', tone: 'info' }, { edge: 'f12', tone: 'info', delay: 0.8 },
@@ -732,7 +732,7 @@ class Solution {
   quiz: [
     { q: 'List 1 → 2 → 3 → 4 → 5. After finding the middle, cutting and reversing, what are the two halves?',
       options: ['1 → 2 and 5 → 4 → 3', '1 → 2 → 3 and 5 → 4', '1 → 2 → 3 and 4 → 5', '1 → 2 and 3 → 4 → 5'],
-      answer: 1, why: 'Slow stops on 3 (fast goes 2 → 4 and then has no 2-step move left). The first half keeps the extra node; 4 → 5 is reversed to 5 → 4.' },
+      answer: 1, why: 'Slow stops on 3 (fast goes 2 → 4 → null). The first half keeps the extra node; 4 → 5 is reversed to 5 → 4.' },
     { q: 'Why reverse the second half instead of reading it from the end?',
       options: ['Reversing sorts the values', 'It is needed to find the middle', 'It is optional; the weave works either way', 'A singly linked list cannot step backwards; reversing lets you walk the tail end forward with O(1) memory'],
       answer: 3, why: 'Nodes only know their next. Reversing the back half turns "last, second-to-last…" into a normal forward walk.' },
