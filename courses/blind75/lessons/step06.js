@@ -554,7 +554,7 @@ window.LESSONS.push({
       flows: [{ edge: 'pop', label: '1, 6, 14', tone: 'info' }, { edge: 'add', label: '[1, 6, 14]', tone: 'good', delay: 0.9 }],
       code: ['pop', 'add'] },
     { title: 'Each node in and out once',
-      text: ['Every node is pushed once and popped once: O(n) time. The queue holds at most one row plus its children, so space is the widest row <code>w</code>, up to about <code>n / 2</code> at the bottom of a full tree.'],
+      text: ['Every node is pushed once and popped once: O(n) time. The queue holds at most one row plus its children, so space is the <b>widest row</b> <code>w</code>, up to about <code>n / 2</code> at the bottom of a full tree.'],
       states: { res: 'good' },
       metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(w)', tone: 'info' }],
       code: ['init', 'size', 'pop', 'push', 'add'], takeaway: 'Row by row → BFS with a queue; its size at the start of a round is one row.' },
