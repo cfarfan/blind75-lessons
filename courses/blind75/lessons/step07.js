@@ -291,7 +291,7 @@ window.LESSONS.push({
   ],
   steps: [
     { title: 'The question: the lowest shared ancestor',
-      text: ['Given two nodes <code>p = 12</code> and <code>q = 17</code>, return the deepest node that has both in its subtree (a node counts as its own ancestor).',
+      text: ['Given two nodes <code>p = 12</code> and <code>q = 17</code>, return their <b>lowest common ancestor</b>: the deepest node with both in its subtree (a node counts as its own ancestor).',
         'The general binary-tree method searches both subtrees everywhere: O(n). A BST tells you which way each value lies, so you can skip most of the tree.'],
       focus: ['n12', 'n17', 'pq'], states: { n12: 'pulse', n17: 'pulse' },
       metrics: [{ label: 'Search whole tree', value: 'O(n)', tone: 'bad' }, { label: 'Nodes', value: '9' }] },
@@ -312,7 +312,7 @@ window.LESSONS.push({
       flows: [{ edge: 'e12', label: '12', tone: 'good' }, { edge: 'e17', label: '17', tone: 'good' }],
       callout: { node: 'ans', text: '12 < 15 < 17 → split at 15', below: false }, code: 'split' },
     { title: 'One path from the root',
-      text: ['You walked one root-to-node path and never looked at <code>30</code>, <code>5</code> or their children. Time is O(h), the height of the tree. The loop keeps one pointer: O(1) space.'],
+      text: ['You walked one root-to-node path and never looked at <code>30</code>, <code>5</code> or their children. Time is <b>O(h)</b>, the height of the tree. The loop keeps one pointer: O(1) space.'],
       focus: ['n20', 'n10', 'n15', 'e10', 'e15', 'ans'], states: { n20: 'good', n10: 'good', n15: 'good', ans: 'good' },
       metrics: [{ label: 'Time', value: 'O(h)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'good' }],
       code: ['loop', 'split'], takeaway: 'BST + "where do two values part ways?" → walk down while both go the same side.' },
