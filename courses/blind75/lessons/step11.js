@@ -403,7 +403,7 @@ window.LESSONS.push({
     { id: 'c4', label: '-1', tag: '4', kind: 'cell', x: 630, y: 255, w: 60, appear: 3 },
     { id: 'c5', label: '5', tag: '5', kind: 'cell', x: 730, y: 255, w: 60, appear: 4 },
     { id: 'naive', label: 'Brute force', sub: 'sum every slice [i..j]: 21 slices for 6 values', kind: 'note', x: 480, y: 410, w: 280, hide: 1 },
-    { id: 'best', label: 'best', sub: 'best = 3', kind: 'data', icon: 'box', x: 280, y: 410, w: 180, appear: 1 },
+    { id: 'best', label: 'best', sub: 'best = 3', kind: 'metric', icon: 'chart', x: 280, y: 410, w: 180, appear: 1 },
     { id: 'ans', label: 'answer', sub: '6 = 3 − 1 + 4', kind: 'metric', icon: 'check', x: 700, y: 410, w: 180, appear: 5 },
   ],
   edges: [
@@ -538,7 +538,7 @@ window.LESSONS.push({
     { id: 'l2', label: '-2', tag: '2', kind: 'cell', x: 540, y: 395, w: 60, appear: 3 },
     { id: 'l3', label: '-8', tag: '3', kind: 'cell', x: 660, y: 395, w: 60, appear: 4 },
     { id: 'trap', label: 'Kadane with max only', sub: 'hi: 2, -3, 6, 24 → says 24', kind: 'note', x: 480, y: 300, w: 260, hide: 1 },
-    { id: 'best', label: 'best', sub: 'best = 2', kind: 'data', icon: 'box', x: 850, y: 245, w: 160, appear: 1 },
+    { id: 'best', label: 'best', sub: 'best = 2', kind: 'metric', icon: 'chart', x: 850, y: 245, w: 160, appear: 1 },
     { id: 'ans', label: 'answer', sub: '48 = 2·(-3)·(-2)·4', kind: 'metric', icon: 'check', x: 850, y: 395, w: 170, appear: 5 },
   ],
   edges: [

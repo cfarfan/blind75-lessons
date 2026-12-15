@@ -951,7 +951,7 @@ window.LESSONS.push({
     { id: 'c6', label: '11', tag: '6', kind: 'cell', x: 690, y: 105, w: 60 },
     { id: 'naive', label: 'Obvious way', sub: 'sort, then scan for runs: O(n log n)', kind: 'note', x: 450, y: 260, w: 280, hide: 1 },
     { id: 'set', label: 'set', sub: '{ 10, 4, 20, 1, 3, 2, 11 }', kind: 'data', icon: 'box', x: 450, y: 260, w: 300, appear: 1 },
-    { id: 'best', label: 'longest', sub: '0', kind: 'metric', icon: 'trend', x: 830, y: 260, w: 150, appear: 3 },
+    { id: 'best', label: 'longest', sub: '0', kind: 'metric', icon: 'chart', x: 830, y: 260, w: 150, appear: 3 },
     { id: 'r1', label: '1', kind: 'cell', x: 110, y: 410, w: 56, appear: 2 },
     { id: 'r2', label: '2', kind: 'cell', x: 210, y: 410, w: 56, appear: 3 },
     { id: 'r3', label: '3', kind: 'cell', x: 310, y: 410, w: 56, appear: 3 },

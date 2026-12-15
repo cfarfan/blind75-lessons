@@ -815,7 +815,7 @@ window.LESSONS.push({
     { id: 'c7', label: 'd', tag: '7', kind: 'cell', x: 795, y: 105, w: 56 },
     { id: 'naive', label: 'Check every substring', sub: '~n² substrings × n to check each', kind: 'note', x: 480, y: 390, w: 260, hide: 1 },
     { id: 'ctr', label: 'Center', sub: 'letter 1 (odd)', kind: 'note', x: 480, y: 390, w: 200, appear: 1, hide: 4 },
-    { id: 'best', label: 'best', sub: '"cac" · length 3', kind: 'data', icon: 'box', x: 170, y: 390, w: 190, appear: 1 },
+    { id: 'best', label: 'best', sub: '"cac" · length 3', kind: 'metric', icon: 'chart', x: 170, y: 390, w: 190, appear: 1 },
     { id: 'ans', label: 'answer', sub: '"abba"', kind: 'metric', icon: 'check', x: 790, y: 390, w: 170, appear: 4 },
   ],
   edges: [

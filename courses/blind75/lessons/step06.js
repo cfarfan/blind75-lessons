@@ -818,7 +818,7 @@ window.LESSONS.push({
     { id: 'n6', label: '6', sub: ' ', kind: 'cell', x: 350, y: 340, w: 84 },
     { id: 'n3', label: '3', sub: ' ', kind: 'cell', x: 510, y: 340, w: 84 },
     { id: 'rule', label: 'Two numbers per node', sub: 'here: val + L + R · up: val + max(L, R)', kind: 'note', x: 770, y: 250, w: 300, appear: 3 },
-    { id: 'best', label: 'best', sub: '-∞', kind: 'metric', icon: 'target', x: 780, y: 90, w: 200, appear: 1 },
+    { id: 'best', label: 'best', sub: '-∞', kind: 'metric', icon: 'chart', x: 780, y: 90, w: 200, appear: 1 },
   ],
   edges: [
     { id: 'r5', from: 'r', to: 'n5' }, { id: 'r7', from: 'r', to: 'n7' },
