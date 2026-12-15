@@ -41,7 +41,7 @@ window.LESSONS.push({
         '<code>dp[0] = 0</code>: zero coins make zero. Every other cell starts at <code>∞</code>, meaning "not reachable yet".'],
       focus: ['g-dp', 'v0', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6'], states: { v0: 'good' }, code: 'init' },
     { title: 'Each amount picks its last coin',
-      text: ['For amount <code>a</code>, try each coin <code>c</code> as the last one: <code>dp[a − c] + 1</code>. Keep the minimum.',
+      text: ['For amount <code>a</code>, try each coin <code>c</code> as the <b>last coin</b>: <code>dp[a − c] + 1</code>. Keep the minimum.',
         '<code>dp[1] = 1</code>, <code>dp[2] = 2</code>. For 3, coin 3 gives <code>dp[0] + 1 = 1</code>, beating <code>dp[2] + 1 = 3</code>.'],
       focus: ['v1', 'v2', 'v3'], states: { v3: 'pulse' }, code: ['loop', 'coin', 'relax'],
       callout: { node: 'v3', text: 'min(dp[2]+1, dp[0]+1) = 1', below: true } },
