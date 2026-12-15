@@ -163,7 +163,7 @@ window.LESSONS.push({
       focus: ['b4', 'n2', 'r2', 'r3'], states: { b4: 'pulse', n2: 'good', r2: 'good', r3: 'good' }, code: ['push', 'after'] },
     { title: 'One pass, three phases',
       text: ['Every interval is looked at once, so it is <code>O(n)</code>; the output list is <code>O(n)</code> space.',
-        'The three while loops map to the picture: left of the new range, <b>overlapping</b> it, right of it.'],
+        'The three phases map to the picture: left of the new range, <b>overlapping</b> it, right of it.'],
       focus: ['gout'], states: { r1: 'good', r2: 'good', r3: 'good' },
       metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(n)', tone: 'good' }],
       code: ['before', 'overlap', 'push', 'after'], takeaway: 'Already sorted? Split the scan into before, overlapping, after, and never sort again.' },
