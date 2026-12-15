@@ -352,7 +352,7 @@ class Solution {
 window.LESSONS.push({
   id: 'meeting-rooms',
   step: 9,
-  title: 'Meeting Rooms: after sorting, only neighbours can clash',
+  title: 'Meeting Rooms: after sorting, only neighbors can clash',
   summary: 'Can one person attend every meeting? Sort by start time and compare each meeting with the one just before it.',
   height: 440,
   groups: [{ id: 'gin', label: 'meetings, sorted by start', x: 30, y: 20, w: 900, h: 276 }],
@@ -372,7 +372,7 @@ window.LESSONS.push({
       focus: ['gin', 'naive'],
       metrics: [{ label: 'Every pair', value: 'O(n²)', tone: 'bad' }, { label: 'Sort first', value: 'O(n log n)', tone: 'good' }] },
     { title: 'Sort by start',
-      text: ['<b>Sort by start</b>. If any two meetings overlap, then some meeting overlaps the one right before it in this order, so checking neighbours is enough.',
+      text: ['<b>Sort by start</b>. If any two meetings overlap, then some meeting overlaps the one right before it in this order, so checking neighbors is enough.',
         'Start with <code>[1,3]</code>: the previous end is 3.'],
       focus: ['gin', 'prev'], states: { b1: 'pulse' }, subs: { prev: '3' }, code: 'sort' },
     { title: '[4,7]: starts at 4 ≥ 3, fine',
@@ -383,10 +383,10 @@ window.LESSONS.push({
       focus: ['b2', 'b3', 'prev', 'rule'], states: { b1: 'good', b2: 'bad', b3: 'bad' },
       callout: { node: 'prev', text: '6 < 7 → overlap → return false', below: true }, code: ['check', 'clash'] },
     { title: 'Sort, then one pass',
-      text: ['Sorting is <code>O(n log n)</code>; the scan is <code>O(n)</code> and needs no extra memory. If the scan finishes, return <code>true</code>.'],
+      text: ['Sorting is <code>O(n log n)</code>; the scan is <code>O(n)</code> and needs <b>no extra memory</b>. If the scan finishes, return <code>true</code>.'],
       focus: ['gin'], states: { b1: 'good', b2: 'bad', b3: 'bad' },
       metrics: [{ label: 'Time', value: 'O(n log n)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'good' }],
-      code: ['sort', 'ok'], takeaway: 'Sorted by start, an overlap anywhere shows up between neighbours. Check adjacent pairs only.' },
+      code: ['sort', 'ok'], takeaway: 'Sorted by start, an overlap anywhere shows up between neighbors. Check adjacent pairs only.' },
   ],
   code: {
     py: `
@@ -432,9 +432,9 @@ class Solution {
     { q: 'Meetings [[5,9],[1,5]]. Can one person attend both?',
       options: ['No: both use minute 5', 'Yes: one ends exactly when the other starts', 'Only if they are given in sorted order', 'No: [5,9] comes first in the input'],
       answer: 1, why: 'After sorting, 5 < 5 is false, so there is no clash. Ending at 5 and starting at 5 is back-to-back, not overlapping.' },
-    { q: 'Sorted meetings [1,10], [2,3], [4,5]. Checking neighbours, which pair reports the clash?',
+    { q: 'Sorted meetings [1,10], [2,3], [4,5]. Checking neighbors, which pair reports the clash?',
       options: ['[2,3] and [4,5]', 'None: they never clash', '[1,10] and [4,5] only', '[1,10] and [2,3]'],
-      answer: 3, why: 'The first adjacent check already fails: 2 < 10. A long meeting always clashes with its next neighbour if it clashes with anything later.' },
+      answer: 3, why: 'The first adjacent check already fails: 2 < 10. A long meeting always clashes with its next neighbor if it clashes with anything later.' },
   ],
   readMore: [{ title: 'Meeting Rooms (Premium)', url: 'https://leetcode.com/problems/meeting-rooms/' }],
 });
