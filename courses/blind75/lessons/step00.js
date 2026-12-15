@@ -938,7 +938,7 @@ window.LESSONS.push({
   id: 'longest-consecutive-sequence',
   step: 0,
   title: 'Longest Consecutive Sequence: only count from the start',
-  summary: 'Find the longest run of consecutive integers hidden in an unsorted array. Put everything in a set and only start counting at numbers with no left neighbour: O(n), no sort.',
+  summary: 'Find the longest run of consecutive integers hidden in an unsorted array. Put everything in a set and only start counting at numbers with no left neighbor: O(n), no sort.',
   height: 470,
   groups: [{ id: 'arr', label: 'nums', x: 170, y: 40, w: 560, h: 110 }],
   nodes: [
@@ -1063,7 +1063,7 @@ class Solution {
   quiz: [
     { q: '<code>nums = [7, 5, 6, 9, 8, 1]</code>. Which numbers start a walk?',
       options: ['Only <code>7</code>, the first value', '<code>5</code> and <code>1</code>', 'All six', '<code>9</code> and <code>1</code>'],
-      answer: 1, why: 'A start has no <code>x − 1</code> in the set. 4 and 0 are missing, so 5 and 1 start walks; 6, 7, 8, 9 all have a left neighbour.' },
+      answer: 1, why: 'A start has no <code>x − 1</code> in the set. 4 and 0 are missing, so 5 and 1 start walks; 6, 7, 8, 9 all have a left neighbor.' },
     { q: 'What goes wrong if you drop the <code>x − 1 not in set</code> check?',
       options: ['The answer becomes wrong', 'The set grows too large', 'Duplicates are counted twice', 'It still works, but a run of length n is walked from every member: O(n²)'],
       answer: 3, why: 'Every walk is still correct, so the answer is right, but 1, 2, 3, … , n would be walked n + (n − 1) + … times.' },
