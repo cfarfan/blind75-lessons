@@ -852,7 +852,7 @@ window.LESSONS.push({
     { title: 'Two passes, no division',
       text: ['Two linear passes: O(n) time. Besides the output array, you keep only <code>pre</code> and <code>suf</code>: <b>O(1) extra space</b>. Zeros need no special case.'],
       states: { a0: 'good', a1: 'good', a2: 'good', a3: 'good' },
-      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Extra space', value: 'O(1)', tone: 'good' }],
+      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'good' }],
       takeaway: '"Everything except i" = what is left of i combined with what is right of i: prefix and suffix passes.' },
   ],
   code: {
