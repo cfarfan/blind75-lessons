@@ -305,7 +305,7 @@ window.LESSONS.push({
       flows: [{ edge: 'e35', label: 'do', tone: 'good' }], code: ['split', 'check', 'mark'],
       callout: { node: 'v5', text: 'dp[3] and "do" in words', below: false } },
     { title: 'dp[6]: "dog" after "cat"',
-      text: ['Cut at 5 gives "g": not a word. Cut at 3 gives <code>"dog"</code>, and <code>dp[3]</code> is true. So <code>dp[6]</code> is true.',
+      text: ['Cut at 0 gives "catdog": not a word. Cuts 1 and 2 start at false cells. Cut at 3 gives <code>"dog"</code>, and <code>dp[3]</code> is true. So <code>dp[6]</code> is true.',
         'Once one cut works the cell is true, so the inner loop can <b>break</b> early.'],
       focus: ['v3', 'v6', 'c3', 'c4', 'c5', 'e36'], states: { v6: 'good' },
       flows: [{ edge: 'e36', label: 'dog', tone: 'good' }], code: ['check', 'mark'],
