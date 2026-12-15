@@ -285,7 +285,7 @@ window.LESSONS.push({
       flows: [{ edge: 'look', label: '5?', tone: 'info' }, { edge: 'e0', label: '7 → 0', tone: 'info', delay: 1 }],
       subs: { seen: '{ 7: 0 }' }, code: ['init', 'loop', 'need', 'check', 'store'] },
     { title: '2 and 9 find nobody',
-      text: ['2 needs 10, 9 needs 3. Neither is in the map, so each is stored with its index.',
+      text: ['2 needs 10, 9 needs 3. Neither is in the map, so each is <b>stored with its index</b>.',
         'The map now answers "where did I see value v?" for everything left of the current index.'],
       focus: ['c1', 'c2', 'tgt', 'need', 'seen', 'e1', 'e2', 'look'],
       flows: [{ edge: 'look', label: '10? 3?', tone: 'info' }, { edge: 'e1', label: '2 → 1', tone: 'info', delay: 0.6 }, { edge: 'e2', label: '9 → 2', tone: 'info', delay: 1.4 }],
