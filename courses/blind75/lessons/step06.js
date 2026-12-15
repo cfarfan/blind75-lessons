@@ -182,7 +182,7 @@ window.LESSONS.push({
       code: ['ret'] },
     { title: 'Every node once',
       text: ['Each node is visited once and does O(1) work. The call stack holds one frame per level, so memory is the height <code>h</code>: about <code>log n</code> if balanced, <code>n</code> for a chain.',
-        'A BFS that counts levels gives the same answer with a queue.'],
+        'A <b>BFS</b> that counts levels gives the same answer with a queue.'],
       states: { n2: 'good', n7: 'good', n6: 'good', n4: 'good', ans: 'good' },
       metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(h)', tone: 'info' }],
       code: ['base', 'rec', 'ret'], takeaway: 'Bottom-up DFS: each node returns one number built from its children\'s numbers.' },
