@@ -57,7 +57,7 @@ window.LESSONS.push({
       callout: { node: 't3', text: 'n == 0 → return 3', below: true }, code: ['loop', 'ret'] },
     { title: 'One turn per 1 bit',
       text: ['Time is O(k), where k is the number of 1 bits: at most 32, so O(1) for a fixed width. Memory is O(1).',
-        'Remember the move: <code>n & (n − 1)</code> clears the lowest set bit. It also answers "is n a power of two?": only if the result is 0.'],
+        'Remember the move: <code>n & (n − 1)</code> clears the lowest set bit. It also answers "is n a <b>power of two</b>?": only if the result is 0.'],
       states: { count: 'good' },
       metrics: [{ label: 'Time', value: 'O(k), k ≤ 32', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'info' }],
       code: ['init', 'loop', 'drop', 'count', 'ret'], takeaway: '<code>n & (n − 1)</code> erases the lowest 1 bit: loop it to count, test it once for powers of two.' },
