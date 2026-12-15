@@ -1015,7 +1015,7 @@ window.LESSONS.push({
     { title: 'Read every letter once, sort a tiny graph',
       text: ['Comparing neighbors reads each character at most twice: O(C) for C characters in total. The graph has at most 26 letters and 26 × 26 edges, so the sort is O(1) on top.',
         'Space is the graph: O(1) for a fixed alphabet. The pattern is <b>build edges, then topological sort</b>.'],
-      metrics: [{ label: 'Time', value: 'O(C)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'info' }],
+      metrics: [{ label: 'Time', value: 'O(C)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'good' }],
       code: ['diff', 'take'], takeaway: 'Ordering hidden in sorted data: one edge per neighboring pair, then topological sort.' },
   ],
   code: {

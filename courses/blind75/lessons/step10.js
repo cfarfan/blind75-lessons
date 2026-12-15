@@ -59,7 +59,7 @@ window.LESSONS.push({
       text: ['Time is O(k), where k is the number of 1 bits: at most 32, so O(1) for a fixed width. Memory is O(1).',
         'Remember the move: <code>n & (n − 1)</code> clears the lowest set bit. It also answers "is n a <b>power of two</b>?": only if the result is 0.'],
       states: { count: 'good' },
-      metrics: [{ label: 'Time', value: 'O(k), k ≤ 32', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'info' }],
+      metrics: [{ label: 'Time', value: 'O(k), k ≤ 32', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'good' }],
       code: ['init', 'loop', 'drop', 'count', 'ret'], takeaway: '<code>n & (n − 1)</code> erases the lowest 1 bit: loop it to count, test it once for powers of two.' },
   ],
   code: {
@@ -163,7 +163,7 @@ window.LESSONS.push({
       text: ['Each entry is one shift, one AND and one lookup, so the whole list takes O(n) time. The output list is the only memory.',
         'This is <b>dynamic programming on bits</b>: the answer for <code>i</code> is built from the answer for a smaller number.'],
       states: Object.fromEntries(row('d').map(k => [k, 'good'])),
-      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(1) besides output', tone: 'info' }],
+      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(1) besides output', tone: 'good' }],
       code: ['init', 'loop', 'rec', 'ret'], takeaway: '<code>dp[i] = dp[i >> 1] + (i & 1)</code>: a number has its half\'s 1 bits, plus its last bit.' },
   ],
   code: {
@@ -262,7 +262,7 @@ window.LESSONS.push({
       text: ['Time is O(n): one XOR per element. Memory is O(1). The sum formula <code>n(n+1)/2 − sum(nums)</code> also works; XOR never overflows.',
         'The pattern: when everything comes in pairs except one, <b>XOR it all</b> and the odd one out remains.'],
       states: { res: 'good' },
-      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'info' }],
+      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'good' }],
       code: ['init', 'loop', 'xor', 'ret'], takeaway: 'Everything paired but one? XOR it all: pairs cancel, the loner stays.' },
   ],
   code: {
@@ -360,7 +360,7 @@ window.LESSONS.push({
       text: ['Time is O(32) = O(1) and memory is O(1). In Java and JavaScript use the unsigned shift <code>>>></code> so the sign bit does not copy itself in.',
         'Pattern: <b>read with n & 1, write with res << 1 | bit</b>. It reverses digits the same way: <code>res * 10 + n % 10</code>.'],
       states: Object.fromEntries(row('r').map(k => [k, 'good'])),
-      metrics: [{ label: 'Time', value: 'O(1) (32 turns)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'info' }],
+      metrics: [{ label: 'Time', value: 'O(1) (32 turns)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'good' }],
       code: ['init', 'loop', 'take', 'shift', 'ret'], takeaway: 'Pop the low bit of n, push it onto the low end of res: the order reverses itself.' },
   ],
   code: {
@@ -466,7 +466,7 @@ window.LESSONS.push({
       text: ['Each round is a few bit operations and the carry moves left every time, so time is O(32) = O(1). Memory is O(1).',
         'The pattern: <b>sum = XOR, carry = AND shifted left</b>. It is how an adder circuit works in hardware.'],
       states: { sum: 'good' },
-      metrics: [{ label: 'Time', value: 'O(1) (≤ 32 rounds)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'info' }],
+      metrics: [{ label: 'Time', value: 'O(1) (≤ 32 rounds)', tone: 'good' }, { label: 'Space', value: 'O(1)', tone: 'good' }],
       code: ['loop', 'xor', 'carry', 'next', 'ret'], takeaway: 'a + b = (a ^ b) + ((a & b) << 1): repeat until the carry is 0.' },
   ],
   code: {

@@ -516,7 +516,7 @@ window.LESSONS.push({
       text: ['Every cell can start a search. After the first letter each step has at most 3 new directions (the 4th is where you came from), over <code>L</code> letters.',
         'Marking in place means no visited set: the only extra memory is the <b>recursion stack</b>, one frame per letter.'],
       focus: ['grid', 'path'], states: { c11: 'good', c12: 'good', c22: 'good', c23: 'good' },
-      metrics: [{ label: 'Time', value: 'O(m·n·3^L)', tone: 'warn' }, { label: 'Space', value: 'O(L)', tone: 'good' }],
+      metrics: [{ label: 'Time', value: 'O(m·n·3^L)', tone: 'warn' }, { label: 'Space', value: 'O(L)', tone: 'info' }],
       code: ['mark', 'unmark'], takeaway: 'Backtracking: choose, mark, recurse, unmark. Prune the moment the partial answer is wrong.' },
   ],
   code: {

@@ -48,7 +48,7 @@ window.LESSONS.push({
       text: ['The scan is <code>O(n)</code>; the <b>sort</b> is <code>O(n log n)</code>, so that is the total. The output can hold up to n intervals.',
         'Result: <code>[[1,6],[8,12],[14,16]]</code>.'],
       focus: ['gout'], states: { r1b: 'good', r2b: 'good', r3: 'good' },
-      metrics: [{ label: 'Time', value: 'O(n log n)', tone: 'good' }, { label: 'Space', value: 'O(n)', tone: 'good' }],
+      metrics: [{ label: 'Time', value: 'O(n log n)', tone: 'good' }, { label: 'Space', value: 'O(n)', tone: 'info' }],
       code: ['sort', 'ret'], takeaway: 'Interval problems: sort by start, then compare each one only with the last interval you kept.' },
   ],
   code: {
@@ -165,7 +165,7 @@ window.LESSONS.push({
       text: ['Every interval is looked at once, so it is <code>O(n)</code>; the output list is <code>O(n)</code> space.',
         'The three phases map to the picture: left of the new range, <b>overlapping</b> it, right of it.'],
       focus: ['gout'], states: { r1: 'good', r2: 'good', r3: 'good' },
-      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(n)', tone: 'good' }],
+      metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(n)', tone: 'info' }],
       code: ['before', 'overlap', 'push', 'after'], takeaway: 'Already sorted? Split the scan into before, overlapping, after, and never sort again.' },
   ],
   code: {
@@ -493,7 +493,7 @@ window.LESSONS.push({
     { title: 'Two sorts, one scan',
       text: ['Sorting both lists is <code>O(n log n)</code>; the scan is <code>O(n)</code>. A <b>min-heap</b> of end times does the same job: pop the smallest end when it is ≤ the next start, push the new end, return the heap size.'],
       focus: ['rooms', 'gin'], states: { rooms: 'good' },
-      metrics: [{ label: 'Time', value: 'O(n log n)', tone: 'good' }, { label: 'Space', value: 'O(n)', tone: 'good' }],
+      metrics: [{ label: 'Time', value: 'O(n log n)', tone: 'good' }, { label: 'Space', value: 'O(n)', tone: 'info' }],
       code: ['split', 'ret'], takeaway: 'Peak overlap = rooms needed. Sweep the start times and let the earliest end free a room.' },
   ],
   code: {
