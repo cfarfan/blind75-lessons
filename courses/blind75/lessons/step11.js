@@ -118,7 +118,7 @@ window.LESSONS.push({
   id: 'house-robber',
   step: 11,
   title: 'House Robber: rob this house, or keep the best so far',
-  summary: 'Most cash from a row of houses without taking two neighbours? Each house either adds to the best from two back or is skipped: O(n).',
+  summary: 'Most cash from a row of houses without taking two neighbors? Each house either adds to the best from two back or is skipped: O(n).',
   height: 500,
   groups: [
     { id: 'g-n', label: 'nums: cash per house', x: 220, y: 30, w: 520, h: 110 },
@@ -152,7 +152,7 @@ window.LESSONS.push({
     { id: 'out', from: 'd4', to: 'ans', appear: 5 },
   ],
   steps: [
-    { title: 'The question: most cash, no two neighbours',
+    { title: 'The question: most cash, no two neighbors',
       text: ['Houses hold <code>[2, 1, 1, 9, 4]</code>. Robbing two adjacent houses sets off the alarm. What is the most you can take?',
         'Taking every other house gives 7 or 10, but the best is 11 (<code>2 + 9</code>): sometimes you skip two in a row. Trying all subsets is <b>2ⁿ</b>.'],
       focus: ['g-n', 'n0', 'n1', 'n2', 'n3', 'n4', 'trap'], states: { trap: 'bad' },
@@ -230,7 +230,7 @@ class Solution {
       options: ['6', '10', '11', '7'],
       answer: 1, why: 'dp = [5, 5, 6, 10]: rob houses 0 and 3. Skipping two in a row beats strict alternation (5 + 1 = 6).' },
     { q: 'At house i, why is "rob" dp[i − 2] + nums[i] and not dp[i − 1] + nums[i]?',
-      options: ['dp[i − 1] might include house i − 1, a neighbour', 'dp[i − 1] is always smaller', 'To save memory', 'dp[i − 2] is always the maximum'],
+      options: ['dp[i − 1] might include house i − 1, a neighbor', 'dp[i − 1] is always smaller', 'To save memory', 'dp[i − 2] is always the maximum'],
       answer: 0, why: 'Robbing house i forbids house i − 1, and dp[i − 2] is the best that surely leaves it out.' },
   ],
   readMore: [{ title: 'House Robber', url: 'https://leetcode.com/problems/house-robber/' }],
