@@ -240,7 +240,7 @@ window.LESSONS.push({
   id: 'house-robber-ii',
   step: 11,
   title: 'House Robber II: break the circle into two lines',
-  summary: 'Houses in a circle, so the first and last are neighbours. Run plain House Robber twice, once without the last house and once without the first, and take the better: O(n).',
+  summary: 'Houses in a circle, so the first and last are neighbors. Run plain House Robber twice, once without the last house and once without the first, and take the better: O(n).',
   height: 520,
   groups: [
     { id: 'g-n', label: 'nums (a circle)', x: 220, y: 60, w: 520, h: 100 },
@@ -279,7 +279,7 @@ window.LESSONS.push({
   ],
   steps: [
     { title: 'The question: the street is a circle',
-      text: ['Same rule as House Robber, no two neighbours, but houses <code>[6, 1, 2, 3, 8]</code> stand in a <b>circle</b>: house 4 is next to house 0.',
+      text: ['Same rule as House Robber, no two neighbors, but houses <code>[6, 1, 2, 3, 8]</code> stand in a <b>circle</b>: house 4 is next to house 0.',
         'Plain House Robber would take <code>6 + 2 + 8 = 16</code>, which robs both ends. Not allowed.'],
       focus: ['g-n', 'n0', 'n1', 'n2', 'n3', 'n4', 'wrap', 'trap'], states: { n0: 'warn', n4: 'warn', trap: 'bad' },
       metrics: [{ label: 'Plain robber', value: '16 (invalid)', tone: 'bad' }] },
@@ -298,7 +298,7 @@ window.LESSONS.push({
       focus: ['g-b', 'b1', 'b2', 'b3', 'b4', 'n1', 'n2', 'n3', 'n4'], states: { b4: 'good' },
       callout: { node: 'b4', text: 'max(4, 2 + 8) = 10', below: false }, code: 'helper' },
     { title: 'Take the better run',
-      text: ['<code>max(9, 10) = 10</code>. One special case: a single house has no neighbour, so return it as is.',
+      text: ['<code>max(9, 10) = 10</code>. One special case: a single house has no neighbor, so return it as is.',
         'Two linear passes: O(n) time, O(1) space. Breaking a circle into two lines is a reusable <b>reduction</b>.'],
       focus: ['a3', 'b4', 'ans', 'oa', 'ob'], states: { ans: 'good', b4: 'good' },
       flows: [{ edge: 'oa', label: '9', tone: 'warn' }, { edge: 'ob', label: '10', tone: 'good' }],
