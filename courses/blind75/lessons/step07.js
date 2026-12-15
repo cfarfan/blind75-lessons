@@ -51,7 +51,7 @@ window.LESSONS.push({
       callout: { node: 'n7', text: '7 ≤ low 8 → false', below: true }, code: ['check', 'fail'] },
     { title: 'One visit per node',
       text: ['Each node is checked once against two numbers, so time is O(n). The recursion stack is as deep as the tree: O(h).',
-        'An in-order walk that checks values come out strictly increasing works too; it is the same idea from the other side.'],
+        'An <b>in-order walk</b> that checks values come out strictly increasing works too; it is the same idea from the other side.'],
       focus: ['n8', 'n4', 'n12', 'n2', 'n6', 'n7', 'n14', 'ans'], states: { n7: 'bad', ans: 'bad' }, code: 'recurse',
       metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(h)', tone: 'info' }],
       takeaway: 'A rule about whole subtrees → push bounds down instead of looking back up.' },
