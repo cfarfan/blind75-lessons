@@ -602,7 +602,7 @@ class Trie {
     { q: 'You insert "tea" and "ten" into an empty trie. How many letter nodes does it hold (not counting the root)?',
       options: ['6', '3', '4', '5'],
       answer: 2, why: '"te" is shared: t, e, then a and n as two children of e. Shared prefixes are stored once.' },
-    { q: 'The trie holds only "apple". What do <code>search("app")</code> and <code>startsWith("app")</code> return?',
+    { q: 'The trie holds only "apple". What do search("app") and startsWith("app") return?',
       options: ['true, true', 'false, false', 'true, false', 'false, true'],
       answer: 3, why: 'The path a-p-p exists, so the prefix query is true. No end flag sits on the second p, so the exact-word search is false.' },
   ],
