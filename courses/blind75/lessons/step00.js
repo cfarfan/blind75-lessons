@@ -222,15 +222,17 @@ var isAnagram = function (s, t) {
     java: `
 class Solution {
     public boolean isAnagram(String s, String t) {
-        if (s.length() != t.length()) return false;   //@len
-        int[] count = new int[26];                    //@init
-        for (char c : s.toCharArray()) {              //@adds
-            count[c - 'a']++;                         //@adds
+        if (s.length() != t.length()) return false;      //@len
+        Map<Character, Integer> count = new HashMap<>(); //@init
+        for (char c : s.toCharArray()) {                 //@adds
+            count.merge(c, 1, Integer::sum);             //@adds
         }
-        for (char c : t.toCharArray()) {              //@subt
-            if (--count[c - 'a'] < 0) return false;   //@subt,neg
+        for (char c : t.toCharArray()) {                 //@subt
+            int left = count.getOrDefault(c, 0) - 1;     //@subt
+            if (left < 0) return false;                  //@neg
+            count.put(c, left);                          //@subt
         }
-        return true;                                  //@end
+        return true;                                     //@end
     }
 }
 `,
