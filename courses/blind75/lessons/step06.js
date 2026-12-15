@@ -684,7 +684,7 @@ window.LESSONS.push({
   ],
   steps: [
     { title: 'The question: rebuild the tree from two lists',
-      text: ['You get the <b>preorder</b> (node, left, right) and <b>inorder</b> (left, node, right) walks of a tree with distinct values. Rebuild the tree.',
+      text: ['You get the <b>preorder</b> (node, left, right) and inorder (left, node, right) walks of a tree with distinct values. Rebuild the tree.',
         'Searching inorder for each root costs a scan per node: <code>O(n²)</code> on a long chain. We can do it in one pass.'],
       focus: ['gpre', 'gin'],
       metrics: [{ label: 'Nodes', value: '5' }, { label: 'Scan for each root', value: 'O(n²)', tone: 'bad' }] },
