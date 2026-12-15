@@ -51,7 +51,7 @@ window.LESSONS.push({
       callout: { node: 'n7', text: '7 ≤ low 8 → false', below: true }, code: ['check', 'fail'] },
     { title: 'One visit per node',
       text: ['Each node is checked once against two numbers, so time is O(n). The recursion stack is as deep as the tree: O(h).',
-        'An <b>in-order walk</b> that checks values come out strictly increasing works too; it is the same idea from the other side.'],
+        'An <b>inorder walk</b> that checks values come out strictly increasing works too; it is the same idea from the other side.'],
       focus: ['n8', 'n4', 'n12', 'n2', 'n6', 'n7', 'n14', 'ans'], states: { n7: 'bad', ans: 'bad' }, code: 'recurse',
       metrics: [{ label: 'Time', value: 'O(n)', tone: 'good' }, { label: 'Space', value: 'O(h)', tone: 'info' }],
       takeaway: 'A rule about whole subtrees → push bounds down instead of looking back up.' },
@@ -121,7 +121,7 @@ window.LESSONS.push({
   id: 'kth-smallest-element-in-a-bst',
   step: 7,
   title: 'Kth Smallest Element in a BST: walk in order, stop at k',
-  summary: 'Find the k-th smallest value in a BST. An in-order walk visits values in sorted order, so stop after k of them.',
+  summary: 'Find the k-th smallest value in a BST. An inorder walk visits values in sorted order, so stop after k of them.',
   height: 480,
   nodes: [
     { id: 'n5', label: '5', kind: 'cell', x: 330, y: 80, w: 70 },
@@ -131,7 +131,7 @@ window.LESSONS.push({
     { id: 'n4', label: '4', kind: 'cell', x: 270, y: 320, w: 70 },
     { id: 'n7', label: '7', kind: 'cell', x: 400, y: 320, w: 70 },
     { id: 'n9', label: '9', kind: 'cell', x: 540, y: 320, w: 70 },
-    { id: 'order', label: 'In-order = sorted', sub: 'left, node, right → 2, 3, 4, 5, 7, 8, 9', kind: 'note', x: 320, y: 430, w: 400 },
+    { id: 'order', label: 'Inorder = sorted', sub: 'left, node, right → 2, 3, 4, 5, 7, 8, 9', kind: 'note', x: 320, y: 430, w: 400 },
     { id: 'stack', label: 'stack', sub: 'bottom → top: [ ]', kind: 'data', icon: 'layers', x: 790, y: 90, w: 220, appear: 1 },
     { id: 'k', label: 'k', sub: '3 still to pop', kind: 'data', icon: 'sum', x: 790, y: 275, w: 220, appear: 1 },
     { id: 'ans', label: 'answer', sub: '4', kind: 'metric', icon: 'check', x: 790, y: 420, w: 170, appear: 4 },
@@ -181,7 +181,7 @@ window.LESSONS.push({
       text: ['The walk pushes the path to the leftmost node (height <code>h</code>) and then pops <code>k</code> times, so time is <b>O(h + k)</b>, not O(n). The stack never holds more than one path: O(h) space.'],
       focus: ['n2', 'n3', 'n4', 'stack', 'ans'], states: { n2: 'good', n3: 'good', n4: 'good', ans: 'good' },
       metrics: [{ label: 'Time', value: 'O(h + k)', tone: 'good' }, { label: 'Space', value: 'O(h)', tone: 'info' }],
-      code: ['left', 'pop', 'right'], takeaway: '"k-th in sorted order" in a BST → in-order walk with a stack, stop early.' },
+      code: ['left', 'pop', 'right'], takeaway: '"k-th in sorted order" in a BST → inorder walk with a stack, stop early.' },
   ],
   code: {
     py: `
@@ -252,7 +252,7 @@ class Solution {
   quiz: [
     { q: 'BST with root 10, left child 6 (children 4 and 8), right child 15. You want k = 2. Which nodes get popped?',
       options: ['10, then 6', '4, then 6', '4, then 8', '15, then 10'],
-      answer: 1, why: 'Dive left to 4 (pushing 10, 6, 4), pop 4 (1st), then pop 6 (2nd). In-order visits values smallest first.' },
+      answer: 1, why: 'Dive left to 4 (pushing 10, 6, 4), pop 4 (1st), then pop 6 (2nd). Inorder visits values smallest first.' },
     { q: 'After popping a node, why move to its right child before popping again?',
       options: ['Right children are always smaller', 'To keep the stack empty', 'It is only needed for the root', 'The next larger values may sit in its right subtree, before its parent'],
       answer: 3, why: 'Values in a node\'s right subtree are bigger than it but smaller than the ancestor waiting on the stack, so they come next in order.' },

@@ -283,7 +283,7 @@ window.ROADMAP = {
    "phase": "Trees",
    "intro": [
     "Some trees carry an order. In a **binary search tree** everything left is smaller and everything right is bigger, so you can skip half the tree. A **trie** shares prefixes between words. A **heap** always keeps the smallest (or biggest) item on top.",
-    "• BST: an in-order walk visits values in sorted order.",
+    "• BST: an inorder walk visits values in sorted order.",
     "• Trie: one node per character; a flag marks where a word ends.",
     "• Heap: push and pop in O(log n), peek in O(1)."
    ],
