@@ -103,6 +103,36 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+public:
+    vector<vector<int>> merge(vector<vector<int>>& intervals) {
+        sort(intervals.begin(), intervals.end());                        //@sort
+        vector<vector<int>> res = {intervals[0]};                        //@first
+        for (int i = 1; i < (int)intervals.size(); i++) {
+            if (intervals[i][0] <= res.back()[1])                        //@merge
+                res.back()[1] = max(res.back()[1], intervals[i][1]);     //@merge
+            else res.push_back(intervals[i]);                            //@push
+        }
+        return res;                                                      //@ret
+    }
+};
+`,
+    go: `
+func merge(intervals [][]int) [][]int {
+    sort.Slice(intervals, func(i, j int) bool { return intervals[i][0] < intervals[j][0] }) //@sort
+    res := [][]int{intervals[0]}                                         //@first
+    for _, cur := range intervals[1:] {
+        last := res[len(res)-1]
+        if cur[0] <= last[1] {                                           //@merge
+            last[1] = max(last[1], cur[1])                               //@merge
+        } else {                                                         //@push
+            res = append(res, cur)                                       //@push
+        }
+    }
+    return res                                                           //@ret
+}
+`,
   },
   quiz: [
     { q: 'Merge [[1,5],[2,3],[6,7]].',
@@ -232,6 +262,42 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+public:
+    vector<vector<int>> insert(vector<vector<int>>& intervals, vector<int>& newInterval) {
+        vector<vector<int>> res;
+        int s = newInterval[0], e = newInterval[1], i = 0, n = intervals.size();
+        while (i < n && intervals[i][1] < s) res.push_back(intervals[i++]); //@before
+        while (i < n && intervals[i][0] <= e) {                             //@overlap
+            s = min(s, intervals[i][0]);                                    //@overlap
+            e = max(e, intervals[i][1]);                                    //@overlap
+            i++;                                                            //@overlap
+        }
+        res.push_back({s, e});                                              //@push
+        while (i < n) res.push_back(intervals[i++]);                        //@after
+        return res;
+    }
+};
+`,
+    go: `
+func insert(intervals [][]int, newInterval []int) [][]int {
+    res := [][]int{}
+    s, e, i, n := newInterval[0], newInterval[1], 0, len(intervals)
+    for i < n && intervals[i][1] < s {                                   //@before
+        res = append(res, intervals[i])                                  //@before
+        i++                                                              //@before
+    }
+    for i < n && intervals[i][0] <= e {                                  //@overlap
+        s = min(s, intervals[i][0])                                      //@overlap
+        e = max(e, intervals[i][1])                                      //@overlap
+        i++                                                              //@overlap
+    }
+    res = append(res, []int{s, e})                                       //@push
+    res = append(res, intervals[i:]...)                                  //@after
+    return res
+}
+`,
   },
   quiz: [
     { q: 'Insert [4,6] into [[2,4],[6,8]].',
@@ -337,6 +403,35 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+public:
+    int eraseOverlapIntervals(vector<vector<int>>& intervals) {
+        sort(intervals.begin(), intervals.end(),
+             [](const auto& a, const auto& b) { return a[1] < b[1]; });  //@sort
+        int end = intervals[0][1], removed = 0;                          //@init
+        for (int i = 1; i < (int)intervals.size(); i++) {
+            if (intervals[i][0] < end) removed++;                        //@drop
+            else end = intervals[i][1];                                  //@keep
+        }
+        return removed;                                                  //@ret
+    }
+};
+`,
+    go: `
+func eraseOverlapIntervals(intervals [][]int) int {
+    sort.Slice(intervals, func(i, j int) bool { return intervals[i][1] < intervals[j][1] }) //@sort
+    end, removed := intervals[0][1], 0                                   //@init
+    for _, cur := range intervals[1:] {
+        if cur[0] < end {                                                //@drop
+            removed++                                                    //@drop
+        } else {                                                         //@keep
+            end = cur[1]                                                 //@keep
+        }
+    }
+    return removed                                                       //@ret
+}
+`,
   },
   quiz: [
     { q: 'For [[1,10],[2,3],[4,5]], how many removals does the same greedy give when sorted by start, versus sorted by end?',
@@ -425,6 +520,29 @@ class Solution {
                 return false;                                            //@clash
         return true;                                                     //@ok
     }
+}
+`,
+    cpp: `
+class Solution {
+public:
+    bool canAttendMeetings(vector<vector<int>>& intervals) {
+        sort(intervals.begin(), intervals.end());                        //@sort
+        for (int i = 1; i < (int)intervals.size(); i++)                  //@check
+            if (intervals[i][0] < intervals[i - 1][1])                   //@check
+                return false;                                            //@clash
+        return true;                                                     //@ok
+    }
+};
+`,
+    go: `
+func canAttendMeetings(intervals [][]int) bool {
+    sort.Slice(intervals, func(i, j int) bool { return intervals[i][0] < intervals[j][0] }) //@sort
+    for i := 1; i < len(intervals); i++ {                                //@check
+        if intervals[i][0] < intervals[i-1][1] {                         //@check
+            return false                                                 //@clash
+        }
+    }
+    return true                                                          //@ok
 }
 `,
   },
@@ -552,6 +670,46 @@ class Solution {
         }
         return rooms;                                       //@ret
     }
+}
+`,
+    cpp: `
+class Solution {
+public:
+    int minMeetingRooms(vector<vector<int>>& intervals) {
+        vector<int> starts, ends;
+        for (const auto& iv : intervals) {                  //@split
+            starts.push_back(iv[0]);                        //@split
+            ends.push_back(iv[1]);                          //@split
+        }
+        sort(starts.begin(), starts.end());                 //@split
+        sort(ends.begin(), ends.end());                     //@split
+        int rooms = 0, j = 0;
+        for (int s : starts) {
+            if (s < ends[j]) rooms++;                       //@new
+            else j++;                                       //@reuse
+        }
+        return rooms;                                       //@ret
+    }
+};
+`,
+    go: `
+func minMeetingRooms(intervals [][]int) int {
+    n := len(intervals)
+    starts, ends := make([]int, n), make([]int, n)
+    for i, iv := range intervals {                          //@split
+        starts[i], ends[i] = iv[0], iv[1]                   //@split
+    }
+    sort.Ints(starts)                                       //@split
+    sort.Ints(ends)                                         //@split
+    rooms, j := 0, 0
+    for _, s := range starts {
+        if s < ends[j] {                                    //@new
+            rooms++                                         //@new
+        } else {                                            //@reuse
+            j++                                             //@reuse
+        }
+    }
+    return rooms                                            //@ret
 }
 `,
   },

@@ -76,10 +76,10 @@ for (const l of lessons) {
   if (l.code) {                                   // code panel: every tag a step lights exists in every language
     const tags = {};
     for (const [k, src] of Object.entries(l.code)) {
-      if (!['py', 'ts', 'js', 'java'].includes(k)) err(id, `unknown code language ${k}`);
+      if (!['py', 'ts', 'js', 'java', 'cpp', 'go'].includes(k)) err(id, `unknown code language ${k}`);
       tags[k] = new Set(String(src).split('\n').flatMap(x => { const m = x.match(/\s*(?:#|\/\/)@([\w,-]+)\s*$/); return m ? m[1].split(',') : []; }));
     }
-    for (const k of ['py', 'ts', 'js', 'java']) if (!l.code[k]) warn(id, `no ${k} code`);
+    for (const k of ['py', 'ts', 'js', 'java', 'cpp', 'go']) if (!l.code[k]) warn(id, `no ${k} code`);
     l.steps.forEach((s, i) => { for (const tg of [].concat(s.code || [])) for (const k of Object.keys(tags)) if (!tags[k].has(tg)) err(`${id} step ${i + 1}`, `code tag "${tg}" not in the ${k} code`); });
   }
   for (const q of l.quiz || []) if (!(q.answer >= 0 && q.answer < q.options.length)) err(id, `quiz answer out of range: ${q.q}`);

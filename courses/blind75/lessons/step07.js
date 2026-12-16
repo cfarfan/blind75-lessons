@@ -105,6 +105,38 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+public:
+    bool isValidBST(TreeNode* root) {
+        return ok(root, LLONG_MIN, LLONG_MAX);                    //@start
+    }
+
+private:
+    bool ok(TreeNode* node, long long low, long long high) {
+        if (!node) return true;                                   //@base
+        if (node->val <= low || node->val >= high) return false;  //@check,fail
+        return ok(node->left, low, node->val)                     //@recurse
+            && ok(node->right, node->val, high);                  //@recurse
+    }
+};
+`,
+    go: `
+func isValidBST(root *TreeNode) bool {
+	var ok func(node *TreeNode, low, high int) bool
+	ok = func(node *TreeNode, low, high int) bool {
+		if node == nil {                                          //@base
+			return true                                           //@base
+		}
+		if node.Val <= low || node.Val >= high {                  //@check
+			return false                                          //@fail
+		}
+		return ok(node.Left, low, node.Val) &&                    //@recurse
+			ok(node.Right, node.Val, high)                        //@recurse
+	}
+	return ok(root, math.MinInt, math.MaxInt)                     //@start
+}
+`,
   },
   quiz: [
     { q: 'Tree: root 10, left child 5, and 5 has a right child 12. Is it a valid BST?',
@@ -248,6 +280,44 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+public:
+    int kthSmallest(TreeNode* root, int k) {
+        stack<TreeNode*> st;
+        TreeNode* node = root;
+        while (true) {
+            while (node) {                   //@left
+                st.push(node);               //@left
+                node = node->left;           //@left
+            }
+            node = st.top(); st.pop();       //@pop
+            k--;                             //@count
+            if (k == 0) return node->val;    //@found
+            node = node->right;              //@right
+        }
+    }
+};
+`,
+    go: `
+func kthSmallest(root *TreeNode, k int) int {
+	var stack []*TreeNode
+	node := root
+	for {
+		for node != nil {                //@left
+			stack = append(stack, node)  //@left
+			node = node.Left             //@left
+		}
+		node = stack[len(stack)-1]       //@pop
+		stack = stack[:len(stack)-1]     //@pop
+		k--                              //@count
+		if k == 0 {                      //@found
+			return node.Val              //@found
+		}
+		node = node.Right                //@right
+	}
+}
+`,
   },
   quiz: [
     { q: 'BST with root 10, left child 6 (children 4 and 8), right child 15. You want k = 2. Which nodes get popped?',
@@ -375,6 +445,39 @@ class Solution {
         }
         return null;
     }
+}
+`,
+    cpp: `
+class Solution {
+public:
+    TreeNode* lowestCommonAncestor(TreeNode* root, TreeNode* p, TreeNode* q) {
+        TreeNode* node = root;
+        while (node) {                                            //@loop
+            if (p->val < node->val && q->val < node->val) {       //@left
+                node = node->left;                                //@left
+            } else if (p->val > node->val && q->val > node->val) { //@right
+                node = node->right;                               //@right
+            } else {
+                return node;                                      //@split
+            }
+        }
+        return nullptr;
+    }
+};
+`,
+    go: `
+func lowestCommonAncestor(root, p, q *TreeNode) *TreeNode {
+	node := root
+	for node != nil {                                       //@loop
+		if p.Val < node.Val && q.Val < node.Val {           //@left
+			node = node.Left                                //@left
+		} else if p.Val > node.Val && q.Val > node.Val {    //@right
+			node = node.Right                               //@right
+		} else {
+			return node                                     //@split
+		}
+	}
+	return nil
 }
 `,
   },
@@ -597,6 +700,90 @@ class Trie {
     }
 }
 `,
+    cpp: `
+class Trie {
+    struct Node {
+        Node* next[26]{};
+        bool end = false;
+    };
+    Node* root = new Node();
+
+    Node* find(const string& s) {
+        Node* node = root;
+        for (char ch : s) {                                       //@find
+            node = node->next[ch - 'a'];                          //@find
+            if (!node) return nullptr;                            //@find
+        }
+        return node;
+    }
+
+public:
+    void insert(string word) {
+        Node* node = root;
+        for (char ch : word) {                                    //@walk
+            int i = ch - 'a';                                     //@walk
+            if (!node->next[i]) node->next[i] = new Node();       //@walk
+            node = node->next[i];                                 //@walk
+        }
+        node->end = true;                                         //@mark
+    }
+
+    bool search(string word) {
+        Node* node = find(word);                                  //@search
+        return node && node->end;                                 //@search
+    }
+
+    bool startsWith(string prefix) {
+        return find(prefix) != nullptr;                           //@prefix
+    }
+};
+`,
+    go: `
+type trieNode struct {
+	next [26]*trieNode
+	end  bool
+}
+
+type Trie struct {
+	root *trieNode
+}
+
+func Constructor() Trie {
+	return Trie{root: &trieNode{}}
+}
+
+func (t *Trie) Insert(word string) {
+	node := t.root
+	for i := 0; i < len(word); i++ {                          //@walk
+		idx := word[i] - 'a'                                  //@walk
+		if node.next[idx] == nil {                            //@walk
+			node.next[idx] = &trieNode{}                      //@walk
+		}
+		node = node.next[idx]                                 //@walk
+	}
+	node.end = true                                           //@mark
+}
+
+func (t *Trie) Search(word string) bool {
+	node := t.find(word)                                      //@search
+	return node != nil && node.end                            //@search
+}
+
+func (t *Trie) StartsWith(prefix string) bool {
+	return t.find(prefix) != nil                              //@prefix
+}
+
+func (t *Trie) find(s string) *trieNode {
+	node := t.root
+	for i := 0; i < len(s); i++ {                             //@find
+		node = node.next[s[i]-'a']                            //@find
+		if node == nil {                                      //@find
+			return nil                                        //@find
+		}
+	}
+	return node
+}
+`,
   },
   quiz: [
     { q: 'You insert "tea" and "ten" into an empty trie. How many letter nodes does it hold (not counting the root)?',
@@ -800,6 +987,89 @@ class WordDictionary {
         Node kid = node.kids[ch - 'a'];                              //@match
         return kid != null && dfs(kid, word, i + 1);                 //@match
     }
+}
+`,
+    cpp: `
+class WordDictionary {
+    struct Node {
+        Node* kids[26]{};
+        bool end = false;
+    };
+    Node* root = new Node();
+
+    bool dfs(Node* node, const string& word, int i) {
+        if (i == (int)word.size()) return node->end;                 //@end
+        char ch = word[i];
+        if (ch == '.') {                                             //@dot
+            for (Node* kid : node->kids) {                           //@dot
+                if (kid && dfs(kid, word, i + 1)) return true;       //@dot
+            }
+            return false;                                            //@dot
+        }
+        Node* kid = node->kids[ch - 'a'];                            //@match
+        return kid && dfs(kid, word, i + 1);                         //@match
+    }
+
+public:
+    void addWord(string word) {
+        Node* node = root;
+        for (char ch : word) {                                       //@add
+            if (!node->kids[ch - 'a']) node->kids[ch - 'a'] = new Node(); //@add
+            node = node->kids[ch - 'a'];                             //@add
+        }
+        node->end = true;                                            //@add
+    }
+
+    bool search(string word) {
+        return dfs(root, word, 0);
+    }
+};
+`,
+    go: `
+type wdNode struct {
+	kids [26]*wdNode
+	end  bool
+}
+
+type WordDictionary struct {
+	root *wdNode
+}
+
+func Constructor() WordDictionary {
+	return WordDictionary{root: &wdNode{}}
+}
+
+func (d *WordDictionary) AddWord(word string) {
+	node := d.root
+	for i := 0; i < len(word); i++ {                          //@add
+		idx := word[i] - 'a'                                  //@add
+		if node.kids[idx] == nil {                            //@add
+			node.kids[idx] = &wdNode{}                        //@add
+		}
+		node = node.kids[idx]                                 //@add
+	}
+	node.end = true                                           //@add
+}
+
+func (d *WordDictionary) Search(word string) bool {
+	var dfs func(node *wdNode, i int) bool
+	dfs = func(node *wdNode, i int) bool {
+		if i == len(word) {                                   //@end
+			return node.end                                   //@end
+		}
+		ch := word[i]
+		if ch == '.' {                                        //@dot
+			for _, kid := range node.kids {                   //@dot
+				if kid != nil && dfs(kid, i+1) {              //@dot
+					return true                               //@dot
+				}
+			}
+			return false                                      //@dot
+		}
+		kid := node.kids[ch-'a']                              //@match
+		return kid != nil && dfs(kid, i+1)                    //@match
+	}
+	return dfs(d.root, 0)
 }
 `,
   },
@@ -1022,6 +1292,99 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+    struct Node {
+        Node* kids[26]{};
+        int size = 0;
+        string word;
+    };
+
+    void dfs(vector<vector<char>>& board, int r, int c, Node* parent, vector<string>& found) {
+        if (r < 0 || c < 0 || r >= (int)board.size() || c >= (int)board[0].size()) return; //@dfs
+        char ch = board[r][c];
+        if (ch == '#' || !parent->kids[ch - 'a']) return;                      //@prune
+        Node* node = parent->kids[ch - 'a'];                                   //@prune
+        if (!node->word.empty()) { found.push_back(node->word); node->word.clear(); } //@found
+        board[r][c] = '#';                                                     //@dfs
+        dfs(board, r + 1, c, node, found); dfs(board, r - 1, c, node, found);  //@dfs
+        dfs(board, r, c + 1, node, found); dfs(board, r, c - 1, node, found);  //@dfs
+        board[r][c] = ch;                                                      //@dfs
+        if (node->size == 0) { parent->kids[ch - 'a'] = nullptr; parent->size--; } //@trim
+    }
+
+public:
+    vector<string> findWords(vector<vector<char>>& board, vector<string>& words) {
+        Node* root = new Node();
+        for (const string& w : words) {                                        //@build
+            Node* node = root;                                                 //@build
+            for (char ch : w) {                                                //@build
+                if (!node->kids[ch - 'a']) { node->kids[ch - 'a'] = new Node(); node->size++; } //@build
+                node = node->kids[ch - 'a'];                                   //@build
+            }
+            node->word = w;                                                    //@build
+        }
+        vector<string> found;
+        for (int r = 0; r < (int)board.size(); r++) {                          //@start
+            for (int c = 0; c < (int)board[0].size(); c++) dfs(board, r, c, root, found); //@start
+        }
+        return found;
+    }
+};
+`,
+    go: `
+func findWords(board [][]byte, words []string) []string {
+	type node struct {
+		kids [26]*node
+		size int
+		word string
+	}
+	root := &node{}
+	for _, w := range words {                                        //@build
+		cur := root                                                  //@build
+		for i := 0; i < len(w); i++ {                                //@build
+			idx := w[i] - 'a'                                        //@build
+			if cur.kids[idx] == nil {                                //@build
+				cur.kids[idx] = &node{}                              //@build
+				cur.size++                                           //@build
+			}
+			cur = cur.kids[idx]                                      //@build
+		}
+		cur.word = w                                                 //@build
+	}
+	rows, cols := len(board), len(board[0])
+	var found []string
+	var dfs func(r, c int, parent *node)
+	dfs = func(r, c int, parent *node) {
+		if r < 0 || c < 0 || r >= rows || c >= cols {                //@dfs
+			return                                                   //@dfs
+		}
+		ch := board[r][c]
+		if ch == '#' || parent.kids[ch-'a'] == nil {                 //@prune
+			return                                                   //@prune
+		}
+		cur := parent.kids[ch-'a']                                   //@prune
+		if cur.word != "" {                                          //@found
+			found = append(found, cur.word)                          //@found
+			cur.word = ""                                            //@found
+		}
+		board[r][c] = '#'                                            //@dfs
+		dfs(r+1, c, cur); dfs(r-1, c, cur)                           //@dfs
+		dfs(r, c+1, cur); dfs(r, c-1, cur)                           //@dfs
+		board[r][c] = ch                                             //@dfs
+		if cur.size == 0 {                                           //@trim
+			parent.kids[ch-'a'] = nil                                //@trim
+			parent.size--                                            //@trim
+		}
+	}
+	for r := 0; r < rows; r++ {                                      //@start
+		for c := 0; c < cols; c++ {                                  //@start
+			dfs(r, c, root)                                          //@start
+		}
+	}
+	return found
+}
+`,
   },
   quiz: [
     { q: 'Grid row [d, o, g], words "dog" and "dot". The DFS from d reaches o. What happens next?',
@@ -1229,6 +1592,64 @@ class MedianFinder {
         if (low.size() > high.size()) return low.peek();           //@median
         return (low.peek() + high.peek()) / 2.0;                   //@median
     }
+}
+`,
+    cpp: `
+class MedianFinder {
+    priority_queue<int> low;                             // max-heap
+    priority_queue<int, vector<int>, greater<int>> high; // min-heap
+
+public:
+    void addNum(int num) {
+        low.push(num);                                   //@push
+        high.push(low.top()); low.pop();                 //@move
+        if (high.size() > low.size()) {                  //@balance
+            low.push(high.top()); high.pop();            //@balance
+        }
+    }
+
+    double findMedian() {
+        if (low.size() > high.size()) return low.top();  //@median
+        return (low.top() + high.top()) / 2.0;           //@median
+    }
+};
+`,
+    go: `
+type intHeap []int
+
+func (h intHeap) Len() int           { return len(h) }
+func (h intHeap) Less(i, j int) bool { return h[i] < h[j] }
+func (h intHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *intHeap) Push(x any)        { *h = append(*h, x.(int)) }
+func (h *intHeap) Pop() any {
+	old := *h
+	x := old[len(old)-1]
+	*h = old[:len(old)-1]
+	return x
+}
+
+type MedianFinder struct {
+	low  intHeap // smaller half, max-heap (negated)
+	high intHeap // larger half, min-heap
+}
+
+func Constructor() MedianFinder {
+	return MedianFinder{}
+}
+
+func (mf *MedianFinder) AddNum(num int) {
+	heap.Push(&mf.low, -num)                                      //@push
+	heap.Push(&mf.high, -heap.Pop(&mf.low).(int))                 //@move
+	if mf.high.Len() > mf.low.Len() {                             //@balance
+		heap.Push(&mf.low, -heap.Pop(&mf.high).(int))             //@balance
+	}
+}
+
+func (mf *MedianFinder) FindMedian() float64 {
+	if mf.low.Len() > mf.high.Len() {                             //@median
+		return float64(-mf.low[0])                                //@median
+	}
+	return float64(-mf.low[0]+mf.high[0]) / 2.0                   //@median
 }
 `,
   },

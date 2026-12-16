@@ -102,6 +102,31 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+public:
+    int maxProfit(vector<int>& prices) {
+        int lowest = prices[0];                  //@init
+        int best = 0;                            //@init
+        for (int p : prices) {                   //@loop
+            lowest = min(lowest, p);             //@low
+            best = max(best, p - lowest);        //@sell
+        }
+        return best;                             //@end
+    }
+};
+`,
+    go: `
+func maxProfit(prices []int) int {
+    lowest := prices[0]                          //@init
+    best := 0                                    //@init
+    for _, p := range prices {                   //@loop
+        lowest = min(lowest, p)                  //@low
+        best = max(best, p-lowest)               //@sell
+    }
+    return best                                  //@end
+}
+`,
   },
   quiz: [
     { q: 'Prices [8, 6, 4, 3] only fall. What does the one-pass method return?',
@@ -234,6 +259,39 @@ class Solution {
         }
         return best;                                         //@end
     }
+}
+`,
+    cpp: `
+class Solution {
+public:
+    int lengthOfLongestSubstring(string s) {
+        unordered_map<char, int> last;                       //@init
+        int left = 0, best = 0;                              //@init
+        for (int right = 0; right < (int)s.size(); right++) { //@loop
+            char ch = s[right];                              //@loop
+            if (last.count(ch) && last[ch] >= left) {        //@dup
+                left = last[ch] + 1;                         //@dup
+            }
+            last[ch] = right;                                //@save
+            best = max(best, right - left + 1);              //@best
+        }
+        return best;                                         //@end
+    }
+};
+`,
+    go: `
+func lengthOfLongestSubstring(s string) int {
+    last := make(map[byte]int)                               //@init
+    left, best := 0, 0                                       //@init
+    for right := 0; right < len(s); right++ {                //@loop
+        ch := s[right]                                       //@loop
+        if prev, ok := last[ch]; ok && prev >= left {        //@dup
+            left = prev + 1                                  //@dup
+        }
+        last[ch] = right                                     //@save
+        best = max(best, right-left+1)                       //@best
+    }
+    return best                                              //@end
 }
 `,
   },
@@ -373,6 +431,42 @@ class Solution {
         }
         return best;                                             //@end
     }
+}
+`,
+    cpp: `
+class Solution {
+public:
+    int characterReplacement(string s, int k) {
+        int count[26] = {};                                      //@init
+        int left = 0, top = 0, best = 0;                         //@init
+        for (int right = 0; right < (int)s.size(); right++) {    //@loop
+            int c = s[right] - 'A';                              //@add
+            top = max(top, ++count[c]);                          //@add
+            if (right - left + 1 - top > k) {                    //@check
+                count[s[left] - 'A']--;                          //@slide
+                left++;                                          //@slide
+            }
+            best = max(best, right - left + 1);                  //@best
+        }
+        return best;                                             //@end
+    }
+};
+`,
+    go: `
+func characterReplacement(s string, k int) int {
+    var count [26]int                                            //@init
+    left, top, best := 0, 0, 0                                   //@init
+    for right := 0; right < len(s); right++ {                    //@loop
+        c := s[right] - 'A'                                      //@add
+        count[c]++                                               //@add
+        top = max(top, count[c])                                 //@add
+        if right-left+1-top > k {                                //@check
+            count[s[left]-'A']--                                 //@slide
+            left++                                               //@slide
+        }
+        best = max(best, right-left+1)                           //@best
+    }
+    return best                                                  //@end
 }
 `,
   },
@@ -535,6 +629,59 @@ class Solution {
         }
         return best == Integer.MAX_VALUE ? "" : s.substring(start, start + best); //@end
     }
+}
+`,
+    cpp: `
+class Solution {
+public:
+    string minWindow(string s, string t) {
+        int need[128] = {};                                          //@init
+        for (char c : t) need[c]++;                                  //@init
+        int missing = t.size(), left = 0, start = 0;                 //@init
+        int best = INT_MAX;                                          //@init
+        for (int right = 0; right < (int)s.size(); right++) {        //@grow
+            if (need[s[right]]-- > 0) missing--;                     //@grow
+            while (missing == 0) {                                   //@valid
+                if (right - left + 1 < best) {                       //@record
+                    best = right - left + 1;                         //@record
+                    start = left;                                    //@record
+                }
+                if (++need[s[left]] > 0) missing++;                  //@shrink
+                left++;                                              //@shrink
+            }
+        }
+        return best == INT_MAX ? "" : s.substr(start, best);         //@end
+    }
+};
+`,
+    go: `
+func minWindow(s string, t string) string {
+    var need [128]int                                                //@init
+    for i := 0; i < len(t); i++ {                                    //@init
+        need[t[i]]++                                                 //@init
+    }
+    missing, left, start, best := len(t), 0, 0, math.MaxInt          //@init
+    for right := 0; right < len(s); right++ {                        //@grow
+        if need[s[right]] > 0 {                                      //@grow
+            missing--                                                //@grow
+        }
+        need[s[right]]--                                             //@grow
+        for missing == 0 {                                           //@valid
+            if right-left+1 < best {                                 //@record
+                best = right - left + 1                              //@record
+                start = left                                         //@record
+            }
+            need[s[left]]++                                          //@shrink
+            if need[s[left]] > 0 {                                   //@shrink
+                missing++                                            //@shrink
+            }
+            left++                                                   //@shrink
+        }
+    }
+    if best == math.MaxInt {                                         //@end
+        return ""                                                    //@end
+    }
+    return s[start : start+best]                                     //@end
 }
 `,
   },

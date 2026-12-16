@@ -102,6 +102,29 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+public:
+    int climbStairs(int n) {
+        int a = 1, b = 1;                  //@init
+        for (int i = 2; i <= n; i++) {     //@loop
+            int c = a + b;                 //@step
+            a = b;                         //@step
+            b = c;                         //@step
+        }
+        return b;                          //@ret
+    }
+};
+`,
+    go: `
+func climbStairs(n int) int {
+    a, b := 1, 1                //@init
+    for i := 2; i <= n; i++ {   //@loop
+        a, b = b, a+b           //@step
+    }
+    return b                    //@ret
+}
+`,
   },
   quiz: [
     { q: 'Same stairs, but you may climb 1, 2 or 3 at a time. What is the recurrence?',
@@ -222,6 +245,29 @@ class Solution {
         }
         return cur;                                  //@ret
     }
+}
+`,
+    cpp: `
+class Solution {
+public:
+    int rob(vector<int>& nums) {
+        int prev = 0, cur = 0;                       //@init
+        for (int x : nums) {                         //@loop
+            int next = max(cur, prev + x);           //@pick
+            prev = cur;                              //@pick
+            cur = next;                              //@pick
+        }
+        return cur;                                  //@ret
+    }
+};
+`,
+    go: `
+func rob(nums []int) int {
+    prev, cur := 0, 0                       //@init
+    for _, x := range nums {                //@loop
+        prev, cur = cur, max(cur, prev+x)   //@pick
+    }
+    return cur                              //@ret
 }
 `,
   },
@@ -363,6 +409,42 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+public:
+    int rob(vector<int>& nums) {
+        int n = nums.size();
+        if (n == 1) return nums[0];                              //@one
+        return max(line(nums, 0, n - 2), line(nums, 1, n - 1));  //@ret
+    }
+
+private:
+    int line(const vector<int>& nums, int lo, int hi) {          //@helper
+        int prev = 0, cur = 0;                                   //@helper
+        for (int i = lo; i <= hi; i++) {                         //@helper
+            int next = max(cur, prev + nums[i]);                 //@helper
+            prev = cur;                                          //@helper
+            cur = next;                                          //@helper
+        }
+        return cur;                                              //@helper
+    }
+};
+`,
+    go: `
+func rob(nums []int) int {
+    if len(nums) == 1 {                                     //@one
+        return nums[0]                                      //@one
+    }
+    line := func(houses []int) int {                        //@helper
+        prev, cur := 0, 0                                   //@helper
+        for _, x := range houses {                          //@helper
+            prev, cur = cur, max(cur, prev+x)               //@helper
+        }
+        return cur                                          //@helper
+    }
+    return max(line(nums[:len(nums)-1]), line(nums[1:]))    //@ret
+}
+`,
   },
   quiz: [
     { q: 'Circle of houses [2, 3, 2]. What is the most you can rob?',
@@ -493,6 +575,29 @@ class Solution {
         }
         return best;                               //@ret
     }
+}
+`,
+    cpp: `
+class Solution {
+public:
+    int maxSubArray(vector<int>& nums) {
+        int best = nums[0], cur = nums[0];         //@init
+        for (int i = 1; i < nums.size(); i++) {    //@loop
+            cur = max(nums[i], cur + nums[i]);     //@ext
+            best = max(best, cur);                 //@best
+        }
+        return best;                               //@ret
+    }
+};
+`,
+    go: `
+func maxSubArray(nums []int) int {
+    best, cur := nums[0], nums[0]   //@init
+    for _, x := range nums[1:] {    //@loop
+        cur = max(x, cur+x)         //@ext
+        best = max(best, cur)       //@best
+    }
+    return best                     //@ret
 }
 `,
   },
@@ -632,6 +737,33 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+public:
+    int maxProduct(vector<int>& nums) {
+        int hi = nums[0], lo = nums[0], best = nums[0];    //@init
+        for (int i = 1; i < nums.size(); i++) {            //@loop
+            int x = nums[i], a = hi * x, b = lo * x;       //@cand
+            hi = max({x, a, b});                           //@upd
+            lo = min({x, a, b});                           //@upd
+            best = max(best, hi);                          //@best
+        }
+        return best;                                       //@ret
+    }
+};
+`,
+    go: `
+func maxProduct(nums []int) int {
+    hi, lo, best := nums[0], nums[0], nums[0]   //@init
+    for _, x := range nums[1:] {                //@loop
+        a, b := hi*x, lo*x                      //@cand
+        hi = max(x, a, b)                       //@upd
+        lo = min(x, a, b)                       //@upd
+        best = max(best, hi)                    //@best
+    }
+    return best                                 //@ret
+}
+`,
   },
   quiz: [
     { q: 'Before the next value, hi = 5 and lo = -10. The next value is -3. What is the new hi?',
@@ -744,6 +876,31 @@ class Solution {
         }
         return true;                                 //@ret
     }
+}
+`,
+    cpp: `
+class Solution {
+public:
+    bool canJump(vector<int>& nums) {
+        int reach = 0;                               //@init
+        for (int i = 0; i < nums.size(); i++) {      //@loop
+            if (i > reach) return false;             //@stuck
+            reach = max(reach, i + nums[i]);         //@reach
+        }
+        return true;                                 //@ret
+    }
+};
+`,
+    go: `
+func canJump(nums []int) bool {
+    reach := 0                  //@init
+    for i, x := range nums {    //@loop
+        if i > reach {          //@stuck
+            return false        //@stuck
+        }
+        reach = max(reach, i+x) //@reach
+    }
+    return true                 //@ret
 }
 `,
   },
@@ -882,6 +1039,38 @@ class Solution {
         }
         return dp[n];                                      //@ret
     }
+}
+`,
+    cpp: `
+class Solution {
+public:
+    int numDecodings(string s) {
+        int n = s.size();
+        vector<int> dp(n + 1, 0);                          //@init
+        dp[0] = 1;                                         //@init
+        for (int i = 1; i <= n; i++) {                     //@loop
+            if (s[i - 1] != '0') dp[i] += dp[i - 1];       //@one
+            if (i > 1) {                                   //@two
+                int two = stoi(s.substr(i - 2, 2));        //@two
+                if (two >= 10 && two <= 26) dp[i] += dp[i - 2];   //@two
+            }
+        }
+        return dp[n];                                      //@ret
+    }
+};
+`,
+    go: `
+func numDecodings(s string) int {
+    n := len(s)
+    dp := make([]int, n+1)                                      //@init
+    dp[0] = 1                                                   //@init
+    for i := 1; i <= n; i++ {                                   //@loop
+        if s[i-1] != '0' { dp[i] += dp[i-1] }                   //@one
+        if i > 1 && s[i-2:i] >= "10" && s[i-2:i] <= "26" {      //@two
+            dp[i] += dp[i-2]                                    //@two
+        }
+    }
+    return dp[n]                                                //@ret
 }
 `,
   },

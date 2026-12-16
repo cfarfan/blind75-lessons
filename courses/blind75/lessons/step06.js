@@ -112,6 +112,29 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+public:
+    TreeNode* invertTree(TreeNode* root) {
+        if (!root) return nullptr;                  //@base
+        TreeNode* left = invertTree(root->left);    //@rec
+        TreeNode* right = invertTree(root->right);  //@rec
+        root->left = right;                         //@swap
+        root->right = left;                         //@swap
+        return root;                                //@ret
+    }
+};
+`,
+    go: `
+func invertTree(root *TreeNode) *TreeNode {
+    if root == nil { return nil }                   //@base
+    left := invertTree(root.Left)                   //@rec
+    right := invertTree(root.Right)                 //@rec
+    root.Left = right                               //@swap
+    root.Right = left                               //@swap
+    return root                                     //@ret
+}
+`,
   },
   quiz: [
     { q: 'Root 6 has a left child 2 (whose left child is 1) and a right child 9. After inverting, where is 1?',
@@ -221,6 +244,25 @@ class Solution {
         int right = maxDepth(root.right);         //@rec
         return 1 + Math.max(left, right);         //@ret
     }
+}
+`,
+    cpp: `
+class Solution {
+public:
+    int maxDepth(TreeNode* root) {
+        if (!root) return 0;                      //@base
+        int left = maxDepth(root->left);          //@rec
+        int right = maxDepth(root->right);        //@rec
+        return 1 + max(left, right);              //@ret
+    }
+};
+`,
+    go: `
+func maxDepth(root *TreeNode) int {
+    if root == nil { return 0 }                   //@base
+    left := maxDepth(root.Left)                   //@rec
+    right := maxDepth(root.Right)                 //@rec
+    return 1 + max(left, right)                   //@ret
 }
 `,
   },
@@ -336,6 +378,23 @@ class Solution {
         if (p == null || q == null || p.val != q.val) return false;  //@diff
         return isSameTree(p.left, q.left) && isSameTree(p.right, q.right); //@rec
     }
+}
+`,
+    cpp: `
+class Solution {
+public:
+    bool isSameTree(TreeNode* p, TreeNode* q) {
+        if (!p && !q) return true;                                    //@both
+        if (!p || !q || p->val != q->val) return false;               //@diff
+        return isSameTree(p->left, q->left) && isSameTree(p->right, q->right); //@rec
+    }
+};
+`,
+    go: `
+func isSameTree(p *TreeNode, q *TreeNode) bool {
+    if p == nil && q == nil { return true }                           //@both
+    if p == nil || q == nil || p.Val != q.Val { return false }        //@diff
+    return isSameTree(p.Left, q.Left) && isSameTree(p.Right, q.Right) //@rec
 }
 `,
   },
@@ -480,6 +539,36 @@ class Solution {
         if (a == null || b == null || a.val != b.val) return false;     //@same
         return same(a.left, b.left) && same(a.right, b.right);          //@same
     }
+}
+`,
+    cpp: `
+class Solution {
+public:
+    bool isSubtree(TreeNode* root, TreeNode* subRoot) {
+        if (!root) return false;                                        //@base
+        if (same(root, subRoot)) return true;                           //@check
+        return isSubtree(root->left, subRoot) || isSubtree(root->right, subRoot); //@rec
+    }
+
+private:
+    bool same(TreeNode* a, TreeNode* b) {
+        if (!a && !b) return true;                                      //@same
+        if (!a || !b || a->val != b->val) return false;                 //@same
+        return same(a->left, b->left) && same(a->right, b->right);      //@same
+    }
+};
+`,
+    go: `
+func isSubtree(root *TreeNode, subRoot *TreeNode) bool {
+    if root == nil { return false }                                     //@base
+    if same(root, subRoot) { return true }                              //@check
+    return isSubtree(root.Left, subRoot) || isSubtree(root.Right, subRoot) //@rec
+}
+
+func same(a, b *TreeNode) bool {
+    if a == nil && b == nil { return true }                             //@same
+    if a == nil || b == nil || a.Val != b.Val { return false }          //@same
+    return same(a.Left, b.Left) && same(a.Right, b.Right)               //@same
 }
 `,
   },
@@ -637,6 +726,47 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+public:
+    vector<vector<int>> levelOrder(TreeNode* root) {
+        vector<vector<int>> res;                              //@init
+        if (!root) return res;                                //@init
+        queue<TreeNode*> q;                                   //@init
+        q.push(root);                                         //@init
+        while (!q.empty()) {                                  //@size
+            vector<int> level;                                //@size
+            for (int n = q.size(); n > 0; n--) {              //@size
+                TreeNode* node = q.front(); q.pop();          //@pop
+                level.push_back(node->val);                   //@pop
+                if (node->left) q.push(node->left);           //@push
+                if (node->right) q.push(node->right);         //@push
+            }
+            res.push_back(level);                             //@add
+        }
+        return res;                                           //@add
+    }
+};
+`,
+    go: `
+func levelOrder(root *TreeNode) [][]int {
+    res := [][]int{}                                          //@init
+    if root == nil { return res }                             //@init
+    q := []*TreeNode{root}                                    //@init
+    for len(q) > 0 {                                          //@size
+        n := len(q)                                           //@size
+        level := make([]int, 0, n)                            //@size
+        for i := 0; i < n; i++ {                              //@size
+            node := q[0]; q = q[1:]                           //@pop
+            level = append(level, node.Val)                   //@pop
+            if node.Left != nil { q = append(q, node.Left) }   //@push
+            if node.Right != nil { q = append(q, node.Right) } //@push
+        }
+        res = append(res, level)                              //@add
+    }
+    return res                                                //@add
+}
+`,
   },
   quiz: [
     { q: 'Root 5 has children 2 and 9; 2 has a right child 4; 9 has a left child 7. What does level order return?',
@@ -792,6 +922,45 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+    unordered_map<int, int> idx;
+    int pre = 0;
+
+    TreeNode* build(vector<int>& preorder, int lo, int hi) {
+        if (lo > hi) return nullptr;                    //@base
+        TreeNode* root = new TreeNode(preorder[pre++]); //@root
+        int mid = idx[root->val];                       //@split
+        root->left = build(preorder, lo, mid - 1);      //@rec
+        root->right = build(preorder, mid + 1, hi);     //@rec
+        return root;                                    //@rec
+    }
+
+public:
+    TreeNode* buildTree(vector<int>& preorder, vector<int>& inorder) {
+        for (int i = 0; i < (int)inorder.size(); i++) idx[inorder[i]] = i; //@map
+        return build(preorder, 0, (int)inorder.size() - 1);
+    }
+};
+`,
+    go: `
+func buildTree(preorder []int, inorder []int) *TreeNode {
+    idx := make(map[int]int, len(inorder))              //@map
+    for i, v := range inorder { idx[v] = i }            //@map
+    pre := 0                                            //@map
+    var build func(lo, hi int) *TreeNode
+    build = func(lo, hi int) *TreeNode {
+        if lo > hi { return nil }                       //@base
+        root := &TreeNode{Val: preorder[pre]}           //@root
+        pre++                                           //@root
+        mid := idx[root.Val]                            //@split
+        root.Left = build(lo, mid-1)                    //@rec
+        root.Right = build(mid+1, hi)                   //@rec
+        return root                                     //@rec
+    }
+    return build(0, len(inorder)-1)
+}
+`,
   },
   quiz: [
     { q: 'preorder = [4, 7, 9], inorder = [7, 4, 9]. What tree do you get?',
@@ -928,6 +1097,40 @@ class Solution {
         best = Math.max(best, node.val + left + right);  //@path
         return node.val + Math.max(left, right);         //@up
     }
+}
+`,
+    cpp: `
+class Solution {
+    int best = INT_MIN;                                  //@init
+
+    int gain(TreeNode* node) {
+        if (!node) return 0;                             //@base
+        int left = max(gain(node->left), 0);             //@clamp
+        int right = max(gain(node->right), 0);           //@clamp
+        best = max(best, node->val + left + right);      //@path
+        return node->val + max(left, right);             //@up
+    }
+
+public:
+    int maxPathSum(TreeNode* root) {
+        gain(root);                                      //@ret
+        return best;                                     //@ret
+    }
+};
+`,
+    go: `
+func maxPathSum(root *TreeNode) int {
+    best := math.MinInt                                  //@init
+    var gain func(node *TreeNode) int
+    gain = func(node *TreeNode) int {
+        if node == nil { return 0 }                      //@base
+        left := max(gain(node.Left), 0)                  //@clamp
+        right := max(gain(node.Right), 0)                //@clamp
+        best = max(best, node.Val+left+right)            //@path
+        return node.Val + max(left, right)               //@up
+    }
+    gain(root)                                           //@ret
+    return best                                          //@ret
 }
 `,
   },
@@ -1121,6 +1324,73 @@ public class Codec {
         node.right = build(tokens);                         //@dval
         return node;                                        //@dval
     }
+}
+`,
+    cpp: `
+class Codec {
+    void walk(TreeNode* node, string& out) {
+        if (!node) { out += "#,"; return; }                 //@snull
+        out += to_string(node->val) + ',';                  //@sval
+        walk(node->left, out);                              //@sval
+        walk(node->right, out);                             //@sval
+    }
+
+    TreeNode* build(istringstream& in) {
+        string t;
+        getline(in, t, ',');                                //@read
+        if (t == "#") return nullptr;                       //@dnull
+        TreeNode* node = new TreeNode(stoi(t));             //@dval
+        node->left = build(in);                             //@dval
+        node->right = build(in);                            //@dval
+        return node;                                        //@dval
+    }
+
+public:
+    string serialize(TreeNode* root) {
+        string out;
+        walk(root, out);
+        out.pop_back();                                     //@join
+        return out;                                         //@join
+    }
+
+    TreeNode* deserialize(string data) {
+        istringstream in(data);                             //@split
+        return build(in);
+    }
+};
+`,
+    go: `
+type Codec struct{}
+
+func Constructor() Codec { return Codec{} }
+
+func (c *Codec) serialize(root *TreeNode) string {
+    var out []string
+    var walk func(node *TreeNode)
+    walk = func(node *TreeNode) {
+        if node == nil { out = append(out, "#"); return }   //@snull
+        out = append(out, strconv.Itoa(node.Val))           //@sval
+        walk(node.Left)                                     //@sval
+        walk(node.Right)                                    //@sval
+    }
+    walk(root)
+    return strings.Join(out, ",")                           //@join
+}
+
+func (c *Codec) deserialize(data string) *TreeNode {
+    tokens := strings.Split(data, ",")                      //@split
+    i := 0                                                  //@split
+    var build func() *TreeNode
+    build = func() *TreeNode {
+        t := tokens[i]; i++                                 //@read
+        if t == "#" { return nil }                          //@dnull
+        v, _ := strconv.Atoi(t)                             //@dval
+        node := &TreeNode{Val: v}                           //@dval
+        node.Left = build()                                 //@dval
+        node.Right = build()                                //@dval
+        return node                                         //@dval
+    }
+    return build()
 }
 `,
   },

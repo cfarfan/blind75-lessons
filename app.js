@@ -534,13 +534,15 @@
   }
 
   // ---------- code panel: the lesson's solution in several languages, with the lines the current step runs lit ----------
-  // Lesson field code: { py, ts, js, java } (any subset). A line ending in a marker comment, "#@loop" or "//@loop,ret",
+  // Lesson field code: { py, ts, js, java, cpp, go } (any subset). A line ending in a marker comment, "#@loop" or "//@loop,ret",
   // belongs to those tags; the marker is not shown. Step field code: 'loop' or ['loop', 'ret'] lights those lines.
   const CODE_LANGS = [
     { k: 'py', name: 'Python', cmt: '#', kw: 'and as break class continue def elif else False for from if import in is lambda None not or pass return self True while with yield nonlocal' },
     { k: 'ts', name: 'TypeScript', cmt: '//', kw: 'break class const continue else false for function if in let new null of return this true type undefined while number string boolean void' },
     { k: 'js', name: 'JavaScript', cmt: '//', kw: 'break class const continue else false for function if in let new null of return this true undefined while' },
     { k: 'java', name: 'Java', cmt: '//', kw: 'boolean break char class continue else false final for if int long new null private public return static this true void while var' },
+    { k: 'cpp', name: 'C++', cmt: '//', kw: 'auto bool break case char class const continue default do double else false float for if inline int long namespace new nullptr private public return short signed sizeof static struct switch template this true typename unsigned using virtual void while' },
+    { k: 'go', name: 'Go', cmt: '//', kw: 'bool break byte case chan const continue default defer else fallthrough false float64 for func go goto if import int int32 int64 interface make map nil package range return rune select string struct switch true type var' },
   ];
   const MARK = /\s*(?:#|\/\/)@([\w,-]+)\s*$/;
   function parseCode(src) {                      // → [{ text, tags }], without blank edges and common indentation

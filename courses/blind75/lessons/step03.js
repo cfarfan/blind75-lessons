@@ -107,6 +107,37 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+public:
+    int findMin(vector<int>& nums) {
+        int l = 0, r = (int)nums.size() - 1;  //@init
+        while (l < r) {                       //@loop
+            int m = l + (r - l) / 2;          //@mid
+            if (nums[m] > nums[r]) {          //@cmp
+                l = m + 1;                    //@left
+            } else {
+                r = m;                        //@right
+            }
+        }
+        return nums[l];                       //@ret
+    }
+};
+`,
+    go: `
+func findMin(nums []int) int {
+    l, r := 0, len(nums)-1                    //@init
+    for l < r {                               //@loop
+        m := l + (r-l)/2                      //@mid
+        if nums[m] > nums[r] {                //@cmp
+            l = m + 1                         //@left
+        } else {
+            r = m                             //@right
+        }
+    }
+    return nums[l]                            //@ret
+}
+`,
   },
   quiz: [
     { q: 'nums = [8, 9, 2, 4, 6], l = 0, r = 4, so m = 2. What happens next?',
@@ -274,6 +305,59 @@ class Solution {
         }
         return -1;
     }
+}
+`,
+    cpp: `
+class Solution {
+public:
+    int search(vector<int>& nums, int target) {
+        int l = 0, r = (int)nums.size() - 1;                  //@init
+        while (l <= r) {                                      //@loop
+            int m = l + (r - l) / 2;                          //@mid
+            if (nums[m] == target) {                          //@check
+                return m;                                     //@hit
+            }
+            if (nums[l] <= nums[m]) {                         //@lsorted
+                if (nums[l] <= target && target < nums[m]) {  //@lin
+                    r = m - 1;
+                } else {
+                    l = m + 1;                                //@lout
+                }
+            } else {                                          //@rsorted
+                if (nums[m] < target && target <= nums[r]) {  //@rin
+                    l = m + 1;
+                } else {
+                    r = m - 1;                                //@rout
+                }
+            }
+        }
+        return -1;
+    }
+};
+`,
+    go: `
+func search(nums []int, target int) int {
+    l, r := 0, len(nums)-1                                    //@init
+    for l <= r {                                              //@loop
+        m := l + (r-l)/2                                      //@mid
+        if nums[m] == target {                                //@check
+            return m                                          //@hit
+        }
+        if nums[l] <= nums[m] {                               //@lsorted
+            if nums[l] <= target && target < nums[m] {        //@lin
+                r = m - 1
+            } else {
+                l = m + 1                                     //@lout
+            }
+        } else {                                              //@rsorted
+            if nums[m] < target && target <= nums[r] {        //@rin
+                l = m + 1
+            } else {
+                r = m - 1                                     //@rout
+            }
+        }
+    }
+    return -1
 }
 `,
   },

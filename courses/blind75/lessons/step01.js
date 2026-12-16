@@ -131,6 +131,45 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+public:
+    bool isPalindrome(string s) {
+        int l = 0, r = (int)s.size() - 1;                                 //@init
+        while (l < r) {                                                   //@loop
+            while (l < r && !isalnum(s[l])) l++;                          //@skip
+            while (l < r && !isalnum(s[r])) r--;                          //@skip
+            if (tolower(s[l]) != tolower(s[r])) {                         //@cmp
+                return false;                                             //@false
+            }
+            l++;                                                          //@move
+            r--;                                                          //@move
+        }
+        return true;                                                      //@end
+    }
+};
+`,
+    go: `
+func isPalindrome(s string) bool {
+    rs := []rune(s)
+    ok := func(r rune) bool { return unicode.IsLetter(r) || unicode.IsDigit(r) }
+    l, r := 0, len(rs)-1                                                  //@init
+    for l < r {                                                           //@loop
+        for l < r && !ok(rs[l]) {                                         //@skip
+            l++                                                           //@skip
+        }
+        for l < r && !ok(rs[r]) {                                         //@skip
+            r--                                                           //@skip
+        }
+        if unicode.ToLower(rs[l]) != unicode.ToLower(rs[r]) {             //@cmp
+            return false                                                  //@false
+        }
+        l++                                                               //@move
+        r--                                                               //@move
+    }
+    return true                                                           //@end
+}
+`,
   },
   quiz: [
     { q: 'For s = "No, on", what do the first two comparisons check?',
@@ -268,6 +307,44 @@ class Solution {
         }
         return stack.isEmpty();                                               //@end
     }
+}
+`,
+    cpp: `
+class Solution {
+public:
+    bool isValid(string s) {
+        unordered_map<char, char> pairs = {{')', '('}, {']', '['}, {'}', '{'}}; //@map
+        stack<char> st;                                                       //@init
+        for (char ch : s) {                                                   //@loop
+            if (pairs.count(ch)) {                                            //@close
+                if (st.empty() || st.top() != pairs[ch]) {                    //@pop
+                    return false;                                             //@false
+                }
+                st.pop();                                                     //@pop
+            } else {
+                st.push(ch);                                                  //@push
+            }
+        }
+        return st.empty();                                                    //@end
+    }
+};
+`,
+    go: `
+func isValid(s string) bool {
+    pairs := map[byte]byte{')': '(', ']': '[', '}': '{'}                      //@map
+    var stack []byte                                                          //@init
+    for i := 0; i < len(s); i++ {                                             //@loop
+        ch := s[i]                                                            //@loop
+        if want, ok := pairs[ch]; ok {                                        //@close
+            if len(stack) == 0 || stack[len(stack)-1] != want {               //@pop
+                return false                                                  //@false
+            }
+            stack = stack[:len(stack)-1]                                      //@pop
+        } else {
+            stack = append(stack, ch)                                         //@push
+        }
+    }
+    return len(stack) == 0                                                    //@end
 }
 `,
   },
@@ -448,6 +525,60 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+public:
+    vector<vector<int>> threeSum(vector<int>& nums) {
+        sort(nums.begin(), nums.end());                          //@sort
+        vector<vector<int>> res;
+        int n = nums.size();
+        for (int i = 0; i < n - 2; i++) {                        //@fix
+            if (i > 0 && nums[i] == nums[i - 1]) continue;       //@dup
+            int l = i + 1, r = n - 1;                            //@ptrs
+            while (l < r) {                                      //@ptrs
+                int s = nums[i] + nums[l] + nums[r];             //@sum
+                if (s < 0) l++;                                  //@move
+                else if (s > 0) r--;                             //@move
+                else {
+                    res.push_back({nums[i], nums[l], nums[r]});  //@found
+                    l++;                                         //@found
+                    r--;                                         //@found
+                    while (l < r && nums[l] == nums[l - 1]) l++; //@skipl
+                }
+            }
+        }
+        return res;                                              //@end
+    }
+};
+`,
+    go: `
+func threeSum(nums []int) [][]int {
+    sort.Ints(nums)                                              //@sort
+    var res [][]int
+    for i := 0; i < len(nums)-2; i++ {                           //@fix
+        if i > 0 && nums[i] == nums[i-1] {                       //@dup
+            continue                                             //@dup
+        }
+        l, r := i+1, len(nums)-1                                 //@ptrs
+        for l < r {                                              //@ptrs
+            s := nums[i] + nums[l] + nums[r]                     //@sum
+            if s < 0 {                                           //@move
+                l++                                              //@move
+            } else if s > 0 {                                    //@move
+                r--                                              //@move
+            } else {
+                res = append(res, []int{nums[i], nums[l], nums[r]}) //@found
+                l++                                              //@found
+                r--                                              //@found
+                for l < r && nums[l] == nums[l-1] {              //@skipl
+                    l++                                          //@skipl
+                }
+            }
+        }
+    }
+    return res                                                   //@end
+}
+`,
   },
   quiz: [
     { q: 'Sorted [-4, -1, 1, 3, 5], i on -4, l on -1, r on 5: -4 + -1 + 5 = 0. What happens next?',
@@ -566,6 +697,38 @@ class Solution {
         }
         return best;                                                //@end
     }
+}
+`,
+    cpp: `
+class Solution {
+public:
+    int maxArea(vector<int>& height) {
+        int l = 0, r = (int)height.size() - 1;                      //@init
+        int best = 0;                                               //@init
+        while (l < r) {                                             //@loop
+            int area = min(height[l], height[r]) * (r - l);         //@area
+            best = max(best, area);                                 //@area
+            if (height[l] < height[r]) l++;                         //@move
+            else r--;                                               //@move
+        }
+        return best;                                                //@end
+    }
+};
+`,
+    go: `
+func maxArea(height []int) int {
+    l, r := 0, len(height)-1                                        //@init
+    best := 0                                                       //@init
+    for l < r {                                                     //@loop
+        area := min(height[l], height[r]) * (r - l)                 //@area
+        best = max(best, area)                                      //@area
+        if height[l] < height[r] {                                  //@move
+            l++                                                     //@move
+        } else {
+            r--                                                     //@move
+        }
+    }
+    return best                                                     //@end
 }
 `,
   },

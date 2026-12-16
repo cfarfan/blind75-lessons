@@ -109,6 +109,34 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+public:
+    ListNode* reverseList(ListNode* head) {
+        ListNode *prev = nullptr, *curr = head;  //@init
+        while (curr) {                           //@loop
+            ListNode* next = curr->next;         //@save
+            curr->next = prev;                   //@flip
+            prev = curr;                         //@move
+            curr = next;                         //@move
+        }
+        return prev;                             //@ret
+    }
+};
+`,
+    go: `
+func reverseList(head *ListNode) *ListNode {
+    var prev *ListNode           //@init
+    curr := head                 //@init
+    for curr != nil {            //@loop
+        next := curr.Next        //@save
+        curr.Next = prev         //@flip
+        prev = curr              //@move
+        curr = next              //@move
+    }
+    return prev                  //@ret
+}
+`,
   },
   quiz: [
     { q: 'Inside the loop you write curr.next = prev first, and only then next = curr.next. What happens?',
@@ -268,6 +296,49 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+public:
+    ListNode* mergeTwoLists(ListNode* list1, ListNode* list2) {
+        ListNode dummy;                                     //@init
+        ListNode* tail = &dummy;                            //@init
+        while (list1 && list2) {                            //@loop
+            if (list1->val <= list2->val) {                 //@cmp
+                tail->next = list1;                         //@take1
+                list1 = list1->next;                        //@take1
+            } else {
+                tail->next = list2;                         //@take2
+                list2 = list2->next;                        //@take2
+            }
+            tail = tail->next;                              //@adv
+        }
+        tail->next = list1 ? list1 : list2;                 //@rest
+        return dummy.next;                                  //@ret
+    }
+};
+`,
+    go: `
+func mergeTwoLists(list1 *ListNode, list2 *ListNode) *ListNode {
+    dummy := &ListNode{}                        //@init
+    tail := dummy                               //@init
+    for list1 != nil && list2 != nil {          //@loop
+        if list1.Val <= list2.Val {             //@cmp
+            tail.Next = list1                   //@take1
+            list1 = list1.Next                  //@take1
+        } else {
+            tail.Next = list2                   //@take2
+            list2 = list2.Next                  //@take2
+        }
+        tail = tail.Next                        //@adv
+    }
+    if list1 != nil {                           //@rest
+        tail.Next = list1                       //@rest
+    } else {                                    //@rest
+        tail.Next = list2                       //@rest
+    }
+    return dummy.Next                           //@ret
+}
+`,
   },
   quiz: [
     { q: 'What does the dummy node buy you?',
@@ -402,6 +473,35 @@ public class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+public:
+    bool hasCycle(ListNode* head) {
+        ListNode *slow = head, *fast = head;     //@init
+        while (fast && fast->next) {             //@loop
+            slow = slow->next;                   //@move
+            fast = fast->next->next;             //@move
+            if (slow == fast) {                  //@check
+                return true;                     //@yes
+            }
+        }
+        return false;                            //@no
+    }
+};
+`,
+    go: `
+func hasCycle(head *ListNode) bool {
+    slow, fast := head, head                     //@init
+    for fast != nil && fast.Next != nil {        //@loop
+        slow = slow.Next                         //@move
+        fast = fast.Next.Next                    //@move
+        if slow == fast {                        //@check
+            return true                          //@yes
+        }
+    }
+    return false                                 //@no
+}
+`,
   },
   quiz: [
     { q: 'Inside a cycle, why can fast never jump over slow without landing on it?',
@@ -534,6 +634,39 @@ class Solution {
         slow.next = slow.next.next;               //@cut
         return dummy.next;                        //@ret
     }
+}
+`,
+    cpp: `
+class Solution {
+public:
+    ListNode* removeNthFromEnd(ListNode* head, int n) {
+        ListNode dummy(0, head);                 //@init
+        ListNode *slow = &dummy, *fast = &dummy; //@init
+        for (int i = 0; i <= n; i++) {           //@ahead
+            fast = fast->next;                   //@ahead
+        }
+        while (fast) {                           //@walk
+            slow = slow->next;                   //@walk
+            fast = fast->next;                   //@walk
+        }
+        slow->next = slow->next->next;           //@cut
+        return dummy.next;                       //@ret
+    }
+};
+`,
+    go: `
+func removeNthFromEnd(head *ListNode, n int) *ListNode {
+    dummy := &ListNode{Next: head}               //@init
+    slow, fast := dummy, dummy                   //@init
+    for i := 0; i <= n; i++ {                    //@ahead
+        fast = fast.Next                         //@ahead
+    }
+    for fast != nil {                            //@walk
+        slow = slow.Next                         //@walk
+        fast = fast.Next                         //@walk
+    }
+    slow.Next = slow.Next.Next                   //@cut
+    return dummy.Next                            //@ret
 }
 `,
   },
@@ -725,6 +858,60 @@ class Solution {
             first = n1;                                   //@weave
             second = n2;                                  //@weave
         }
+    }
+}
+`,
+    cpp: `
+class Solution {
+public:
+    void reorderList(ListNode* head) {
+        ListNode *slow = head, *fast = head->next;      //@mid
+        while (fast && fast->next) {                    //@mid
+            slow = slow->next;                          //@mid
+            fast = fast->next->next;                    //@mid
+        }
+        ListNode *second = slow->next, *prev = nullptr; //@cut
+        slow->next = nullptr;                           //@cut
+        while (second) {                                //@rev
+            ListNode* next = second->next;              //@rev
+            second->next = prev;                        //@rev
+            prev = second;                              //@rev
+            second = next;                              //@rev
+        }
+        ListNode* first = head;                         //@weave
+        second = prev;                                  //@weave
+        while (second) {                                //@weave
+            ListNode *n1 = first->next, *n2 = second->next; //@weave
+            first->next = second;                       //@weave
+            second->next = n1;                          //@weave
+            first = n1;                                 //@weave
+            second = n2;                                //@weave
+        }
+    }
+};
+`,
+    go: `
+func reorderList(head *ListNode) {
+    slow, fast := head, head.Next                //@mid
+    for fast != nil && fast.Next != nil {        //@mid
+        slow = slow.Next                         //@mid
+        fast = fast.Next.Next                    //@mid
+    }
+    second := slow.Next                          //@cut
+    slow.Next = nil                              //@cut
+    var prev *ListNode                           //@rev
+    for second != nil {                          //@rev
+        next := second.Next                      //@rev
+        second.Next = prev                       //@rev
+        prev = second                            //@rev
+        second = next                            //@rev
+    }
+    first, second := head, prev                  //@weave
+    for second != nil {                          //@weave
+        n1, n2 := first.Next, second.Next        //@weave
+        first.Next = second                      //@weave
+        second.Next = n1                         //@weave
+        first, second = n1, n2                   //@weave
     }
 }
 `,
@@ -921,6 +1108,50 @@ class Solution {
         }
         return dummy.next;                                      //@ret
     }
+}
+`,
+    cpp: `
+class Solution {
+public:
+    ListNode* mergeKLists(vector<ListNode*>& lists) {
+        auto cmp = [](ListNode* a, ListNode* b) { return a->val > b->val; };
+        priority_queue<ListNode*, vector<ListNode*>, decltype(cmp)> heap(cmp); //@init
+        for (ListNode* h : lists) if (h) heap.push(h);   //@init
+        ListNode dummy; ListNode* tail = &dummy;         //@init
+        while (!heap.empty()) {                          //@loop
+            ListNode* node = heap.top(); heap.pop();     //@pop
+            tail->next = node;                           //@pop
+            tail = node;                                 //@pop
+            if (node->next) heap.push(node->next);       //@push
+        }
+        return dummy.next;                               //@ret
+    }
+};
+`,
+    go: `
+type nodeHeap []*ListNode
+func (h nodeHeap) Len() int           { return len(h) }
+func (h nodeHeap) Less(i, j int) bool { return h[i].Val < h[j].Val }
+func (h nodeHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *nodeHeap) Push(x any)        { *h = append(*h, x.(*ListNode)) }
+func (h *nodeHeap) Pop() any          { old := *h; x := old[len(old)-1]; *h = old[:len(old)-1]; return x }
+
+func mergeKLists(lists []*ListNode) *ListNode {
+    h := &nodeHeap{}                             //@init
+    for _, node := range lists {                 //@init
+        if node != nil { heap.Push(h, node) }    //@init
+    }
+    dummy := &ListNode{}                         //@init
+    tail := dummy                                //@init
+    for h.Len() > 0 {                            //@loop
+        node := heap.Pop(h).(*ListNode)          //@pop
+        tail.Next = node                         //@pop
+        tail = node                              //@pop
+        if node.Next != nil {                    //@push
+            heap.Push(h, node.Next)              //@push
+        }
+    }
+    return dummy.Next                            //@ret
 }
 `,
   },

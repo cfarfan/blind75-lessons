@@ -112,6 +112,34 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+public:
+    int coinChange(vector<int>& coins, int amount) {
+        vector<int> dp(amount + 1, amount + 1);                //@init
+        dp[0] = 0;                                             //@init
+        for (int a = 1; a <= amount; a++) {                    //@loop
+            for (int c : coins) {                              //@coin
+                if (c <= a) dp[a] = min(dp[a], dp[a - c] + 1); //@relax
+            }
+        }
+        return dp[amount] > amount ? -1 : dp[amount];          //@ret
+    }
+};
+`,
+    go: `
+func coinChange(coins []int, amount int) int {
+    dp := make([]int, amount+1)                            //@init
+    for i := 1; i <= amount; i++ { dp[i] = amount + 1 }    //@init
+    for a := 1; a <= amount; a++ {                         //@loop
+        for _, c := range coins {                          //@coin
+            if c <= a { dp[a] = min(dp[a], dp[a-c]+1) }    //@relax
+        }
+    }
+    if dp[amount] > amount { return -1 }                   //@ret
+    return dp[amount]                                      //@ret
+}
+`,
   },
   quiz: [
     { q: 'Coins [1, 5, 6], amount 10. Greedy takes 6 + 1 + 1 + 1 + 1. What does the dp table return?',
@@ -231,6 +259,33 @@ class Solution {
         }
         return dp[target];                              //@ret
     }
+}
+`,
+    cpp: `
+class Solution {
+public:
+    int combinationSum4(vector<int>& nums, int target) {
+        vector<unsigned int> dp(target + 1, 0);         //@init
+        dp[0] = 1;                                      //@init
+        for (int t = 1; t <= target; t++) {             //@loop
+            for (int x : nums) {                        //@num
+                if (x <= t) dp[t] += dp[t - x];         //@num,add
+            }
+        }
+        return dp[target];                              //@ret
+    }
+};
+`,
+    go: `
+func combinationSum4(nums []int, target int) int {
+    dp := make([]int, target+1)                 //@init
+    dp[0] = 1                                   //@init
+    for t := 1; t <= target; t++ {              //@loop
+        for _, x := range nums {                //@num
+            if x <= t { dp[t] += dp[t-x] }      //@num,add
+        }
+    }
+    return dp[target]                           //@ret
 }
 `,
   },
@@ -380,6 +435,43 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+public:
+    bool wordBreak(string s, vector<string>& wordDict) {
+        unordered_set<string> words(wordDict.begin(), wordDict.end());  //@set
+        int n = s.size();
+        vector<bool> dp(n + 1, false);                                  //@init
+        dp[0] = true;                                                   //@init
+        for (int i = 1; i <= n; i++) {                                  //@loop
+            for (int j = 0; j < i; j++) {                               //@split
+                if (dp[j] && words.count(s.substr(j, i - j))) {         //@check
+                    dp[i] = true;                                       //@mark
+                    break;                                              //@mark
+                }
+            }
+        }
+        return dp[n];                                                   //@ret
+    }
+};
+`,
+    go: `
+func wordBreak(s string, wordDict []string) bool {
+    words := make(map[string]bool, len(wordDict))   //@set
+    for _, w := range wordDict { words[w] = true }  //@set
+    dp := make([]bool, len(s)+1)                    //@init
+    dp[0] = true                                    //@init
+    for i := 1; i <= len(s); i++ {                  //@loop
+        for j := 0; j < i; j++ {                    //@split
+            if dp[j] && words[s[j:i]] {             //@check
+                dp[i] = true                        //@mark
+                break                               //@mark
+            }
+        }
+    }
+    return dp[len(s)]                               //@ret
+}
+`,
   },
   quiz: [
     { q: 's = "sunset", words = {sun, set, sunse}. Which dp cells end up true?',
@@ -508,6 +600,36 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+public:
+    int lengthOfLIS(vector<int>& nums) {
+        vector<int> dp(nums.size(), 1);                  //@init
+        for (int i = 0; i < nums.size(); i++) {          //@loop
+            for (int j = 0; j < i; j++) {                //@prev
+                if (nums[j] < nums[i]) dp[i] = max(dp[i], dp[j] + 1);   //@prev,extend
+            }
+        }
+        return *max_element(dp.begin(), dp.end());       //@ret
+    }
+};
+`,
+    go: `
+func lengthOfLIS(nums []int) int {
+    dp := make([]int, len(nums))                    //@init
+    for i := range dp { dp[i] = 1 }                 //@init
+    for i := 0; i < len(nums); i++ {                //@loop
+        for j := 0; j < i; j++ {                    //@prev
+            if nums[j] < nums[i] {                  //@prev
+                dp[i] = max(dp[i], dp[j]+1)         //@extend
+            }
+        }
+    }
+    best := 0                                       //@ret
+    for _, v := range dp { best = max(best, v) }    //@ret
+    return best                                     //@ret
+}
+`,
   },
   quiz: [
     { q: 'nums = [5, 1, 6, 2, 3]. What is the dp table, and the answer?',
@@ -634,6 +756,35 @@ class Solution {
         }
         return dp[m - 1][n - 1];                             //@ret
     }
+}
+`,
+    cpp: `
+class Solution {
+public:
+    int uniquePaths(int m, int n) {
+        vector<vector<int>> dp(m, vector<int>(n, 1));        //@init
+        for (int r = 1; r < m; r++) {                        //@loop
+            for (int c = 1; c < n; c++) {                    //@loop
+                dp[r][c] = dp[r - 1][c] + dp[r][c - 1];      //@add
+            }
+        }
+        return dp[m - 1][n - 1];                             //@ret
+    }
+};
+`,
+    go: `
+func uniquePaths(m int, n int) int {
+    dp := make([][]int, m)                               //@init
+    for r := range dp {                                  //@init
+        dp[r] = make([]int, n)                           //@init
+        for c := range dp[r] { dp[r][c] = 1 }            //@init
+    }
+    for r := 1; r < m; r++ {                             //@loop
+        for c := 1; c < n; c++ {                         //@loop
+            dp[r][c] = dp[r-1][c] + dp[r][c-1]           //@add
+        }
+    }
+    return dp[m-1][n-1]                                  //@ret
 }
 `,
   },
@@ -785,6 +936,42 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+public:
+    int longestCommonSubsequence(string text1, string text2) {
+        int m = text1.size(), n = text2.size();
+        vector<vector<int>> dp(m + 1, vector<int>(n + 1, 0));   //@init
+        for (int i = 1; i <= m; i++) {                          //@loop
+            for (int j = 1; j <= n; j++) {                      //@loop
+                if (text1[i - 1] == text2[j - 1]) {             //@match
+                    dp[i][j] = dp[i - 1][j - 1] + 1;            //@match
+                } else {                                        //@skip
+                    dp[i][j] = max(dp[i - 1][j], dp[i][j - 1]); //@skip
+                }
+            }
+        }
+        return dp[m][n];                                        //@ret
+    }
+};
+`,
+    go: `
+func longestCommonSubsequence(text1 string, text2 string) int {
+    m, n := len(text1), len(text2)
+    dp := make([][]int, m+1)                                    //@init
+    for i := range dp { dp[i] = make([]int, n+1) }              //@init
+    for i := 1; i <= m; i++ {                                   //@loop
+        for j := 1; j <= n; j++ {                               //@loop
+            if text1[i-1] == text2[j-1] {                       //@match
+                dp[i][j] = dp[i-1][j-1] + 1                     //@match
+            } else {                                            //@skip
+                dp[i][j] = max(dp[i-1][j], dp[i][j-1])          //@skip
+            }
+        }
+    }
+    return dp[m][n]                                             //@ret
+}
+`,
   },
   quiz: [
     { q: 'text1 = "xay", text2 = "axy". What does dp[3][3] hold?',
@@ -921,6 +1108,37 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+public:
+    string longestPalindrome(string s) {
+        int start = 0, best = 0;
+        auto expand = [&](int l, int r) {
+            while (l >= 0 && r < (int)s.size() && s[l] == s[r]) { l--; r++; }   //@expand
+            if (r - l - 1 > best) { start = l + 1; best = r - l - 1; }          //@best
+        };
+        for (int i = 0; i < (int)s.size(); i++) {                               //@centers
+            expand(i, i);                                                       //@odd
+            expand(i, i + 1);                                                   //@even
+        }
+        return s.substr(start, best);                                           //@ret
+    }
+};
+`,
+    go: `
+func longestPalindrome(s string) string {
+    start, best := 0, 0
+    expand := func(l, r int) {
+        for l >= 0 && r < len(s) && s[l] == s[r] { l--; r++ }   //@expand
+        if r-l-1 > best { start, best = l+1, r-l-1 }            //@best
+    }
+    for i := 0; i < len(s); i++ {                               //@centers
+        expand(i, i)                                            //@odd
+        expand(i, i+1)                                          //@even
+    }
+    return s[start : start+best]                                //@ret
+}
+`,
   },
   quiz: [
     { q: 'If you only expand from letters (odd centers), what does "xyyz" return?',
@@ -1055,6 +1273,41 @@ class Solution {
             l--; r++;                                   //@expand
         }
     }
+}
+`,
+    cpp: `
+class Solution {
+public:
+    int countSubstrings(string s) {
+        int count = 0;
+        auto expand = [&](int l, int r) {
+            while (l >= 0 && r < (int)s.size() && s[l] == s[r]) {   //@expand
+                count++;                                            //@count
+                l--; r++;                                           //@expand
+            }
+        };
+        for (int i = 0; i < (int)s.size(); i++) {                   //@centers
+            expand(i, i);                                           //@odd
+            expand(i, i + 1);                                       //@even
+        }
+        return count;                                               //@ret
+    }
+};
+`,
+    go: `
+func countSubstrings(s string) int {
+    count := 0
+    expand := func(l, r int) {
+        for l >= 0 && r < len(s) && s[l] == s[r] {      //@expand
+            count++                                     //@count
+            l--; r++                                    //@expand
+        }
+    }
+    for i := 0; i < len(s); i++ {                       //@centers
+        expand(i, i)                                    //@odd
+        expand(i, i+1)                                  //@even
+    }
+    return count                                        //@ret
 }
 `,
   },

@@ -104,6 +104,29 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+public:
+    int hammingWeight(int n) {
+        int count = 0;          //@init
+        while (n != 0) {        //@loop
+            n &= n - 1;         //@drop
+            count++;            //@count
+        }
+        return count;           //@ret
+    }
+};
+`,
+    go: `
+func hammingWeight(n int) int {
+    count := 0          //@init
+    for n != 0 {        //@loop
+        n &= n - 1      //@drop
+        count++         //@count
+    }
+    return count        //@ret
+}
+`,
   },
   quiz: [
     { q: 'n = 12 (binary 1100). What is n & (n − 1)?',
@@ -204,6 +227,27 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+public:
+    vector<int> countBits(int n) {
+        vector<int> dp(n + 1, 0);              //@init
+        for (int i = 1; i <= n; i++) {         //@loop
+            dp[i] = dp[i >> 1] + (i & 1);      //@rec
+        }
+        return dp;                             //@ret
+    }
+};
+`,
+    go: `
+func countBits(n int) []int {
+    dp := make([]int, n+1)          //@init
+    for i := 1; i <= n; i++ {       //@loop
+        dp[i] = dp[i>>1] + (i & 1)  //@rec
+    }
+    return dp                       //@ret
+}
+`,
   },
   quiz: [
     { q: 'dp[5] = 2. What is dp[10]? (10 is 1010 in binary.)',
@@ -301,6 +345,27 @@ class Solution {
         }
         return res;                               //@ret
     }
+}
+`,
+    cpp: `
+class Solution {
+public:
+    int missingNumber(vector<int>& nums) {
+        int res = nums.size();                    //@init
+        for (int i = 0; i < nums.size(); i++) {   //@loop
+            res ^= i ^ nums[i];                   //@xor
+        }
+        return res;                               //@ret
+    }
+};
+`,
+    go: `
+func missingNumber(nums []int) int {
+    res := len(nums)              //@init
+    for i, x := range nums {      //@loop
+        res ^= i ^ x              //@xor
+    }
+    return res                    //@ret
 }
 `,
   },
@@ -403,6 +468,29 @@ public class Solution {
         }
         return res;                         //@ret
     }
+}
+`,
+    cpp: `
+class Solution {
+public:
+    uint32_t reverseBits(uint32_t n) {
+        uint32_t res = 0;                   //@init
+        for (int i = 0; i < 32; i++) {      //@loop
+            res = (res << 1) | (n & 1);     //@take
+            n >>= 1;                        //@shift
+        }
+        return res;                         //@ret
+    }
+};
+`,
+    go: `
+func reverseBits(n uint32) uint32 {
+    var res uint32 = 0              //@init
+    for i := 0; i < 32; i++ {       //@loop
+        res = (res << 1) | (n & 1)  //@take
+        n >>= 1                     //@shift
+    }
+    return res                      //@ret
 }
 `,
   },
@@ -511,6 +599,29 @@ class Solution {
         }
         return a;                       //@ret
     }
+}
+`,
+    cpp: `
+class Solution {
+public:
+    int getSum(int a, int b) {
+        while (b != 0) {                                //@loop
+            int carry = (unsigned int)(a & b) << 1;     //@carry,mask
+            a = a ^ b;                                  //@xor
+            b = carry;                                  //@next
+        }
+        return a;                                       //@ret
+    }
+};
+`,
+    go: `
+func getSum(a int, b int) int {
+    for b != 0 {                //@loop
+        carry := (a & b) << 1   //@carry,mask
+        a = a ^ b               //@xor
+        b = carry               //@next
+    }
+    return a                    //@ret
 }
 `,
   },

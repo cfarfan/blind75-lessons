@@ -153,6 +153,54 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+    void sink(vector<vector<char>>& grid, int r, int c) {
+        if (r < 0 || c < 0 || r >= (int)grid.size() || c >= (int)grid[0].size() || grid[r][c] != '1') return; //@guard
+        grid[r][c] = '0';                                   //@sink
+        sink(grid, r + 1, c); sink(grid, r - 1, c);         //@spread
+        sink(grid, r, c + 1); sink(grid, r, c - 1);         //@spread
+    }
+
+public:
+    int numIslands(vector<vector<char>>& grid) {
+        int count = 0;
+        for (int r = 0; r < (int)grid.size(); r++) {        //@loop
+            for (int c = 0; c < (int)grid[0].size(); c++) { //@loop
+                if (grid[r][c] == '1') {                    //@hit
+                    count++;                                //@hit
+                    sink(grid, r, c);                       //@hit
+                }
+            }
+        }
+        return count;                                       //@end
+    }
+};
+`,
+    go: `
+func numIslands(grid [][]byte) int {
+	rows, cols := len(grid), len(grid[0])
+	var sink func(r, c int)
+	sink = func(r, c int) {
+		if r < 0 || c < 0 || r >= rows || c >= cols || grid[r][c] != '1' { //@guard
+			return                                                         //@guard
+		}
+		grid[r][c] = '0'                    //@sink
+		sink(r+1, c); sink(r-1, c)          //@spread
+		sink(r, c+1); sink(r, c-1)          //@spread
+	}
+	count := 0
+	for r := 0; r < rows; r++ {             //@loop
+		for c := 0; c < cols; c++ {         //@loop
+			if grid[r][c] == '1' {          //@hit
+				count++                     //@hit
+				sink(r, c)                  //@hit
+			}
+		}
+	}
+	return count                            //@end
+}
+`,
   },
   quiz: [
     { q: 'Grid rows: 110, 011, 001. How many islands?',
@@ -291,6 +339,44 @@ class Solution {
         }
         return copy;                                        //@ret
     }
+}
+`,
+    cpp: `
+class Solution {
+    unordered_map<Node*, Node*> oldToNew;                   //@init
+
+public:
+    Node* cloneGraph(Node* node) {
+        if (!node) return nullptr;
+        if (oldToNew.count(node)) return oldToNew[node];    //@hit
+        Node* copy = new Node(node->val);                   //@create
+        oldToNew[node] = copy;                              //@store
+        for (Node* nb : node->neighbors) {                  //@loop
+            copy->neighbors.push_back(cloneGraph(nb));      //@loop
+        }
+        return copy;                                        //@ret
+    }
+};
+`,
+    go: `
+func cloneGraph(node *Node) *Node {
+	if node == nil {
+		return nil
+	}
+	oldToNew := make(map[*Node]*Node)                       //@init
+	var clone func(n *Node) *Node
+	clone = func(n *Node) *Node {
+		if seen, ok := oldToNew[n]; ok {                    //@hit
+			return seen                                     //@hit
+		}
+		copy := &Node{Val: n.Val}                           //@create
+		oldToNew[n] = copy                                  //@store
+		for _, nb := range n.Neighbors {                    //@loop
+			copy.Neighbors = append(copy.Neighbors, clone(nb)) //@loop
+		}
+		return copy                                         //@ret
+	}
+	return clone(node)
 }
 `,
   },
@@ -474,6 +560,72 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+    void climb(const vector<vector<int>>& h, int r, int c, vector<vector<bool>>& seen, int prev) {
+        if (r < 0 || c < 0 || r >= (int)h.size() || c >= (int)h[0].size() || seen[r][c] || h[r][c] < prev) return; //@guard
+        seen[r][c] = true;                                              //@mark
+        climb(h, r + 1, c, seen, h[r][c]); climb(h, r - 1, c, seen, h[r][c]); //@up
+        climb(h, r, c + 1, seen, h[r][c]); climb(h, r, c - 1, seen, h[r][c]); //@up
+    }
+
+public:
+    vector<vector<int>> pacificAtlantic(vector<vector<int>>& heights) {
+        int rows = heights.size(), cols = heights[0].size();
+        vector<vector<bool>> pac(rows, vector<bool>(cols)), atl(rows, vector<bool>(cols));
+        for (int c = 0; c < cols; c++) {
+            climb(heights, 0, c, pac, 0);                               //@pac
+            climb(heights, rows - 1, c, atl, 0);                        //@atl
+        }
+        for (int r = 0; r < rows; r++) {
+            climb(heights, r, 0, pac, 0);                               //@pac
+            climb(heights, r, cols - 1, atl, 0);                        //@atl
+        }
+        vector<vector<int>> res;
+        for (int r = 0; r < rows; r++)
+            for (int c = 0; c < cols; c++)
+                if (pac[r][c] && atl[r][c]) res.push_back({r, c});      //@both
+        return res;
+    }
+};
+`,
+    go: `
+func pacificAtlantic(heights [][]int) [][]int {
+	rows, cols := len(heights), len(heights[0])
+	pac := make([][]bool, rows)
+	atl := make([][]bool, rows)
+	for r := 0; r < rows; r++ {
+		pac[r] = make([]bool, cols)
+		atl[r] = make([]bool, cols)
+	}
+	var climb func(r, c int, seen [][]bool, prev int)
+	climb = func(r, c int, seen [][]bool, prev int) {
+		if r < 0 || c < 0 || r >= rows || c >= cols || seen[r][c] || heights[r][c] < prev { //@guard
+			return                                                                          //@guard
+		}
+		seen[r][c] = true                                               //@mark
+		climb(r+1, c, seen, heights[r][c]); climb(r-1, c, seen, heights[r][c]) //@up
+		climb(r, c+1, seen, heights[r][c]); climb(r, c-1, seen, heights[r][c]) //@up
+	}
+	for c := 0; c < cols; c++ {
+		climb(0, c, pac, 0)                                             //@pac
+		climb(rows-1, c, atl, 0)                                        //@atl
+	}
+	for r := 0; r < rows; r++ {
+		climb(r, 0, pac, 0)                                             //@pac
+		climb(r, cols-1, atl, 0)                                        //@atl
+	}
+	var res [][]int
+	for r := 0; r < rows; r++ {
+		for c := 0; c < cols; c++ {
+			if pac[r][c] && atl[r][c] {                                 //@both
+				res = append(res, []int{r, c})                          //@both
+			}
+		}
+	}
+	return res
+}
+`,
   },
   quiz: [
     { q: 'Heights [[5, 1], [1, 5]]. Which cells reach both oceans?',
@@ -625,6 +777,58 @@ class Solution {
         }
         return taken == numCourses;                         //@end
     }
+}
+`,
+    cpp: `
+class Solution {
+public:
+    bool canFinish(int numCourses, vector<vector<int>>& prerequisites) {
+        vector<vector<int>> after(numCourses);
+        vector<int> indeg(numCourses, 0);
+        for (const auto& p : prerequisites) {               //@build
+            after[p[1]].push_back(p[0]);                    //@build
+            indeg[p[0]]++;                                  //@build
+        }
+        queue<int> q;
+        for (int c = 0; c < numCourses; c++) if (indeg[c] == 0) q.push(c); //@seed
+        int taken = 0;
+        while (!q.empty()) {
+            int c = q.front(); q.pop();                     //@take
+            taken++;                                        //@take
+            for (int nxt : after[c])                        //@relax
+                if (--indeg[nxt] == 0) q.push(nxt);         //@relax
+        }
+        return taken == numCourses;                         //@end
+    }
+};
+`,
+    go: `
+func canFinish(numCourses int, prerequisites [][]int) bool {
+	after := make([][]int, numCourses)
+	indeg := make([]int, numCourses)
+	for _, p := range prerequisites {                       //@build
+		after[p[1]] = append(after[p[1]], p[0])             //@build
+		indeg[p[0]]++                                       //@build
+	}
+	var queue []int
+	for c := 0; c < numCourses; c++ {
+		if indeg[c] == 0 {                                  //@seed
+			queue = append(queue, c)                        //@seed
+		}
+	}
+	taken := 0
+	for len(queue) > 0 {
+		c := queue[0]                                       //@take
+		queue = queue[1:]                                   //@take
+		taken++                                             //@take
+		for _, nxt := range after[c] {                      //@relax
+			indeg[nxt]--                                    //@relax
+			if indeg[nxt] == 0 {                            //@relax
+				queue = append(queue, nxt)                  //@relax
+			}
+		}
+	}
+	return taken == numCourses                              //@end
 }
 `,
   },
@@ -786,6 +990,58 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+    vector<int> parent;
+
+    int find(int x) {
+        while (parent[x] != x) {                            //@find
+            parent[x] = parent[parent[x]];                  //@find
+            x = parent[x];                                  //@find
+        }
+        return x;                                           //@find
+    }
+
+public:
+    int countComponents(int n, vector<vector<int>>& edges) {
+        parent.resize(n);                                   //@init
+        iota(parent.begin(), parent.end(), 0);              //@init
+        int count = n;                                      //@init
+        for (const auto& e : edges) {
+            int ra = find(e[0]), rb = find(e[1]);           //@union
+            if (ra != rb) {                                 //@merge
+                parent[rb] = ra;                            //@merge
+                count--;                                    //@merge
+            }
+        }
+        return count;                                       //@end
+    }
+};
+`,
+    go: `
+func countComponents(n int, edges [][]int) int {
+	parent := make([]int, n)                                //@init
+	for i := 0; i < n; i++ {                                //@init
+		parent[i] = i                                       //@init
+	}
+	count := n                                              //@init
+	find := func(x int) int {
+		for parent[x] != x {                                //@find
+			parent[x] = parent[parent[x]]                   //@find
+			x = parent[x]                                   //@find
+		}
+		return x                                            //@find
+	}
+	for _, e := range edges {
+		ra, rb := find(e[0]), find(e[1])                    //@union
+		if ra != rb {                                       //@merge
+			parent[rb] = ra                                 //@merge
+			count--                                         //@merge
+		}
+	}
+	return count                                            //@end
+}
+`,
   },
   quiz: [
     { q: 'n = 5, edges [[0, 1], [2, 3], [1, 0]]. What does the function return?',
@@ -941,6 +1197,58 @@ class Solution {
         }
         return x;
     }
+}
+`,
+    cpp: `
+class Solution {
+    vector<int> parent;
+
+    int find(int x) {
+        while (parent[x] != x) {
+            parent[x] = parent[parent[x]];
+            x = parent[x];
+        }
+        return x;
+    }
+
+public:
+    bool validTree(int n, vector<vector<int>>& edges) {
+        if ((int)edges.size() != n - 1) return false;       //@count
+        parent.resize(n);                                   //@init
+        iota(parent.begin(), parent.end(), 0);              //@init
+        for (const auto& e : edges) {
+            int ra = find(e[0]), rb = find(e[1]);           //@union
+            if (ra == rb) return false;                     //@cycle
+            parent[rb] = ra;                                //@merge
+        }
+        return true;                                        //@end
+    }
+};
+`,
+    go: `
+func validTree(n int, edges [][]int) bool {
+	if len(edges) != n-1 {                                  //@count
+		return false                                        //@count
+	}
+	parent := make([]int, n)                                //@init
+	for i := 0; i < n; i++ {                                //@init
+		parent[i] = i                                       //@init
+	}
+	find := func(x int) int {
+		for parent[x] != x {
+			parent[x] = parent[parent[x]]
+			x = parent[x]
+		}
+		return x
+	}
+	for _, e := range edges {
+		ra, rb := find(e[0]), find(e[1])                    //@union
+		if ra == rb {                                       //@cycle
+			return false                                    //@cycle
+		}
+		parent[rb] = ra                                     //@merge
+	}
+	return true                                             //@end
 }
 `,
   },
@@ -1127,6 +1435,87 @@ class Solution {
         }
         return order.length() == indeg.size() ? order.toString() : "";   //@cycle
     }
+}
+`,
+    cpp: `
+class Solution {
+public:
+    string alienOrder(vector<string>& words) {
+        unordered_map<char, unordered_set<char>> after;
+        unordered_map<char, int> indeg;
+        for (const string& w : words)                                   //@init
+            for (char ch : w) { after[ch]; indeg.try_emplace(ch, 0); }  //@init
+        for (int i = 0; i + 1 < (int)words.size(); i++) {
+            const string &w1 = words[i], &w2 = words[i + 1];
+            int j = 0;
+            while (j < (int)w1.size() && j < (int)w2.size() && w1[j] == w2[j]) j++; //@diff
+            if (j < (int)w1.size() && j < (int)w2.size()) {
+                if (after[w1[j]].insert(w2[j]).second)                  //@edge
+                    indeg[w2[j]]++;                                     //@edge
+            } else if (w1.size() > w2.size()) return "";                //@prefix
+        }
+        queue<char> q;
+        for (auto& [ch, deg] : indeg) if (deg == 0) q.push(ch);         //@seed
+        string order;
+        while (!q.empty()) {
+            char ch = q.front(); q.pop();                               //@take
+            order.push_back(ch);                                        //@take
+            for (char nxt : after[ch])                                  //@relax
+                if (--indeg[nxt] == 0) q.push(nxt);                     //@relax
+        }
+        return order.size() == indeg.size() ? order : "";               //@cycle
+    }
+};
+`,
+    go: `
+func alienOrder(words []string) string {
+	after := make(map[byte]map[byte]bool)
+	indeg := make(map[byte]int)
+	for _, w := range words {                                           //@init
+		for i := 0; i < len(w); i++ {                                   //@init
+			if _, ok := after[w[i]]; !ok {                              //@init
+				after[w[i]] = make(map[byte]bool)                       //@init
+				indeg[w[i]] = 0                                         //@init
+			}
+		}
+	}
+	for i := 0; i+1 < len(words); i++ {
+		w1, w2 := words[i], words[i+1]
+		j := 0
+		for j < len(w1) && j < len(w2) && w1[j] == w2[j] {              //@diff
+			j++                                                         //@diff
+		}
+		if j < len(w1) && j < len(w2) {
+			if !after[w1[j]][w2[j]] {                                   //@edge
+				after[w1[j]][w2[j]] = true                              //@edge
+				indeg[w2[j]]++                                          //@edge
+			}
+		} else if len(w1) > len(w2) {                                   //@prefix
+			return ""                                                   //@prefix
+		}
+	}
+	var queue []byte
+	for ch, deg := range indeg {
+		if deg == 0 {                                                   //@seed
+			queue = append(queue, ch)                                   //@seed
+		}
+	}
+	var order []byte
+	for len(queue) > 0 {
+		ch := queue[0]                                                  //@take
+		queue = queue[1:]                                               //@take
+		order = append(order, ch)                                       //@take
+		for nxt := range after[ch] {                                    //@relax
+			indeg[nxt]--                                                //@relax
+			if indeg[nxt] == 0 {                                        //@relax
+				queue = append(queue, nxt)                              //@relax
+			}
+		}
+	}
+	if len(order) != len(indeg) {                                       //@cycle
+		return ""                                                       //@cycle
+	}
+	return string(order)                                                //@cycle
 }
 `,
   },

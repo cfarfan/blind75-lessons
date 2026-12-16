@@ -100,6 +100,33 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+public:
+    bool containsDuplicate(vector<int>& nums) {
+        unordered_set<int> seen;               //@init
+        for (int x : nums) {                   //@loop
+            if (seen.count(x)) {               //@check
+                return true;                   //@found
+            }
+            seen.insert(x);                    //@add
+        }
+        return false;                          //@end
+    }
+};
+`,
+    go: `
+func containsDuplicate(nums []int) bool {
+    seen := make(map[int]bool)                 //@init
+    for _, x := range nums {                   //@loop
+        if seen[x] {                           //@check
+            return true                        //@found
+        }
+        seen[x] = true                         //@add
+    }
+    return false                               //@end
+}
+`,
   },
   quiz: [
     { q: 'You must find whether any word repeats in a list of 1 million words. What is the best first idea?',
@@ -236,6 +263,40 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+public:
+    bool isAnagram(string s, string t) {
+        if (s.size() != t.size()) return false;          //@len
+        unordered_map<char, int> count;                  //@init
+        for (char c : s) {                               //@adds
+            count[c]++;                                  //@adds
+        }
+        for (char c : t) {                               //@subt
+            if (--count[c] < 0) return false;            //@subt,neg
+        }
+        return true;                                     //@end
+    }
+};
+`,
+    go: `
+func isAnagram(s string, t string) bool {
+    if len(s) != len(t) {                                //@len
+        return false                                     //@len
+    }
+    count := make(map[rune]int)                          //@init
+    for _, c := range s {                                //@adds
+        count[c]++                                       //@adds
+    }
+    for _, c := range t {                                //@subt
+        count[c]--                                       //@subt
+        if count[c] < 0 {                                //@neg
+            return false                                 //@neg
+        }
+    }
+    return true                                          //@end
+}
+`,
   },
   quiz: [
     { q: 'You count s = "aab" into a map, then subtract t = "abb". When do you return?',
@@ -357,6 +418,35 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+public:
+    vector<int> twoSum(vector<int>& nums, int target) {
+        unordered_map<int, int> seen;                   //@init
+        for (int i = 0; i < (int)nums.size(); i++) {    //@loop
+            int need = target - nums[i];                //@need
+            if (seen.count(need)) {                     //@check
+                return { seen[need], i };               //@found
+            }
+            seen[nums[i]] = i;                          //@store
+        }
+        return {};
+    }
+};
+`,
+    go: `
+func twoSum(nums []int, target int) []int {
+    seen := make(map[int]int)                           //@init
+    for i, x := range nums {                            //@loop
+        need := target - x                              //@need
+        if j, ok := seen[need]; ok {                    //@check
+            return []int{j, i}                          //@found
+        }
+        seen[x] = i                                     //@store
+    }
+    return nil
+}
+`,
   },
   quiz: [
     { q: 'nums = [4, 6, 1, 8], target = 9. What is in the map when the answer is found?',
@@ -470,6 +560,38 @@ class Solution {
         }
         return new ArrayList<>(groups.values());                        //@ret
     }
+}
+`,
+    cpp: `
+class Solution {
+public:
+    vector<vector<string>> groupAnagrams(vector<string>& strs) {
+        unordered_map<string, vector<string>> groups;                   //@init
+        for (const string& s : strs) {                                  //@loop
+            string key = s;                                             //@key
+            sort(key.begin(), key.end());                               //@key
+            groups[key].push_back(s);                                   //@add
+        }
+        vector<vector<string>> res;                                     //@ret
+        for (auto& [_, g] : groups) res.push_back(move(g));             //@ret
+        return res;                                                     //@ret
+    }
+};
+`,
+    go: `
+func groupAnagrams(strs []string) [][]string {
+    groups := make(map[string][]string)                                 //@init
+    for _, s := range strs {                                            //@loop
+        b := []byte(s)                                                  //@key
+        slices.Sort(b)                                                  //@key
+        key := string(b)                                                //@key
+        groups[key] = append(groups[key], s)                            //@add
+    }
+    res := make([][]string, 0, len(groups))                             //@ret
+    for _, g := range groups {                                          //@ret
+        res = append(res, g)                                            //@ret
+    }
+    return res                                                          //@ret
 }
 `,
   },
@@ -616,6 +738,47 @@ class Solution {
         }
         return res;
     }
+}
+`,
+    cpp: `
+class Solution {
+public:
+    vector<int> topKFrequent(vector<int>& nums, int k) {
+        unordered_map<int, int> count;                                  //@count
+        for (int x : nums) count[x]++;                                  //@count
+        vector<vector<int>> buckets(nums.size() + 1);                   //@buckets
+        for (auto& [x, c] : count) buckets[c].push_back(x);             //@fill
+        vector<int> res;                                                //@walk
+        for (int c = (int)nums.size(); c > 0; c--) {                    //@walk
+            for (int x : buckets[c]) {                                  //@take
+                res.push_back(x);                                       //@take
+                if ((int)res.size() == k) return res;                   //@stop
+            }
+        }
+        return res;
+    }
+};
+`,
+    go: `
+func topKFrequent(nums []int, k int) []int {
+    count := make(map[int]int)                                          //@count
+    for _, x := range nums {                                            //@count
+        count[x]++                                                      //@count
+    }
+    buckets := make([][]int, len(nums)+1)                               //@buckets
+    for x, c := range count {                                           //@fill
+        buckets[c] = append(buckets[c], x)                              //@fill
+    }
+    res := make([]int, 0, k)                                            //@walk
+    for c := len(nums); c > 0; c-- {                                    //@walk
+        for _, x := range buckets[c] {                                  //@take
+            res = append(res, x)                                        //@take
+            if len(res) == k {                                          //@stop
+                return res                                              //@stop
+            }
+        }
+    }
+    return res
 }
 `,
   },
@@ -765,6 +928,55 @@ public class Codec {
         }
         return res;                                     //@dret
     }
+}
+`,
+    cpp: `
+class Codec {
+public:
+    string encode(vector<string>& strs) {
+        string out;                                     //@enc
+        for (const string& s : strs) {                  //@enc
+            out += to_string(s.size()) + '#' + s;       //@enc
+        }
+        return out;                                     //@enc
+    }
+
+    vector<string> decode(string s) {
+        vector<string> res;                             //@dinit
+        int i = 0;                                      //@dinit
+        while (i < (int)s.size()) {                     //@dloop
+            int j = s.find('#', i);                     //@len
+            int n = stoi(s.substr(i, j - i));           //@len
+            res.push_back(s.substr(j + 1, n));          //@take
+            i = j + 1 + n;                              //@jump
+        }
+        return res;                                     //@dret
+    }
+};
+`,
+    go: `
+type Codec struct{}
+
+func (c *Codec) Encode(strs []string) string {
+    var sb strings.Builder                              //@enc
+    for _, s := range strs {                            //@enc
+        sb.WriteString(strconv.Itoa(len(s)))            //@enc
+        sb.WriteByte('#')                               //@enc
+        sb.WriteString(s)                               //@enc
+    }
+    return sb.String()                                  //@enc
+}
+
+func (c *Codec) Decode(s string) []string {
+    var res []string                                    //@dinit
+    i := 0                                              //@dinit
+    for i < len(s) {                                    //@dloop
+        j := i + strings.IndexByte(s[i:], '#')          //@len
+        n, _ := strconv.Atoi(s[i:j])                    //@len
+        res = append(res, s[j+1:j+1+n])                 //@take
+        i = j + 1 + n                                   //@jump
+    }
+    return res                                          //@dret
 }
 `,
   },
@@ -924,6 +1136,43 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+public:
+    vector<int> productExceptSelf(vector<int>& nums) {
+        int n = nums.size();                  //@init
+        vector<int> res(n, 1);                //@init
+        int pre = 1;                          //@pre
+        for (int i = 0; i < n; i++) {         //@pre
+            res[i] = pre;                     //@pre
+            pre *= nums[i];                   //@pre
+        }
+        int suf = 1;                          //@suf
+        for (int i = n - 1; i >= 0; i--) {    //@suf
+            res[i] *= suf;                    //@suf,mul
+            suf *= nums[i];                   //@suf
+        }
+        return res;                           //@ret
+    }
+};
+`,
+    go: `
+func productExceptSelf(nums []int) []int {
+    n := len(nums)                            //@init
+    res := make([]int, n)                     //@init
+    pre := 1                                  //@pre
+    for i := 0; i < n; i++ {                  //@pre
+        res[i] = pre                          //@pre
+        pre *= nums[i]                        //@pre
+    }
+    suf := 1                                  //@suf
+    for i := n - 1; i >= 0; i-- {             //@suf
+        res[i] *= suf                         //@suf,mul
+        suf *= nums[i]                        //@suf
+    }
+    return res                                //@ret
+}
+`,
   },
   quiz: [
     { q: 'nums = [5, 0, 2]. What are the prefix products, and the answer?',
@@ -1059,6 +1308,42 @@ class Solution {
         }
         return best;                                    //@ret
     }
+}
+`,
+    cpp: `
+class Solution {
+public:
+    int longestConsecutive(vector<int>& nums) {
+        unordered_set<int> s(nums.begin(), nums.end()); //@set
+        int best = 0;                                   //@set
+        for (int x : s) {                               //@loop
+            if (!s.count(x - 1)) {                      //@start
+                int y = x;                              //@walk
+                while (s.count(y + 1)) y++;             //@walk
+                best = max(best, y - x + 1);            //@best
+            }
+        }
+        return best;                                    //@ret
+    }
+};
+`,
+    go: `
+func longestConsecutive(nums []int) int {
+    s := make(map[int]bool, len(nums))                  //@set
+    for _, x := range nums {                            //@set
+        s[x] = true                                     //@set
+    }
+    best := 0                                           //@set
+    for x := range s {                                  //@loop
+        if !s[x-1] {                                    //@start
+            y := x                                      //@walk
+            for s[y+1] {                                //@walk
+                y++                                     //@walk
+            }
+            best = max(best, y-x+1)                     //@best
+        }
+    }
+    return best                                         //@ret
 }
 `,
   },

@@ -142,6 +142,51 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+public:
+    void setZeroes(vector<vector<int>>& matrix) {
+        int m = matrix.size(), n = matrix[0].size();
+        bool row0 = false, col0 = false;
+        for (int j = 0; j < n; j++) if (matrix[0][j] == 0) row0 = true;   //@flags
+        for (int i = 0; i < m; i++) if (matrix[i][0] == 0) col0 = true;   //@flags
+        for (int i = 1; i < m; i++)                                       //@mark
+            for (int j = 1; j < n; j++)                                   //@mark
+                if (matrix[i][j] == 0)                                    //@mark
+                    matrix[i][0] = matrix[0][j] = 0;                      //@mark
+        for (int i = 1; i < m; i++)                                       //@fill
+            for (int j = 1; j < n; j++)                                   //@fill
+                if (matrix[i][0] == 0 || matrix[0][j] == 0)               //@fill
+                    matrix[i][j] = 0;                                     //@fill
+        if (row0) fill(matrix[0].begin(), matrix[0].end(), 0);            //@edge
+        if (col0) for (int i = 0; i < m; i++) matrix[i][0] = 0;           //@edge
+    }
+};
+`,
+    go: `
+func setZeroes(matrix [][]int) {
+    m, n := len(matrix), len(matrix[0])
+    row0, col0 := false, false
+    for j := 0; j < n; j++ { if matrix[0][j] == 0 { row0 = true } } //@flags
+    for i := 0; i < m; i++ { if matrix[i][0] == 0 { col0 = true } } //@flags
+    for i := 1; i < m; i++ {                                        //@mark
+        for j := 1; j < n; j++ {                                    //@mark
+            if matrix[i][j] == 0 {                                  //@mark
+                matrix[i][0], matrix[0][j] = 0, 0                   //@mark
+            }
+        }
+    }
+    for i := 1; i < m; i++ {                                        //@fill
+        for j := 1; j < n; j++ {                                    //@fill
+            if matrix[i][0] == 0 || matrix[0][j] == 0 {             //@fill
+                matrix[i][j] = 0                                    //@fill
+            }
+        }
+    }
+    if row0 { for j := 0; j < n; j++ { matrix[0][j] = 0 } }         //@edge
+    if col0 { for i := 0; i < m; i++ { matrix[i][0] = 0 } }         //@edge
+}
+`,
   },
   quiz: [
     { q: 'In a 3 × 3 grid the only 0 is at (2,1). After the marking pass, which cells hold markers?',
@@ -310,6 +355,53 @@ class Solution {
     }
 }
 `,
+    cpp: `
+class Solution {
+public:
+    vector<int> spiralOrder(vector<vector<int>>& matrix) {
+        vector<int> res;
+        int top = 0, bottom = (int)matrix.size() - 1;                         //@bounds
+        int left = 0, right = (int)matrix[0].size() - 1;                      //@bounds
+        while (top <= bottom && left <= right) {                              //@loop
+            for (int j = left; j <= right; j++) res.push_back(matrix[top][j]); //@top
+            top++;                                                            //@top
+            for (int i = top; i <= bottom; i++) res.push_back(matrix[i][right]); //@right
+            right--;                                                          //@right
+            if (top <= bottom) {                                              //@bottom
+                for (int j = right; j >= left; j--) res.push_back(matrix[bottom][j]); //@bottom
+                bottom--;                                                     //@bottom
+            }
+            if (left <= right) {                                              //@left
+                for (int i = bottom; i >= top; i--) res.push_back(matrix[i][left]); //@left
+                left++;                                                       //@left
+            }
+        }
+        return res;                                                           //@ret
+    }
+};
+`,
+    go: `
+func spiralOrder(matrix [][]int) []int {
+    res := []int{}
+    top, bottom := 0, len(matrix)-1                                   //@bounds
+    left, right := 0, len(matrix[0])-1                                //@bounds
+    for top <= bottom && left <= right {                              //@loop
+        for j := left; j <= right; j++ { res = append(res, matrix[top][j]) } //@top
+        top++                                                         //@top
+        for i := top; i <= bottom; i++ { res = append(res, matrix[i][right]) } //@right
+        right--                                                       //@right
+        if top <= bottom {                                            //@bottom
+            for j := right; j >= left; j-- { res = append(res, matrix[bottom][j]) } //@bottom
+            bottom--                                                  //@bottom
+        }
+        if left <= right {                                            //@left
+            for i := bottom; i >= top; i-- { res = append(res, matrix[i][left]) } //@left
+            left++                                                    //@left
+        }
+    }
+    return res                                                        //@ret
+}
+`,
   },
   quiz: [
     { q: 'A 1 × 3 grid [[7, 8, 9]]. After the top row is read, top = 1 and bottom = 0. What stops 8 7 from being added again?',
@@ -434,6 +526,34 @@ class Solution {
             for (int l = 0, r = n - 1; l < r; l++, r--) {           //@rev
                 int t = row[l]; row[l] = row[r]; row[r] = t;        //@rev
             }
+    }
+}
+`,
+    cpp: `
+class Solution {
+public:
+    void rotate(vector<vector<int>>& matrix) {
+        int n = matrix.size();
+        for (int i = 0; i < n; i++)                                 //@swap
+            for (int j = i + 1; j < n; j++)                         //@swap
+                swap(matrix[i][j], matrix[j][i]);                   //@swap
+        for (auto& row : matrix)                                    //@rev
+            reverse(row.begin(), row.end());                        //@rev
+    }
+};
+`,
+    go: `
+func rotate(matrix [][]int) {
+    n := len(matrix)
+    for i := 0; i < n; i++ {                                        //@swap
+        for j := i + 1; j < n; j++ {                                //@swap
+            matrix[i][j], matrix[j][i] = matrix[j][i], matrix[i][j] //@swap
+        }
+    }
+    for _, row := range matrix {                                    //@rev
+        for l, r := 0, n-1; l < r; l, r = l+1, r-1 {                //@rev
+            row[l], row[r] = row[r], row[l]                         //@rev
+        }
     }
 }
 `,
@@ -595,6 +715,51 @@ class Solution {
         b[i][j] = w.charAt(k);                                              //@unmark
         return ok;
     }
+}
+`,
+    cpp: `
+class Solution {
+public:
+    bool exist(vector<vector<char>>& board, string word) {
+        int m = board.size(), n = board[0].size();
+        function<bool(int, int, int)> dfs = [&](int i, int j, int k) -> bool {
+            if (k == (int)word.size()) return true;                               //@found
+            if (i < 0 || j < 0 || i >= m || j >= n || board[i][j] != word[k])     //@prune
+                return false;                                                     //@prune
+            board[i][j] = '#';                                                    //@mark
+            bool ok = dfs(i + 1, j, k + 1) || dfs(i - 1, j, k + 1) ||             //@try
+                      dfs(i, j + 1, k + 1) || dfs(i, j - 1, k + 1);               //@try
+            board[i][j] = word[k];                                                //@unmark
+            return ok;
+        };
+        for (int i = 0; i < m; i++)                                               //@start
+            for (int j = 0; j < n; j++)                                           //@start
+                if (dfs(i, j, 0)) return true;                                    //@start
+        return false;
+    }
+};
+`,
+    go: `
+func exist(board [][]byte, word string) bool {
+    m, n := len(board), len(board[0])
+    var dfs func(i, j, k int) bool
+    dfs = func(i, j, k int) bool {
+        if k == len(word) { return true }                                         //@found
+        if i < 0 || j < 0 || i >= m || j >= n || board[i][j] != word[k] {         //@prune
+            return false                                                          //@prune
+        }
+        board[i][j] = '#'                                                         //@mark
+        ok := dfs(i+1, j, k+1) || dfs(i-1, j, k+1) ||                             //@try
+              dfs(i, j+1, k+1) || dfs(i, j-1, k+1)                                //@try
+        board[i][j] = word[k]                                                     //@unmark
+        return ok
+    }
+    for i := 0; i < m; i++ {                                                      //@start
+        for j := 0; j < n; j++ {                                                  //@start
+            if dfs(i, j, 0) { return true }                                       //@start
+        }
+    }
+    return false
 }
 `,
   },
